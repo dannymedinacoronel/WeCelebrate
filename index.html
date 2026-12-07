@@ -8,23 +8,23 @@
     <title>WeCelebrate · Tarjetas con ramo virtual</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Caveat:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
     <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
       * { box-sizing: border-box; }
       :root {
         color-scheme: light dark;
-        --bg: #f6f3ec; --card: #fffdf8; --ink: #26331f; --muted: #68735f; --line: #e2dbc8;
-        --verde: #256b45; --verde-osc: #1a4c30; --rojo: #b3232f; --wa: #1da851; --wa-osc: #157a3b;
-        --sombra: 0 12px 32px rgba(38, 51, 31, .12); --radio: 18px;
+        --bg: #faf7f0; --card: #fffefb; --ink: #211d17; --muted: #6f6558; --line: #e7dfd1;
+        --verde: #1f4d3a; --verde-osc: #153728; --rojo: #a63a2e; --wa: #1f7a4d; --wa-osc: #166038;
+        --oro: #a8842f; --sombra: 0 1px 2px rgba(33, 29, 23, .05), 0 12px 32px rgba(33, 29, 23, .07); --radio: 20px;
       }
       @media (prefers-color-scheme: dark) {
-        :root { --bg: #141713; --card: #20241e; --ink: #eef1e3; --muted: #a6ae9b; --line: #3a4130; --sombra: 0 12px 32px rgba(0, 0, 0, .45); }
+        :root { --bg: #171512; --card: #211d19; --ink: #f0eadf; --muted: #a89e8d; --line: #3a332a; --verde: #4d8a6a; --verde-osc: #7fb89a; --rojo: #d4695a; --oro: #c9a35a; --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .4); }
       }
       html { scroll-behavior: smooth; }
-      body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Nunito Sans", system-ui, -apple-system, sans-serif; font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-      h1, h2, h3 { font-family: "Cormorant Garamond", Georgia, serif; line-height: 1.12; margin: 0; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Inter", system-ui, -apple-system, sans-serif; font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+      h1, h2, h3 { font-family: "Fraunces", Georgia, serif; line-height: 1.12; margin: 0; }
       button { font: inherit; cursor: pointer; }
       input, textarea, select { font: inherit; color: inherit; }
       :focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; border-radius: 6px; }
@@ -32,9 +32,9 @@
       /* ---------- Barra superior: marca + idioma ---------- */
       .envoltura { max-width: 1180px; margin: 0 auto; padding: 16px 16px 64px; }
       .topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 6px 0 18px; flex-wrap: wrap; }
-      .marca { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 1.9rem; letter-spacing: .01em; display: flex; align-items: center; gap: 9px; }
+      .marca { font-family: "Fraunces", serif; font-weight: 700; font-size: 1.9rem; letter-spacing: .01em; display: flex; align-items: center; gap: 9px; }
       .marca .flor-marca { color: var(--rojo); display: grid; place-items: center; }
-      .marca small { font-family: "Nunito Sans", sans-serif; font-size: .72rem; font-weight: 700; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; display: block; line-height: 1.2; }
+      .marca small { font-family: "Inter", sans-serif; font-size: .72rem; font-weight: 700; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; display: block; line-height: 1.2; }
       .idioma-box { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .9rem; }
       #sel-idioma { padding: 9px 12px; border: 2px solid var(--verde); border-radius: 999px; background: var(--card); font-weight: 800; min-height: 44px; max-width: 62vw; }
 
@@ -46,7 +46,7 @@
       @media (min-width: 940px) { .layout { grid-template-columns: minmax(0, 1fr) 430px; } .col-preview { position: sticky; top: 16px; } }
       .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radio); padding: 20px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(38, 51, 31, .05); }
       .panel h2 { font-size: 1.45rem; font-weight: 700; margin-bottom: 4px; }
-      .panel h2 .num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--verde); color: #fff; font-family: "Nunito Sans", sans-serif; font-size: .95rem; font-weight: 800; vertical-align: 4px; margin-right: 8px; }
+      .panel h2 .num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--verde); color: #fff; font-family: "Inter", sans-serif; font-size: .95rem; font-weight: 800; vertical-align: 4px; margin-right: 8px; }
       .panel .ayuda { color: var(--muted); font-size: .92rem; margin: 0 0 14px; }
       label.campo { display: block; font-weight: 700; font-size: .92rem; margin: 14px 0 6px; }
       .txt, textarea.txt, input[type="datetime-local"].txt { width: 100%; padding: 11px 13px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); min-height: 46px; }
@@ -132,7 +132,7 @@
       .escena { --e-ink: #fff8ec; --e-accent: #eec25e; --e-bg: linear-gradient(165deg, #0c3828, #14532d 55%, #671818 135%); color: var(--e-ink); background: var(--e-bg); }
       .preview-marco { border-radius: 22px; overflow: hidden; box-shadow: var(--sombra); }
       .escena-contenido { padding: 26px 18px 30px; text-align: center; position: relative; }
-      .esc-saludo { font-family: "Cormorant Garamond", serif; font-size: 1.25rem; letter-spacing: .12em; text-transform: uppercase; color: var(--e-accent); margin: 0 0 2px; font-weight: 700; }
+      .esc-saludo { font-family: "Fraunces", serif; font-size: 1.25rem; letter-spacing: .12em; text-transform: uppercase; color: var(--e-accent); margin: 0 0 2px; font-weight: 700; }
       .esc-nombre { font-size: clamp(2.1rem, 8vw, 3rem); font-weight: 700; margin: 0 0 6px; overflow-wrap: break-word; }
       .esc-para { font-family: "Caveat", cursive; font-size: 1.35rem; opacity: .9; margin: 0; }
       .tarjeta { margin: 14px auto 0; max-width: 400px; padding: 18px 16px 20px; border-radius: 14px; position: relative; }
@@ -174,7 +174,7 @@
       .esc-cuando, .esc-donde { margin: 3px 0; font-size: 1rem; }
       .cuenta { display: flex; justify-content: center; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
       .cuenta .unidad { background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 248, 236, .25); border-radius: 12px; padding: 8px 4px; min-width: 62px; }
-      .cuenta .cifra { display: block; font-family: "Cormorant Garamond", serif; font-size: 1.7rem; font-weight: 700; line-height: 1; }
+      .cuenta .cifra { display: block; font-family: "Fraunces", serif; font-size: 1.7rem; font-weight: 700; line-height: 1; }
       .cuenta .rotulo { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
       .btn-confirmar { background: var(--wa); color: #fff; margin-top: 4px; }
 
@@ -182,7 +182,7 @@
       #pregunta-vista { width: 100%; max-width: 520px; text-align: center; }
       #pregunta-vista[hidden] { display: none; }
       .preg-nombre { font-family: "Caveat", cursive; font-size: 1.6rem; opacity: .92; margin: 0; }
-      .preg-texto { font-family: "Cormorant Garamond", serif; font-size: clamp(2rem, 8.5vw, 3.2rem); font-weight: 700; line-height: 1.15; margin: 8px 0 4px; overflow-wrap: break-word; }
+      .preg-texto { font-family: "Fraunces", serif; font-size: clamp(2rem, 8.5vw, 3.2rem); font-weight: 700; line-height: 1.15; margin: 8px 0 4px; overflow-wrap: break-word; }
       .preg-frase { font-family: "Caveat", cursive; font-size: 1.5rem; color: var(--e-accent); min-height: 1.5em; margin: 6px 0 0; }
       .barra-amor { max-width: 320px; margin: 16px auto 0; }
       .barra-amor .rotulo { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; opacity: .9; display: flex; justify-content: space-between; font-weight: 800; }
@@ -238,7 +238,7 @@
       .sobre-para { font-family: "Caveat", cursive; font-size: 1.7rem; margin: 0 0 18px; color: var(--e-ink); }
       .sobre { position: relative; width: min(84vw, 350px); aspect-ratio: 1.55; margin: 0 auto; filter: drop-shadow(0 22px 34px rgba(0, 0, 0, .35)); }
       .sobre-carta { position: absolute; left: 5%; right: 5%; top: 4%; bottom: 8%; background: #fffdf4; border-radius: 8px; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #5b4a2f; transition: transform .8s ease .25s; padding: 8px; }
-      .sobre-carta .carta-saludo { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .08em; text-transform: uppercase; color: #b8860b; margin: 0; text-align: center; }
+      .sobre-carta .carta-saludo { font-family: "Fraunces", serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .08em; text-transform: uppercase; color: #b8860b; margin: 0; text-align: center; }
       .sobre-carta .carta-nombre { font-family: "Caveat", cursive; font-size: 1.9rem; margin: 0; color: #43331d; text-align: center; }
       .sobre-cuerpo { position: absolute; inset: 0; z-index: 2; border-radius: 10px; background: linear-gradient(160deg, #fdf6e3, #f3e5c3); clip-path: polygon(0 22%, 50% 55%, 100% 22%, 100% 100%, 0 100%); box-shadow: inset 0 0 0 2px rgba(150, 118, 60, .35); }
       .sobre-fondo { position: absolute; inset: 0; z-index: 0; border-radius: 10px; background: linear-gradient(160deg, #efe0ba, #e6d29e); box-shadow: inset 0 0 0 2px rgba(150, 118, 60, .35); }
@@ -260,7 +260,42 @@
         .florecer .flor-bloom, .florecer .flor-bloom .petalos, .florecer .ramo-svg, .sello, .toca { animation: none !important; }
         html { scroll-behavior: auto; }
       }
-    </style>
+    
+      /* ---------- Acabado premium: sobrio, generoso, sin estridencias ---------- */
+      body { letter-spacing: -0.005em; }
+      .envoltura { max-width: 1220px; padding: 20px 20px 72px; }
+      .marca { font-size: 1.65rem; letter-spacing: 0; }
+      .marca small { letter-spacing: .14em; color: var(--oro); }
+      .intro h1 { font-weight: 600; letter-spacing: -0.02em; }
+      .intro p { font-size: 1.02rem; }
+      .panel { padding: 24px 24px 22px; border-radius: 20px; box-shadow: var(--sombra); }
+      .panel h2 { font-size: 1.32rem; font-weight: 600; letter-spacing: -0.01em; }
+      .panel h2 .num { width: 28px; height: 28px; font-size: .85rem; background: var(--ink); }
+      .panel .ayuda { font-size: .9rem; }
+      .wizard { border-radius: 16px; padding: 12px 14px 10px; box-shadow: var(--sombra); }
+      .wpaso { border-radius: 999px; border-width: 1.5px; font-weight: 600; }
+      .wpaso.activo { border-color: var(--ink); color: var(--ink); background: var(--bg); }
+      .wpaso.activo .n { background: var(--ink); }
+      .wpaso.hecho .n { background: var(--oro); }
+      .wizard-barra .relleno { background: var(--oro); }
+      .btn { border-radius: 999px; letter-spacing: .01em; padding: 13px 22px; }
+      .btn-primario { background: var(--ink); color: #faf7f0; box-shadow: 0 6px 18px rgba(33, 29, 23, .18); }
+      .btn-wa { background: var(--wa); }
+      .chip { border-radius: 999px; font-weight: 600; }
+      .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); }
+      .segmentado button[aria-pressed="true"] { background: var(--ink); box-shadow: none; }
+      .segmentado button.destacado[aria-pressed="true"] { background: var(--rojo); }
+      .ocasion-btn { border-radius: 14px; }
+      .ocasion-btn[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); }
+      .opcion[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(33, 29, 23, .12); }
+      .txt, textarea.txt { border-radius: 12px; }
+      .txt:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(33, 29, 23, .10); }
+      .preview-marco { border-radius: 24px; }
+      .esc-nombre { letter-spacing: -0.02em; }
+      .camaras .chip[aria-pressed="true"] { background: var(--oro); border-color: var(--oro); color: #241a05; }
+      #sel-idioma { border-color: var(--line); font-weight: 600; }
+      :focus-visible { outline-color: var(--oro); }
+</style>
   </head>
   <body>
 
@@ -2132,6 +2167,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var reloj = new THREE.Clock();
       function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
       function easeOutBack(x) { var c = 1.70158; x = Math.max(0, Math.min(1, x)); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }
+      function easeInOutCubic(x) { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+      function easeOutCubic(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
       function aleat(semilla) { var s = Math.sin(semilla * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
       /* ---------- Texturas procedurales (1024 px, venas, degradado) ---------- */
       function texPetalo(clave) {
@@ -2515,16 +2552,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (sx !== undefined) m.scale.set(sx, sy === undefined ? sx : sy, sz === undefined ? sx : sz);
         m.castShadow = true; m.receiveShadow = true; return m;
       }
-      function esfera(r, mat, x, y, z, sx, sy, sz) { return malla(new THREE.SphereGeometry(r, 20, 16), mat, x, y, z, sx, sy, sz); }
-      function cilindro(rt, rb, h, mat, x, y, z, seg) { return malla(new THREE.CylinderGeometry(rt, rb, h, seg || 20), mat, x, y, z); }
+      function esfera(r, mat, x, y, z, sx, sy, sz) { return malla(new THREE.SphereGeometry(r, 32, 24), mat, x, y, z, sx, sy, sz); }
+      function cilindro(rt, rb, h, mat, x, y, z, seg) { return malla(new THREE.CylinderGeometry(rt, rb, h, seg || 28), mat, x, y, z); }
       function caja(w, h, d, mat, x, y, z) { return malla(new THREE.BoxGeometry(w, h, d), mat, x, y, z); }
-      function cono(r, h, mat, x, y, z, seg) { return malla(new THREE.ConeGeometry(r, h, seg || 20), mat, x, y, z); }
-      function toro(r, t, mat, x, y, z) { return malla(new THREE.TorusGeometry(r, t, 10, 28), mat, x, y, z); }
+      function cono(r, h, mat, x, y, z, seg) { return malla(new THREE.ConeGeometry(r, h, seg || 28), mat, x, y, z); }
+      function toro(r, t, mat, x, y, z) { return malla(new THREE.TorusGeometry(r, t, 12, 40), mat, x, y, z); }
       function matC(clave, color, rug, extra) {
         var p = { color: color, roughness: rug === undefined ? 0.55 : rug };
         if (extra) for (var k in extra) p[k] = extra[k];
         return matSimple(clave, p);
       }
+      function matOro() { if (!cacheMat.oroPrem) cacheMat.oroPrem = new THREE.MeshPhysicalMaterial({ color: 0xd9a441, metalness: 0.85, roughness: 0.28, clearcoat: 0.5, clearcoatRoughness: 0.3, envMapIntensity: 1.1 }); return cacheMat.oroPrem; }
+      function matTerciopelo(hex) { var k = "terc" + hex; if (!cacheMat[k]) cacheMat[k] = new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.92, sheen: 1, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.5, envMapIntensity: 0.35 }); return cacheMat[k]; }
+      function texMadera() { if (cacheTex.madera) return cacheTex.madera; var cv = document.createElement("canvas"); cv.width = cv.height = 512; var g = cv.getContext("2d"); g.fillStyle = "#7a5230"; g.fillRect(0, 0, 512, 512); for (var i = 0; i < 46; i++) { g.strokeStyle = i % 2 ? "rgba(60,32,12,0.35)" : "rgba(200,150,90,0.22)"; g.lineWidth = 1.5 + Math.random() * 3; g.beginPath(); var x = Math.random() * 512; g.moveTo(x, 0); g.bezierCurveTo(x + (Math.random() - 0.5) * 30, 170, x + (Math.random() - 0.5) * 30, 340, x, 512); g.stroke(); } var tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; cacheTex.madera = tx; return tx; }
       function llamaSprite(x, y, z, esc) {
         var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texLlama(), transparent: true, depthWrite: false }));
         s.position.set(x, y, z); s.scale.set(0.32 * (esc || 1), 0.5 * (esc || 1), 1); return s;
@@ -2556,7 +2596,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       function diya3D(x, y, z, esc) {
         var g = new THREE.Group();
         var cuenco = esfera(0.2, matC("diya-cobre", 0xc47f2a, 0.35, { metalness: 0.5, emissive: 0x7a4a08, emissiveIntensity: 0.4 }), 0, 0, 0, 1, 0.55, 1);
-        g.add(cuenco); g.add(llamaSprite(0, 0.28, 0, 1));
+        g.add(cuenco); var bordeD = toro(0.2, 0.03, matOro(), 0, 0.05, 0); bordeD.rotation.x = Math.PI / 2; g.add(bordeD); g.add(llamaSprite(0, 0.28, 0, 1));
         g.position.set(x, y, z); g.scale.setScalar(esc || 1); return g;
       }
       function luna3D(x, y, z, esc) {
@@ -2585,6 +2625,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var noel = figuraHumana(0xc2182e, 0xf2c9a0, -1.2, -0.9, 0.3, 1, "gorro");
           noel.add(esfera(0.42, matC("noel-barba", 0xffffff, 0.8), 0, 1.55, 0.28, 1, 0.8, 0.6));
           noel.add(toro(0.52, 0.07, matC("noel-cinto", 0x1a1a1a, 0.5), 0, 0.95, 0));
+          noel.add(caja(0.2, 0.15, 0.06, matOro(), 0, 0.95, 0.52));
+          var ribete = toro(0.37, 0.08, matC("noel-piel", 0xffffff, 0.95), 0, 2.08, 0); ribete.rotation.x = Math.PI / 2; noel.add(ribete);
           heroe(noel, -1.2, -0.9, 0.3, 1, "rosa");
           var arbol = new THREE.Group();
           arbol.add(cono(1.1, 1.4, matC("arbol1", 0x1d5c2e, 0.7), 0, 1.2, 0));
@@ -2592,12 +2634,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           arbol.add(cono(0.6, 1.0, matC("arbol3", 0x2f7d46, 0.7), 0, 2.7, 0));
           arbol.add(estrella3D(0, 3.5, 0, 1.2));
           for (var ai = 0; ai < 8; ai++) arbol.add(esfera(0.09, matC("bola" + ai, [0xff5c6e, 0xf4c95d, 0x7fd4ff][ai % 3], 0.25, { emissive: [0xff5c6e, 0xf4c95d, 0x7fd4ff][ai % 3], emissiveIntensity: 0.4 }), (aleat(ai + 1) - 0.5) * 1.4, 0.9 + ai * 0.25, (aleat(ai + 9) - 0.5) * 1.4));
+          arbol.add(cilindro(0.16, 0.22, 0.5, new THREE.MeshStandardMaterial({ map: texMadera(), roughness: 0.85 }), 0, 0.25, 0));
           heroe(arbol, 1.1, -0.9, -0.4, 1, "rosa");
+          grupo.add(caja(0.45, 0.35, 0.45, matC("regalo-arbol1", 0xc2182e, 0.5), 0.3, -0.72, 0.6));
+          grupo.add(caja(0.35, 0.3, 0.35, matC("regalo-arbol2", 0x1d5c8c, 0.5), 1.9, -0.75, 0.2));
           var pesebre = new THREE.Group();
           pesebre.add(caja(1.1, 0.18, 0.6, matC("pesebre-mad", 0x8a6a42, 0.8), 0, 0.1, 0));
           pesebre.add(esfera(0.22, matC("nino", 0xf2c9a0, 0.5), 0, 0.35, 0));
           pesebre.add(esfera(0.16, matC("nino-manto", 0xffffff, 0.7), 0, 0.22, 0.12, 1, 0.6, 1));
           pesebre.add(estrella3D(0, 1.5, 0, 0.9));
+          pesebre.add(figuraHumana(0x2a4a7a, 0xd9a066, -0.55, 0.18, 0.1, 0.32));
+          pesebre.add(figuraHumana(0x3a5c2e, 0xc9a06a, 0.55, 0.18, -0.1, 0.32));
+          for (var pi = 0; pi < 6; pi++) { var paja = cilindro(0.02, 0.02, 0.5, matC("paja" + pi, 0xe8c96a, 0.8), -0.4 + pi * 0.16, 0.22, 0.05); paja.rotation.z = 1.2 + pi * 0.2; pesebre.add(paja); }
           heroe(pesebre, 0.1, -0.9, 1.1, 0.9, "rosa");
           grupo.add(vela3D(-1.9, -0.9, -1.0, 0.7)); grupo.add(vela3D(1.9, -0.9, 1.0, 0.7));
         } else if (tipo === "reyes") {
@@ -2719,6 +2767,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           menora.add(cilindro(0.5, 0.6, 0.15, matC("menora-base", 0xf4c95d, 0.25, { metalness: 0.8 }), 0, 0.08, 0));
           menora.add(cilindro(1.5, 1.5, 0.08, matC("menora-barra", 0xf4c95d, 0.25, { metalness: 0.8 }), 0, 1.15, 0));
           for (var mi = 0; mi < 9; mi++) { menora.add(cilindro(0.07, 0.07, 0.55, matC("menora-vela", 0xffffff, 0.4), -1.4 + mi * 0.35, 1.45, 0)); menora.add(llamaSprite(-1.4 + mi * 0.35, 1.95, 0, 0.9)); }
+          menora.add(cilindro(0.07, 0.07, 0.8, matC("menora-vela-c", 0xfff6e8, 0.4), 0, 1.6, 0)); menora.add(llamaSprite(0, 2.15, 0, 1.2));
+          var aroMen = toro(0.55, 0.05, matOro(), 0, 0.16, 0); aroMen.rotation.x = Math.PI / 2; menora.add(aroMen);
           heroe(menora, 0, -0.9, 0, 1.15, "rosa");
           var dreidel = caja(0.5, 0.5, 0.5, matC("dreidel", 0x1d3f7c, 0.4), 1.6, -0.5, 0.8); dreidel.rotation.set(0.6, 0.7, 0); heroe(dreidel, 1.6, -0.5, 0.8, 1, "rosa");
         } else if (tipo === "mezquita" || tipo === "mezquita-verde") {
@@ -2869,8 +2919,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         } else if (tipo === "halloween") {
           base(-1.1, 0x170b26);
           var calabaza = esfera(0.85, matC("calabaza", 0xf68b2c, 0.55), 0, 0.1, 0, 1, 0.85, 1);
-          calabaza.add(esfera(0.12, matC("calab-ojo", 0x1a1a1a, 0.4), -0.3, 0.3, 0.78));
-          calabaza.add(esfera(0.12, matC("calab-ojo2", 0x1a1a1a, 0.4), 0.3, 0.3, 0.78));
+          calabaza.add(cilindro(0.09, 0.13, 0.35, matC("calab-tallo", 0x2f7a34, 0.7), 0, 0.95, 0));
+          for (var ri2 = 0; ri2 < 6; ri2++) { var cost = toro(0.85, 0.025, matC("calab-costilla", 0xd96a1a, 0.6), 0, 0.1, 0); cost.rotation.y = ri2 * 0.52; cost.scale.set(1, 0.85, 1); calabaza.add(cost); }
+          calabaza.add(esfera(0.12, matC("calab-ojo", 0xffa02a, 0.3, { emissive: 0xff7a00, emissiveIntensity: 0.9 }), -0.3, 0.3, 0.78));
+          calabaza.add(esfera(0.12, matC("calab-ojo2", 0xffa02a, 0.3, { emissive: 0xff7a00, emissiveIntensity: 0.9 }), 0.3, 0.3, 0.78));
           calabaza.add(cono(0.2, 0.25, matC("calab-nariz", 0x1a1a1a, 0.4), 0, 0.05, 0.8));
           heroe(calabaza, 0, 0.1, 0, 1.2, "rosa");
           var fantasma = new THREE.Group();
@@ -2920,6 +2972,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           cor.castShadow = true; cor.receiveShadow = true; corazon.add(cor);
           var mini = new THREE.Mesh(geoCor, new THREE.MeshPhysicalMaterial({ color: 0xf4c95d, roughness: 0.2, metalness: 0.7, clearcoat: 0.6 }));
           mini.scale.setScalar(0.32); mini.position.set(0.5, 0.75, 0.35); corazon.add(mini);
+          corazon.add(esfera(0.18, matC("cor-brillo", 0xffffff, 0.2, { emissive: 0xffffff, emissiveIntensity: 0.5 }), -0.45, 0.45, 0.35));
           var haloCor = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: texRadial("halo-cor", [[0, "rgba(255,120,150,0.55)"], [1, "rgba(255,120,150,0)"]]), transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
           haloCor.position.set(0, 0, -0.4); corazon.add(haloCor);
           heroe(corazon, -1.6, 1.7, 1.3, 1.05, "rosa");
@@ -2971,6 +3024,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           for (var coi = 0; coi < 3; coi++) dragonJ.add(esfera(0.3 - coi * 0.07, matDragOsc, -1.9 - coi * 0.45, -0.15 - coi * 0.12, 0));
           var pincho = cono(0.12, 0.5, matDragOro, -3.3, -0.5, 0); pincho.rotation.z = 1.2; dragonJ.add(pincho);
           for (var pai = 0; pai < 2; pai++) dragonJ.add(cilindro(0.09, 0.11, 0.55, matDragOsc, -0.9 + pai * 1.6, -0.45, 0.25));
+          for (var spi = 0; spi < 5; spi++) { var pua = cono(0.09, 0.4, matDragOro, -1.0 + spi * 0.5, 0.62 + Math.sin(spi * 1.1) * 0.1, 0); pua.rotation.z = -0.3; dragonJ.add(pua); }
           dragonJ.rotation.y = -0.4;
           heroe(dragonJ, 1.0, 1.35, 1.3, 1.0, "rosa");
           return { grupo: grupo, cabezas: cabezas };
@@ -3253,6 +3307,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var d = destinoCamara(inst, clave);
         inst.cam.dPos.copy(d.pos); inst.cam.dTgt.copy(d.tgt);
         inst.cam.vel = vel || 4.6;
+        inst.cam.fovTgt = clave === "rosa" ? 36 : (clave === "cenital" ? 46 : (clave === "lateral" ? 44 : 42));
         inst.cont.classList.toggle("enfocada", clave === "rosa");
         marcarBotones(inst, clave);
       }
@@ -3269,12 +3324,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (REDUCIDO || !inst.cabezas.length) { fijarCamara(inst, "general"); return; }
         var orden = [], n = inst.cabezas.length, paso = Math.max(1, Math.floor(n / 5));
         for (var i = 0; i < n && orden.length < 5; i += paso) orden.push(i);
-        var pasos = [{ cam: "general", dur: 1200 }];
-        orden.forEach(function (idx) { pasos.push({ cam: "flor", idx: idx, dur: 1100 }); });
-        pasos.push({ cam: "lateral", dur: 1100 });
-        pasos.push({ cam: "general", dur: 900 });
+        var pasos = [{ cam: "general", dur: 1400 }];
+        orden.forEach(function (idx) { pasos.push({ cam: "flor", idx: idx, dur: 1300 }); });
+        pasos.push({ cam: "lateral", dur: 1200 });
+        pasos.push({ cam: "cenital", dur: 1100 });
+        pasos.push({ cam: "general", dur: 1000 });
         inst.cine = pasos; inst.cineIdx = -1; inst.cineT = 0;
-        inst.cam.pos.set(0, 3.4, 10.5); inst.cam.tgt.set(0, 2.1, 0);
+        inst.cam.pos.set(0, 4.4, 12.8); inst.cam.tgt.set(0, 2.1, 0); inst.cam.fovTgt = 48;
         inst.cam.vel = 3.4; inst.cam.orbita = false;
         marcarBotones(inst, "tour");
         avanzarCine(inst);
@@ -3290,11 +3346,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var hp = hg.userData.posRamo || V3(0, 3.15, 0);
           inst.cam.dTgt.copy(hp);
           inst.cam.dPos.set(hp.x + 0.7, hp.y + 0.75, hp.z + 2.6);
+          inst.cam.fovTgt = 36;
           inst.cont.classList.add("enfocada");
         } else {
           var d = destinoCamara(inst, p.cam);
           inst.cam.modo = p.cam;
           inst.cam.dPos.copy(d.pos); inst.cam.dTgt.copy(d.tgt);
+          inst.cam.fovTgt = p.cam === "cenital" ? 46 : 42;
           inst.cont.classList.remove("enfocada");
         }
         inst.cam.vel = 3.4;
@@ -3321,13 +3379,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           cam.ang += dt * 0.5;
           cam.dPos.set(Math.sin(cam.ang) * 9.5, 3.4 + Math.sin(t * 0.3) * 0.25, Math.cos(cam.ang) * 9.5);
         }
-        var k = 1 - Math.exp(-dt * cam.vel);
+        var k = easeInOutCubic(Math.min(1, (1 - Math.exp(-dt * cam.vel)) * 1.35));
         cam.pos.lerp(cam.dPos, k); cam.tgt.lerp(cam.dTgt, k);
         inst.camera.position.copy(cam.pos);
         inst.camera.lookAt(cam.tgt);
+        var fovT = inst.cam.fovTgt || 42;
+        if (Math.abs(inst.camera.fov - fovT) > 0.05) { inst.camera.fov += (fovT - inst.camera.fov) * Math.min(1, dt * 2.2); inst.camera.updateProjectionMatrix(); }
+        inst.camera.rotateZ(Math.sin(t * 0.25) * 0.006);
         var mov = inst.animDef ? inst.animDef.mov : "abrir";
         if (!REDUCIDO) {
-          inst.claveLuz.intensity = inst.cine ? 3.6 + Math.sin(t * 0.6) * 0.4 : 3.6;
+          inst.claveLuz.intensity = 3.6 + Math.sin(t * 0.5) * 0.35 + (inst.cine ? Math.sin(t * 0.6) * 0.15 : 0);
+          inst.luzBorde.intensity = 2.1 + Math.sin(t * 0.7 + 1.3) * 0.35;
           var dr = inst.drag;
           dr.y += (dr.dY - dr.y) * Math.min(1, dt * 6);
           dr.x += (dr.dX - dr.x) * Math.min(1, dt * 6);
