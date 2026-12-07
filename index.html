@@ -1258,6 +1258,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <script>
     "use strict";
     Object.assign(OCAS, {
+    "sant-jordi": { cat: "vida", mes: 4, fx: "petalos", mel: "romantica", sello: "flor", ramo: "rojo",
+      tema: ["linear-gradient(165deg,#7c1d1d 0%,#991b1b 55%,#14532d 140%)", "#f5c95c"],
+      n: ["Sant Jordi", "St. George's Day", "Sant Jordi", "Saint-Georges", "Dia de São Jorge", "San Giorgio"],
+      s: ["¡Feliz Sant Jordi!", "Happy St. George's Day!", "Feliç Sant Jordi!", "Joyeuse Saint-Georges !", "Feliz Dia de São Jorge!", "Buon San Giorgio!"],
+      p: ["Una rosa y un libro: que Sant Jordi te traiga amor, cultura y un dragón que ya no asusta.", "A rose and a book: may St. George bring you love, culture and a dragon that no longer frightens.", "Una rosa i un llibre: que Sant Jordi et porti amor, cultura i un drac que ja no fa por.", "Une rose et un livre : que la Saint-Georges vous apporte amour, culture et un dragon qui ne fait plus peur.", "Uma rosa e um livro: que São Jorge te traga amor, cultura e um dragão que já não assusta.", "Una rosa e un libro: che San Giorgio ti porti amore, cultura e un drago che non fa più paura."] },
     "losar": { cat: "budista", mes: 2, fx: "confeti", mel: "vals", sello: "sol", ramo: "primavera",
       tema: ["linear-gradient(165deg,#4a1030 0%,#7c1d1d 55%,#b35c12 145%)", "#ffd76e"],
       n: ["Losar", "Losar", "Losar", "Losar", "Losar", "Losar"],
@@ -1946,6 +1951,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       navidad: { part: "nieve", mov: "abrir", cam: "tour" },
       "sant-esteve": { part: "nieve", mov: "abrir", cam: "tour" },
       reyes: { part: "destellos", mov: "abrir", cam: "tour" },
+      "sant-jordi": { part: "petalos", mov: "latido", cam: "rosa" },
       sanvalentin: { part: "corazones", mov: "latido", cam: "rosa" },
       cumpleanos: { part: "confeti", mov: "giro", cam: "orbita" },
       boda: { part: "petalos-blancos", mov: "abrir-lento", cam: "rosa" },
@@ -2314,6 +2320,457 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         agua.position.y = -0.75; grupo.add(agua);
         return { grupo: grupo, cabezas: cabezas };
       }
+      /* ================= Escenas 3D EXCLUSIVAS por festividad =================
+         El ramo de flores es SOLO para las festividades de flores/regalo
+         romantico (San Valentin, Sant Jordi, Dia de la Madre, cumpleanos,
+         boda, aniversario...). Cada una de las demas festividades tiene su
+         propia escena 3D exclusiva, construida con el MISMO motor Three.js
+         (mismas camaras, recorrido, luz cinematografica, profundidad de
+         campo y particulas): nada de imagenes planas ni SVG. */
+      var ESCENA_POR_OCASION = {
+        navidad: "navidad", "sant-esteve": "navidad", reyes: "reyes",
+        "semana-santa": "semana-santa", pascua: "pascua", "san-juan": "hoguera",
+        "todos-santos": "velas-memoria", bautizo: "bautizo", comunion: "comunion",
+        pesaj: "pesaj", "rosh-hashana": "rosh", "yom-kipur": "libro-velas",
+        sucot: "sucot", hanukkah: "hanukkah", ramadan: "mezquita",
+        "eid-fitr": "eid", "eid-adha": "eid", mawlid: "mezquita-verde",
+        "ano-islamico": "luna-libro", diwali: "diwali", holi: "holi",
+        navratri: "navratri", vesak: "vesak", losar: "losar",
+        "ano-budista": "songkran", vaisakhi: "vaisakhi", gurpurab: "templo-dorado",
+        "ano-chino": "dragon-chino", "ano-lunar": "farolillos",
+        "medio-otono": "medio-otono", graduacion: "graduacion",
+        jubilacion: "jubilacion", anonuevo: "ano-nuevo", "ano-nuevo": "ano-nuevo",
+        halloween: "halloween", "dia-muertos": "altar-muertos",
+        "dia-trabajo": "trabajo", "sant-jordi": "sant-jordi"
+      };
+      /* Festividades que SI llevan el ramo de flores como protagonista. */
+      var OCASIONES_RAMO = { sanvalentin: 1, "dia-madre": 1, "dia-padre": 1, cumpleanos: 1, boda: 1, aniversario: 1, gracias: 1, perdon: 1, animo: 1, "dia-mujer": 1, "baby-shower": 1, "raksha-bandhan": 1 };
+      function escenaDe(datos) {
+        if (!datos || !datos.ocasion) return "ramo";
+        if (OCASIONES_RAMO[datos.ocasion]) return "ramo";
+        return ESCENA_POR_OCASION[datos.ocasion] || "ramo";
+      }
+      /* ---------- Mini-ayudantes de construccion procedural ---------- */
+      function malla(geo, mat, x, y, z, sx, sy, sz) {
+        var m = new THREE.Mesh(geo, mat);
+        m.position.set(x || 0, y || 0, z || 0);
+        if (sx !== undefined) m.scale.set(sx, sy === undefined ? sx : sy, sz === undefined ? sx : sz);
+        m.castShadow = true; m.receiveShadow = true; return m;
+      }
+      function esfera(r, mat, x, y, z, sx, sy, sz) { return malla(new THREE.SphereGeometry(r, 20, 16), mat, x, y, z, sx, sy, sz); }
+      function cilindro(rt, rb, h, mat, x, y, z, seg) { return malla(new THREE.CylinderGeometry(rt, rb, h, seg || 20), mat, x, y, z); }
+      function caja(w, h, d, mat, x, y, z) { return malla(new THREE.BoxGeometry(w, h, d), mat, x, y, z); }
+      function cono(r, h, mat, x, y, z, seg) { return malla(new THREE.ConeGeometry(r, h, seg || 20), mat, x, y, z); }
+      function toro(r, t, mat, x, y, z) { return malla(new THREE.TorusGeometry(r, t, 10, 28), mat, x, y, z); }
+      function matC(clave, color, rug, extra) {
+        var p = { color: color, roughness: rug === undefined ? 0.55 : rug };
+        if (extra) for (var k in extra) p[k] = extra[k];
+        return matSimple(clave, p);
+      }
+      function llamaSprite(x, y, z, esc) {
+        var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texLlama(), transparent: true, depthWrite: false }));
+        s.position.set(x, y, z); s.scale.set(0.32 * (esc || 1), 0.5 * (esc || 1), 1); return s;
+      }
+      function vela3D(x, y, z, alto, colorCera) {
+        var g = new THREE.Group();
+        g.add(cilindro(0.09, 0.09, alto, matC("vela-" + (colorCera || "blanca"), colorCera || 0xfff6e8, 0.4), 0, alto / 2, 0));
+        g.add(llamaSprite(0, alto + 0.22, 0, 1));
+        g.position.set(x, y, z); return g;
+      }
+      function farolillo3D(color, x, y, z, esc) {
+        var g = new THREE.Group();
+        var rojo = matC("farol-" + color, color, 0.35, { emissive: color, emissiveIntensity: 0.35 });
+        g.add(esfera(0.42, rojo, 0, 0, 0, 1, 1.15, 1));
+        g.add(cilindro(0.12, 0.12, 0.08, matC("farol-oro", 0xf4c95d, 0.3, { metalness: 0.6 }), 0, 0.52, 0));
+        g.add(cilindro(0.12, 0.12, 0.08, matC("farol-oro2", 0xf4c95d, 0.3, { metalness: 0.6 }), 0, -0.52, 0));
+        g.add(llamaSprite(0, 0, 0, 0.7));
+        g.position.set(x, y, z); g.scale.setScalar(esc || 1); return g;
+      }
+      function figuraHumana(ropa, piel, x, y, z, esc, sombrero) {
+        var g = new THREE.Group();
+        g.add(cono(0.55, 1.5, matC("fig-ropa-" + ropa, ropa, 0.6), 0, 0.75, 0));
+        g.add(esfera(0.34, matC("fig-piel", piel, 0.5), 0, 1.85, 0));
+        if (sombrero === "corona") g.add(cono(0.36, 0.4, matC("fig-corona", 0xf4c95d, 0.25, { metalness: 0.7 }), 0, 2.25, 0));
+        else if (sombrero === "turbante") g.add(esfera(0.38, matC("fig-turb", 0xffffff, 0.6), 0, 2.1, 0, 1, 0.7, 1));
+        else if (sombrero === "gorro") { g.add(esfera(0.36, matC("fig-gorro", 0xc2182e, 0.6), 0, 2.1, 0, 1, 0.75, 1)); g.add(esfera(0.1, matC("fig-pompon", 0xffffff, 0.7), 0, 2.32, 0.1)); }
+        g.position.set(x, y, z); g.scale.setScalar(esc || 1); return g;
+      }
+      function diya3D(x, y, z, esc) {
+        var g = new THREE.Group();
+        var cuenco = esfera(0.2, matC("diya-cobre", 0xc47f2a, 0.35, { metalness: 0.5, emissive: 0x7a4a08, emissiveIntensity: 0.4 }), 0, 0, 0, 1, 0.55, 1);
+        g.add(cuenco); g.add(llamaSprite(0, 0.28, 0, 1));
+        g.position.set(x, y, z); g.scale.setScalar(esc || 1); return g;
+      }
+      function luna3D(x, y, z, esc) {
+        var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texLuna(), transparent: true, depthWrite: false }));
+        s.position.set(x, y, z); s.scale.set(1.8 * (esc || 1), 1.8 * (esc || 1), 1); return s;
+      }
+      function estrella3D(x, y, z, esc, color) {
+        var o = malla(new THREE.OctahedronGeometry(0.32), matC("estrella-" + (color || "oro"), color || 0xffd76e, 0.2, { emissive: color || 0xffd76e, emissiveIntensity: 0.9 }), x, y, z, esc || 1);
+        return o;
+      }
+      /* ---------- Escenas exclusivas (cada una: grupo + heroes para camaras) ---------- */
+      function construirEscenaExclusiva(datos) {
+        var grupo = new THREE.Group(), cabezas = [];
+        var tipo = escenaDe(datos);
+        function heroe(obj, x, y, z, esc, t) {
+          obj.position.set(x, y, z);
+          obj.userData = { indice: cabezas.length, fase: aleat(cabezas.length + 2) * 6.28, rx: 0, rz: 0, esc: esc || 1, tipo: t || "rosa", posRamo: V3(x, y, z) };
+          grupo.add(obj); cabezas.push(obj); return obj;
+        }
+        function base(y, color) {
+          var b = cilindro(2.1, 2.3, 0.35, matC("base-" + tipo, color || 0x3a2f28, 0.8), 0, y, 0, 28);
+          b.receiveShadow = true; grupo.add(b);
+        }
+        if (tipo === "navidad") {
+          base(-1.1, 0x2a2118);
+          var noel = figuraHumana(0xc2182e, 0xf2c9a0, -1.2, -0.9, 0.3, 1, "gorro");
+          noel.add(esfera(0.42, matC("noel-barba", 0xffffff, 0.8), 0, 1.55, 0.28, 1, 0.8, 0.6));
+          noel.add(toro(0.52, 0.07, matC("noel-cinto", 0x1a1a1a, 0.5), 0, 0.95, 0));
+          heroe(noel, -1.2, -0.9, 0.3, 1, "rosa");
+          var arbol = new THREE.Group();
+          arbol.add(cono(1.1, 1.4, matC("arbol1", 0x1d5c2e, 0.7), 0, 1.2, 0));
+          arbol.add(cono(0.85, 1.2, matC("arbol2", 0x256b35, 0.7), 0, 2.0, 0));
+          arbol.add(cono(0.6, 1.0, matC("arbol3", 0x2f7d46, 0.7), 0, 2.7, 0));
+          arbol.add(estrella3D(0, 3.5, 0, 1.2));
+          for (var ai = 0; ai < 8; ai++) arbol.add(esfera(0.09, matC("bola" + ai, [0xff5c6e, 0xf4c95d, 0x7fd4ff][ai % 3], 0.25, { emissive: [0xff5c6e, 0xf4c95d, 0x7fd4ff][ai % 3], emissiveIntensity: 0.4 }), (aleat(ai + 1) - 0.5) * 1.4, 0.9 + ai * 0.25, (aleat(ai + 9) - 0.5) * 1.4));
+          heroe(arbol, 1.1, -0.9, -0.4, 1, "rosa");
+          var pesebre = new THREE.Group();
+          pesebre.add(caja(1.1, 0.18, 0.6, matC("pesebre-mad", 0x8a6a42, 0.8), 0, 0.1, 0));
+          pesebre.add(esfera(0.22, matC("nino", 0xf2c9a0, 0.5), 0, 0.35, 0));
+          pesebre.add(esfera(0.16, matC("nino-manto", 0xffffff, 0.7), 0, 0.22, 0.12, 1, 0.6, 1));
+          pesebre.add(estrella3D(0, 1.5, 0, 0.9));
+          heroe(pesebre, 0.1, -0.9, 1.1, 0.9, "rosa");
+          grupo.add(vela3D(-1.9, -0.9, -1.0, 0.7)); grupo.add(vela3D(1.9, -0.9, 1.0, 0.7));
+        } else if (tipo === "reyes") {
+          base(-1.1, 0x241a30);
+          var colores = [0x6b2d8c, 0xc2182e, 0x1d5c8c];
+          for (var ri = 0; ri < 3; ri++) {
+            var rey = figuraHumana(colores[ri], 0xd9a066, -1.6 + ri * 1.6, -0.9, (ri - 1) * 0.4, 1, "corona");
+            rey.add(caja(0.4, 0.3, 0.3, matC("regalo" + ri, [0xf4c95d, 0xff5c6e, 0x7fd4ff][ri], 0.4), 0.3, 0.9, 0.3));
+            heroe(rey, -1.6 + ri * 1.6, -0.9, (ri - 1) * 0.4, 1, "rosa");
+          }
+          var camello = new THREE.Group();
+          camello.add(esfera(0.7, matC("camello", 0xc9a06a, 0.8), 0, 1.2, 0, 1.5, 1, 0.9));
+          camello.add(cono(0.4, 0.5, matC("camello-joroba", 0xb08a52, 0.8), 0, 1.85, 0));
+          var cuello = cilindro(0.16, 0.2, 1.1, matC("camello2", 0xc9a06a, 0.8), 0.75, 1.9, 0); cuello.rotation.z = -0.6; camello.add(cuello);
+          camello.add(caja(0.55, 0.3, 0.3, matC("camello-cab", 0xc9a06a, 0.8), 1.15, 2.45, 0));
+          for (var ci = 0; ci < 4; ci++) camello.add(cilindro(0.09, 0.09, 1.0, matC("camello-pata", 0xa8824e, 0.8), -0.5 + (ci % 2) * 1.0, 0.5, -0.25 + Math.floor(ci / 2) * 0.5));
+          heroe(camello, 0, -0.9, -1.6, 0.85, "rosa");
+          grupo.add(estrella3D(0, 4.6, -1.5, 1.6));
+        } else if (tipo === "semana-santa") {
+          base(-1.1, 0x1e1430);
+          var cruz = new THREE.Group();
+          cruz.add(caja(0.22, 2.6, 0.22, matC("cruz-mad", 0x6b4a2a, 0.8), 0, 1.3, 0));
+          cruz.add(caja(1.3, 0.22, 0.22, matC("cruz-mad2", 0x6b4a2a, 0.8), 0, 2.0, 0));
+          cruz.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: texSuave(), color: 0xffe9b0, transparent: true, opacity: 0.7, depthWrite: false })));
+          cruz.children[2].scale.set(3.2, 3.2, 1); cruz.children[2].position.set(0, 2.0, 0);
+          heroe(cruz, 0, -0.9, 0, 1.1, "rosa");
+          var corona = toro(0.55, 0.09, matC("corona-esp", 0x5c3a1a, 0.8), 0, 0.4, 0); corona.rotation.x = Math.PI / 2; grupo.add(corona);
+          grupo.add(vela3D(-1.6, -0.9, 0.6, 1.1)); grupo.add(vela3D(1.6, -0.9, 0.6, 1.1)); grupo.add(vela3D(-1.6, -0.9, -0.8, 0.9)); grupo.add(vela3D(1.6, -0.9, -0.8, 0.9));
+        } else if (tipo === "pascua") {
+          base(-1.1, 0x1d3a24);
+          var huevos = [0xff9ec4, 0x7fd4ff, 0xf4c95d, 0xc3aef0];
+          for (var hi = 0; hi < 4; hi++) {
+            var huevo = esfera(0.55, matC("huevo" + hi, huevos[hi], 0.3, { clearcoat: 0.6 }), -1.4 + hi * 0.95, -0.1, (hi % 2 ? 0.4 : -0.3), 1, 1.3, 1);
+            heroe(huevo, -1.4 + hi * 0.95, -0.1, (hi % 2 ? 0.4 : -0.3), 1, "rosa");
+          }
+          var conejo = new THREE.Group();
+          conejo.add(esfera(0.55, matC("conejo", 0xffffff, 0.7), 0, 0.6, 0));
+          conejo.add(esfera(0.4, matC("conejo2", 0xffffff, 0.7), 0, 1.35, 0));
+          conejo.add(cilindro(0.09, 0.12, 0.8, matC("conejo-oreja", 0xffffff, 0.7), -0.18, 1.95, 0));
+          conejo.add(cilindro(0.09, 0.12, 0.8, matC("conejo-oreja2", 0xffffff, 0.7), 0.18, 1.95, 0));
+          heroe(conejo, 0.2, -0.9, -1.3, 0.9, "rosa");
+        } else if (tipo === "hoguera") {
+          base(-1.1, 0x1a1210);
+          var hoguera = new THREE.Group();
+          for (var gi = 0; gi < 5; gi++) { var tronco = cilindro(0.12, 0.12, 1.6, matC("tronco" + gi, 0x5c3a1a, 0.85), 0, 0.35, 0); tronco.rotation.z = 0.9; tronco.rotation.y = gi * 1.26; hoguera.add(tronco); }
+          hoguera.add(llamaSprite(0, 1.1, 0, 2.6)); hoguera.add(llamaSprite(0.2, 0.8, 0.2, 1.8));
+          var luzF = new THREE.PointLight(0xff7a2a, 14, 12, 1.6); luzF.position.set(0, 1.5, 0); hoguera.add(luzF);
+          heroe(hoguera, 0, -0.9, 0, 1.2, "rosa");
+          grupo.add(vela3D(-1.8, -0.9, 0.8, 0.6)); grupo.add(vela3D(1.8, -0.9, -0.8, 0.6));
+        } else if (tipo === "velas-memoria") {
+          base(-1.1, 0x26221c);
+          for (var vi = 0; vi < 5; vi++) grupo.add(vela3D(-1.6 + vi * 0.8, -0.9, (vi % 2 ? 0.5 : -0.5), 0.8 + (vi % 3) * 0.35));
+          var cruzP = new THREE.Group();
+          cruzP.add(caja(0.16, 1.6, 0.16, matC("cruzp", 0x8a8a8a, 0.5, { metalness: 0.5 }), 0, 0.8, 0));
+          cruzP.add(caja(0.9, 0.16, 0.16, matC("cruzp2", 0x8a8a8a, 0.5, { metalness: 0.5 }), 0, 1.2, 0));
+          heroe(cruzP, 0, -0.9, -0.9, 1, "rosa");
+          var rosaB = crearRosa("blanco", "rosa", 1); heroe(rosaB, 0.9, 1.6, 0.7, 1, "rosa");
+        } else if (tipo === "bautizo") {
+          base(-1.1, 0x14324a);
+          var pila = new THREE.Group();
+          pila.add(cilindro(0.7, 0.45, 1.2, matC("pila-piedra", 0xd8d2c4, 0.7), 0, 0.6, 0));
+          pila.add(cilindro(0.85, 0.85, 0.25, matC("pila-borde", 0xd8d2c4, 0.7), 0, 1.3, 0));
+          pila.add(cilindro(0.75, 0.75, 0.08, matC("pila-agua", 0x7fb8ff, 0.1, { transmission: 0.7, transparent: true, opacity: 0.9 }), 0, 1.42, 0));
+          heroe(pila, 0, -0.9, 0, 1.1, "rosa");
+          var paloma = new THREE.Group();
+          paloma.add(esfera(0.4, matC("paloma", 0xffffff, 0.6), 0, 0, 0, 1.2, 0.9, 1));
+          paloma.add(esfera(0.24, matC("paloma2", 0xffffff, 0.6), 0.45, 0.25, 0));
+          var ala = esfera(0.35, matC("paloma-ala", 0xeef2fb, 0.6), -0.1, 0.25, 0.1, 1.4, 0.25, 0.8); paloma.add(ala);
+          heroe(paloma, -1.3, 1.8, -0.6, 1, "rosa");
+          grupo.add(vela3D(1.7, -0.9, 0.8, 0.8));
+        } else if (tipo === "comunion") {
+          base(-1.1, 0x2a2118);
+          var caliz = new THREE.Group();
+          caliz.add(cilindro(0.55, 0.3, 0.5, matC("caliz-oro", 0xf4c95d, 0.2, { metalness: 0.8 }), 0, 1.5, 0));
+          caliz.add(cilindro(0.1, 0.1, 0.9, matC("caliz-tallo", 0xf4c95d, 0.2, { metalness: 0.8 }), 0, 0.8, 0));
+          caliz.add(cilindro(0.45, 0.55, 0.15, matC("caliz-base", 0xf4c95d, 0.2, { metalness: 0.8 }), 0, 0.3, 0));
+          caliz.add(cilindro(0.32, 0.32, 0.05, matC("hostia", 0xffffff, 0.5), 0, 2.15, 0));
+          heroe(caliz, 0, -0.9, 0, 1.1, "rosa");
+          for (var ti = 0; ti < 5; ti++) { var trigo = cono(0.09, 0.9, matC("trigo" + ti, 0xe8a83e, 0.6), -1.2 + ti * 0.6, 0.6, 0.9); grupo.add(trigo); }
+          grupo.add(vela3D(-1.8, -0.9, -0.6, 0.8)); grupo.add(vela3D(1.8, -0.9, -0.6, 0.8));
+        } else if (tipo === "pesaj") {
+          base(-1.1, 0x123c2b);
+          var copa = new THREE.Group();
+          copa.add(cilindro(0.4, 0.25, 0.7, matC("copa-vino", 0x9d2246, 0.1, { transmission: 0.6, transparent: true, opacity: 0.9 }), 0, 1.4, 0));
+          copa.add(cilindro(0.08, 0.08, 0.8, matC("copa-tallo", 0xf4c95d, 0.2, { metalness: 0.7 }), 0, 0.7, 0));
+          heroe(copa, -0.9, -0.9, 0.2, 1.1, "rosa");
+          var matza = caja(1.0, 0.08, 0.7, matC("matza", 0xe8d9a8, 0.8), 0.9, -0.2, 0.4); heroe(matza, 0.9, -0.2, 0.4, 1, "rosa");
+          var mar = cilindro(1.0, 1.0, 0.1, matC("mar-azul", 0x1d5f7a, 0.2), 0.6, -0.95, -1.2, 28); grupo.add(mar);
+          grupo.add(vela3D(1.8, -0.9, -0.9, 0.7));
+        } else if (tipo === "rosh") {
+          base(-1.1, 0x3d2405);
+          var manzana = esfera(0.65, matC("manzana", 0xc2182e, 0.25, { clearcoat: 0.8 }), -0.9, 0.2, 0.2, 1, 0.95, 1);
+          heroe(manzana, -0.9, 0.2, 0.2, 1.1, "rosa");
+          var miel = new THREE.Group();
+          miel.add(cilindro(0.45, 0.45, 0.8, matC("miel", 0xe8a83e, 0.2, { transmission: 0.5, transparent: true, opacity: 0.95 }), 0, 0.4, 0));
+          miel.add(cilindro(0.5, 0.5, 0.12, matC("miel-tapa", 0xf4c95d, 0.3, { metalness: 0.6 }), 0, 0.85, 0));
+          heroe(miel, 0.9, -0.9, 0.3, 1.1, "rosa");
+          var shofar = toro(0.5, 0.14, matC("shofar", 0xe8d9a8, 0.6), 0, 2.2, -0.8); shofar.rotation.x = 0.6; heroe(shofar, 0, 2.2, -0.8, 1, "rosa");
+        } else if (tipo === "libro-velas") {
+          base(-1.1, 0x101826);
+          var libro = new THREE.Group();
+          var pag1 = caja(1.0, 0.12, 1.3, matC("libro-pag", 0xfff6e8, 0.8), -0.48, 0.15, 0); pag1.rotation.z = 0.18; libro.add(pag1);
+          var pag2 = caja(1.0, 0.12, 1.3, matC("libro-pag2", 0xfff6e8, 0.8), 0.48, 0.15, 0); pag2.rotation.z = -0.18; libro.add(pag2);
+          libro.add(caja(0.18, 0.1, 1.3, matC("libro-lomo", 0x7c2d12, 0.6), 0, 0.05, 0));
+          heroe(libro, 0, -0.9, 0.2, 1.1, "rosa");
+          grupo.add(vela3D(-1.7, -0.9, 0.7, 1.0)); grupo.add(vela3D(1.7, -0.9, 0.7, 1.0));
+          grupo.add(estrella3D(0, 3.2, -1.0, 1.1, 0xd9e2ec));
+        } else if (tipo === "sucot") {
+          base(-1.1, 0x27331a);
+          var suca = new THREE.Group();
+          for (var si = 0; si < 4; si++) suca.add(cilindro(0.08, 0.08, 2.0, matC("suca-poste", 0x8a6a42, 0.8), -0.9 + (si % 2) * 1.8, 1.0, -0.7 + Math.floor(si / 2) * 1.4));
+          suca.add(caja(2.2, 0.12, 1.8, matC("suca-techo", 0x2c5a24, 0.8), 0, 2.05, 0));
+          for (var fi = 0; fi < 5; fi++) suca.add(esfera(0.18, matC("suca-fruta" + fi, [0xf68b2c, 0xc2182e, 0xf4c95d][fi % 3], 0.4), -0.8 + fi * 0.4, 1.85, 0.5));
+          heroe(suca, 0, -0.9, 0, 1.1, "rosa");
+        } else if (tipo === "hanukkah") {
+          base(-1.1, 0x0a1e42);
+          var menora = new THREE.Group();
+          menora.add(cilindro(0.09, 0.09, 2.0, matC("menora-oro", 0xf4c95d, 0.25, { metalness: 0.8 }), 0, 1.0, 0));
+          menora.add(cilindro(0.5, 0.6, 0.15, matC("menora-base", 0xf4c95d, 0.25, { metalness: 0.8 }), 0, 0.08, 0));
+          menora.add(cilindro(1.5, 1.5, 0.08, matC("menora-barra", 0xf4c95d, 0.25, { metalness: 0.8 }), 0, 1.15, 0));
+          for (var mi = 0; mi < 9; mi++) { menora.add(cilindro(0.07, 0.07, 0.55, matC("menora-vela", 0xffffff, 0.4), -1.4 + mi * 0.35, 1.45, 0)); menora.add(llamaSprite(-1.4 + mi * 0.35, 1.95, 0, 0.9)); }
+          heroe(menora, 0, -0.9, 0, 1.15, "rosa");
+          var dreidel = caja(0.5, 0.5, 0.5, matC("dreidel", 0x1d3f7c, 0.4), 1.6, -0.5, 0.8); dreidel.rotation.set(0.6, 0.7, 0); heroe(dreidel, 1.6, -0.5, 0.8, 1, "rosa");
+        } else if (tipo === "mezquita" || tipo === "mezquita-verde") {
+          base(-1.1, tipo === "mezquita-verde" ? 0x0e3a24 : 0x0d1440);
+          var verde = tipo === "mezquita-verde";
+          var mezq = new THREE.Group();
+          mezq.add(caja(1.8, 1.2, 1.2, matC("mezq-cuerpo", verde ? 0x1d6a44 : 0xe8e2d2, 0.7), 0, 0.6, 0));
+          mezq.add(esfera(0.75, matC("mezq-cupula", verde ? 0x2f9e5f : 0xf4c95d, 0.3, { metalness: 0.4 }), 0, 1.35, 0, 1, 0.75, 1));
+          for (var mqi = 0; mqi < 2; mqi++) { mezq.add(cilindro(0.12, 0.14, 2.2, matC("mezq-min", verde ? 0x1d6a44 : 0xe8e2d2, 0.7), -1.2 + mqi * 2.4, 1.1, 0)); mezq.add(cono(0.18, 0.5, matC("mezq-punta", 0xf4c95d, 0.3, { metalness: 0.6 }), -1.2 + mqi * 2.4, 2.4, 0)); }
+          heroe(mezq, 0, -0.9, -0.3, 1.1, "rosa");
+          grupo.add(luna3D(-2.2, 3.4, -1.2, 1.1));
+          grupo.add(farolillo3D(0xf4c95d, 1.9, 1.6, 0.7, 0.9));
+        } else if (tipo === "eid") {
+          base(-1.1, 0x0b3d2a);
+          grupo.add(luna3D(0, 3.8, -1.2, 1.4));
+          grupo.add(farolillo3D(0xf4c95d, -1.6, 1.8, 0.5, 1));
+          grupo.add(farolillo3D(0xff9ec4, 1.6, 1.8, 0.5, 1));
+          var dulces = caja(1.2, 0.5, 0.8, matC("dulces", 0x7c4a12, 0.6), 0, -0.6, 0.6); heroe(dulces, 0, -0.6, 0.6, 1, "rosa");
+          for (var dui = 0; dui < 6; dui++) grupo.add(esfera(0.12, matC("datil" + dui, 0x5c3a1a, 0.5), -0.4 + dui * 0.16, -0.3, 0.6));
+          grupo.add(estrella3D(-1.2, 3.0, -0.5, 0.9)); grupo.add(estrella3D(1.4, 3.2, -0.8, 0.7));
+        } else if (tipo === "luna-libro") {
+          base(-1.1, 0x0a1230);
+          grupo.add(luna3D(0, 3.6, -1.2, 1.5));
+          var lib2 = caja(1.2, 0.18, 1.5, matC("libro-luna", 0xfff6e8, 0.8), 0, -0.6, 0.4); heroe(lib2, 0, -0.6, 0.4, 1, "rosa");
+          grupo.add(estrella3D(-1.8, 2.8, -0.5, 1)); grupo.add(estrella3D(1.8, 3.0, -0.5, 0.8));
+        } else if (tipo === "diwali") {
+          base(-1.1, 0x2b0a2e);
+          var rangoli = new THREE.Group();
+          rangoli.add(cilindro(1.3, 1.3, 0.08, matC("rangoli", 0xff5c8a, 0.6), 0, 0.04, 0, 28));
+          rangoli.add(toro(0.9, 0.08, matC("rangoli-oro", 0xf4c95d, 0.3, { metalness: 0.6 }), 0, 0.1, 0));
+          rangoli.rotation.x = 0; rangoli.position.y = -0.95;
+          grupo.add(rangoli);
+          for (var dii = 0; dii < 7; dii++) { var ang = (dii / 7) * Math.PI * 2; grupo.add(diya3D(Math.cos(ang) * 1.5, -0.85, Math.sin(ang) * 1.5, 1.1)); }
+          var diyaC = diya3D(0, 0.4, 0, 1.6); heroe(diyaC, 0, 0.4, 0, 1.2, "rosa");
+          grupo.add(estrella3D(0, 3.6, -1.0, 1.2));
+        } else if (tipo === "holi") {
+          base(-1.1, 0x3d0a3a);
+          var colsH = [0xff5c8a, 0xf4c95d, 0x7fd4ff, 0x9ef0a0, 0xff9d45, 0xc3aef0];
+          for (var hoi = 0; hoi < 6; hoi++) {
+            var vasija = esfera(0.42, matC("holi" + hoi, colsH[hoi], 0.4), -1.5 + hoi * 0.6, -0.2, (hoi % 2 ? 0.5 : -0.4), 1, 0.85, 1);
+            heroe(vasija, -1.5 + hoi * 0.6, -0.2, (hoi % 2 ? 0.5 : -0.4), 1, "rosa");
+          }
+          var pila = cono(0.8, 0.7, matC("holi-pila", 0xff5c8a, 0.6), 0, -0.5, -1.2); heroe(pila, 0, -0.5, -1.2, 1, "rosa");
+        } else if (tipo === "navratri") {
+          base(-1.1, 0x40060f);
+          var diosa = figuraHumana(0xc2182e, 0xd9a066, 0, -0.9, 0, 1.1, null);
+          diosa.add(toro(0.5, 0.06, matC("guirnalda", 0xf4c95d, 0.4), 0, 1.1, 0.2));
+          heroe(diosa, 0, -0.9, 0, 1.1, "rosa");
+          for (var nvi = 0; nvi < 6; nvi++) { var a2 = (nvi / 6) * Math.PI * 2; grupo.add(diya3D(Math.cos(a2) * 1.6, -0.85, Math.sin(a2) * 1.6, 1)); }
+        } else if (tipo === "vesak") {
+          base(-1.1, 0x0f2e2b);
+          var buda = new THREE.Group();
+          buda.add(cono(0.9, 1.0, matC("buda-manto", 0xe8a83e, 0.6), 0, 0.5, 0));
+          buda.add(esfera(0.32, matC("buda-piel", 0xd9a066, 0.5), 0, 1.25, 0));
+          buda.add(esfera(0.34, matC("buda-pelo", 0x1a1a1a, 0.6), 0, 1.38, 0, 1, 0.7, 1));
+          heroe(buda, 0, -0.9, -0.3, 1.1, "rosa");
+          var loto = new THREE.Group();
+          for (var li = 0; li < 8; li++) { var pet = new THREE.Mesh(geometriaPetalo(0.5, 0.7, 0.18, 0.2, li + 1), matPetalo("blanco", 0.4)); var aa = (li / 8) * Math.PI * 2; pet.position.set(Math.cos(aa) * 0.35, 0.2, Math.sin(aa) * 0.35); pet.rotation.set(-0.9, -aa + Math.PI / 2, 0); loto.add(pet); }
+          heroe(loto, 1.4, -0.9, 0.7, 1, "rosa");
+          grupo.add(vela3D(-1.7, -0.9, 0.7, 0.8));
+        } else if (tipo === "losar") {
+          base(-1.1, 0x2a1a30);
+          var mont = new THREE.Group();
+          mont.add(cono(1.2, 2.2, matC("mont1", 0x5c6b7a, 0.8), -0.8, 1.1, 0));
+          mont.add(cono(0.9, 1.6, matC("mont-nieve", 0xffffff, 0.7), -0.8, 2.3, 0));
+          mont.add(cono(1.0, 1.9, matC("mont2", 0x4a5a6b, 0.8), 0.9, 0.95, -0.3));
+          heroe(mont, 0, -0.9, -0.5, 1.1, "rosa");
+          for (var bi = 0; bi < 5; bi++) grupo.add(caja(0.28, 0.2, 0.02, matC("bandera" + bi, [0xff5c6e, 0xf4c95d, 0x7fd4ff, 0x9ef0a0, 0xffffff][bi], 0.6), -1.0 + bi * 0.5, 2.6, 0.8));
+        } else if (tipo === "songkran") {
+          base(-1.1, 0x123c2b);
+          var aguaD = cilindro(1.6, 1.6, 0.15, matC("agua-song", 0x7fd4ff, 0.1, { transmission: 0.5, transparent: true, opacity: 0.85 }), 0, -0.85, 0, 28); grupo.add(aguaD);
+          var loto2 = new THREE.Group();
+          for (var l2i = 0; l2i < 8; l2i++) { var p2 = new THREE.Mesh(geometriaPetalo(0.45, 0.65, 0.18, 0.2, l2i + 1), matPetalo("rosa", 0.4)); var a3 = (l2i / 8) * Math.PI * 2; p2.position.set(Math.cos(a3) * 0.3, 0.15, Math.sin(a3) * 0.3); p2.rotation.set(-0.9, -a3 + Math.PI / 2, 0); loto2.add(p2); }
+          heroe(loto2, 0, -0.7, 0, 1.1, "rosa");
+          grupo.add(farolillo3D(0xff9d45, -1.6, 1.6, 0.5, 0.9));
+        } else if (tipo === "vaisakhi") {
+          base(-1.1, 0x3d2405);
+          var trigoG = new THREE.Group();
+          for (var tgi = 0; tgi < 7; tgi++) { var esp = cono(0.14, 1.2, matC("espiga" + tgi, 0xe8a83e, 0.55), -0.9 + tgi * 0.3, 0.7, (tgi % 2 ? 0.2 : -0.2)); trigoG.add(esp); }
+          heroe(trigoG, 0, -0.9, 0, 1.1, "rosa");
+          var tambor = cilindro(0.55, 0.55, 0.7, matC("tambor", 0xc2182e, 0.5), 1.5, -0.5, 0.6); tambor.rotation.z = Math.PI / 2; heroe(tambor, 1.5, -0.5, 0.6, 1, "rosa");
+        } else if (tipo === "templo-dorado") {
+          base(-1.1, 0x2a1a05);
+          var templo = new THREE.Group();
+          templo.add(caja(1.6, 1.0, 1.2, matC("templo-oro", 0xf4c95d, 0.25, { metalness: 0.7 }), 0, 0.5, 0));
+          templo.add(esfera(0.65, matC("templo-cupula", 0xffd76e, 0.2, { metalness: 0.7 }), 0, 1.15, 0, 1, 0.7, 1));
+          templo.add(cilindro(0.7, 0.7, 0.2, matC("templo-agua", 0x7fb8ff, 0.2), 0, -0.4, 1.4, 24));
+          heroe(templo, 0, -0.9, -0.3, 1.1, "rosa");
+          grupo.add(vela3D(-1.7, -0.9, 0.8, 0.7)); grupo.add(vela3D(1.7, -0.9, 0.8, 0.7));
+        } else if (tipo === "dragon-chino") {
+          base(-1.1, 0x2a0505);
+          var dragon = new THREE.Group();
+          for (var dri = 0; dri < 7; dri++) {
+            var seg = esfera(0.42 - dri * 0.02, matC("dragon" + dri, dri % 2 ? 0xf4c95d : 0xc2182e, 0.35, { metalness: 0.3 }), -1.6 + dri * 0.55, 0.6 + Math.sin(dri * 1.1) * 0.5, Math.cos(dri * 0.9) * 0.3);
+            dragon.add(seg);
+          }
+          var cabD = caja(0.6, 0.5, 0.7, matC("dragon-cab", 0xc2182e, 0.35), -1.95, 1.0, 0); dragon.add(cabD);
+          dragon.add(cono(0.12, 0.5, matC("dragon-cuerno", 0xf4c95d, 0.3, { metalness: 0.6 }), -1.95, 1.45, 0.15));
+          dragon.add(cono(0.12, 0.5, matC("dragon-cuerno2", 0xf4c95d, 0.3, { metalness: 0.6 }), -1.95, 1.45, -0.15));
+          heroe(dragon, 0, -0.9, 0, 1, "rosa");
+          grupo.add(farolillo3D(0xc2182e, 1.7, 1.8, 0.6, 1));
+          grupo.add(farolillo3D(0xc2182e, -1.7, 1.5, -0.6, 0.9));
+          var sobre = caja(0.7, 0.5, 0.08, matC("sobre-rojo", 0xc2182e, 0.5), 1.5, -0.6, 1.0); heroe(sobre, 1.5, -0.6, 1.0, 1, "rosa");
+        } else if (tipo === "farolillos") {
+          base(-1.1, 0x1a0a2a);
+          grupo.add(farolillo3D(0xc2182e, -1.4, 1.8, 0.3, 1.2));
+          grupo.add(farolillo3D(0xf4c95d, 0, 2.2, -0.3, 1.1));
+          grupo.add(farolillo3D(0xc2182e, 1.4, 1.8, 0.3, 1.2));
+          grupo.add(luna3D(0, 3.8, -1.2, 1.3));
+          var pastel = cilindro(0.5, 0.5, 0.25, matC("pastel-luna", 0xb08a52, 0.6), 0, -0.6, 0.8); heroe(pastel, 0, -0.6, 0.8, 1, "rosa");
+        } else if (tipo === "medio-otono") {
+          base(-1.1, 0x101d42);
+          grupo.add(luna3D(0, 3.6, -1.2, 1.6));
+          var pastel2 = cilindro(0.55, 0.55, 0.28, matC("pastel2", 0xb08a52, 0.6), -0.8, -0.6, 0.5); heroe(pastel2, -0.8, -0.6, 0.5, 1, "rosa");
+          grupo.add(farolillo3D(0xff9d45, 1.5, 1.7, 0.5, 1));
+          var conejoL = new THREE.Group();
+          conejoL.add(esfera(0.4, matC("conejo-luna", 0xffffff, 0.7), 0, 0.4, 0));
+          conejoL.add(esfera(0.3, matC("conejo-luna2", 0xffffff, 0.7), 0, 0.95, 0));
+          heroe(conejoL, 0.9, -0.9, -0.8, 0.9, "rosa");
+        } else if (tipo === "graduacion") {
+          base(-1.1, 0x0d2137);
+          var birrete = new THREE.Group();
+          birrete.add(caja(1.3, 0.12, 1.3, matC("birrete", 0x1a1a1a, 0.5), 0, 1.6, 0));
+          birrete.add(cilindro(0.25, 0.3, 0.4, matC("birrete2", 0x1a1a1a, 0.5), 0, 1.35, 0));
+          birrete.add(cilindro(0.03, 0.03, 0.7, matC("borla", 0xf4c95d, 0.4), 0.6, 1.3, 0));
+          heroe(birrete, 0, -0.9, 0, 1.15, "rosa");
+          var diploma = cilindro(0.16, 0.16, 1.1, matC("diploma", 0xfff6e8, 0.6), 1.5, -0.4, 0.6); diploma.rotation.z = Math.PI / 2; heroe(diploma, 1.5, -0.4, 0.6, 1, "rosa");
+          for (var lbi = 0; lbi < 3; lbi++) grupo.add(caja(0.9, 0.18, 0.65, matC("libro-g" + lbi, [0xc2182e, 0x1d5c8c, 0x2c5a24][lbi], 0.6), -1.5, -0.75 + lbi * 0.2, 0.5));
+        } else if (tipo === "jubilacion") {
+          base(-1.1, 0x274435);
+          var maleta = caja(1.3, 0.9, 0.4, matC("maleta", 0x8a6a42, 0.7), -0.7, -0.45, 0.2); heroe(maleta, -0.7, -0.45, 0.2, 1, "rosa");
+          var reloj = new THREE.Group();
+          reloj.add(cilindro(0.6, 0.6, 0.12, matC("reloj", 0xfff6e8, 0.4), 0, 0, 0, 28)); reloj.rotation.x = Math.PI / 2;
+          reloj.add(caja(0.06, 0.45, 0.05, matC("reloj-ag", 0x1a1a1a, 0.5), 0, 0.15, 0.1));
+          heroe(reloj, 1.2, 0.4, -0.4, 1, "rosa");
+          grupo.add(estrella3D(0, 3.4, -1.0, 1.2, 0xffd76e));
+        } else if (tipo === "ano-nuevo") {
+          base(-1.1, 0x0a0f24);
+          var relojN = new THREE.Group();
+          relojN.add(cilindro(0.8, 0.8, 0.15, matC("relojN", 0xfff6e8, 0.4), 0, 0, 0, 28)); relojN.rotation.x = Math.PI / 2;
+          relojN.add(caja(0.07, 0.6, 0.06, matC("relojN-ag", 0x1a1a1a, 0.5), 0, 0.1, 0.12));
+          relojN.add(caja(0.07, 0.45, 0.06, matC("relojN-ag2", 0x1a1a1a, 0.5), 0.12, 0, 0.12));
+          heroe(relojN, 0, 1.2, -0.8, 1.1, "rosa");
+          for (var coi = 0; coi < 2; coi++) {
+            var copa = cilindro(0.28, 0.12, 0.9, matC("copa-champ", 0xdff2ff, 0.1, { transmission: 0.6, transparent: true, opacity: 0.9 }), -0.8 + coi * 1.6, -0.4, 0.7);
+            heroe(copa, -0.8 + coi * 1.6, -0.4, 0.7, 1, "rosa");
+          }
+        } else if (tipo === "halloween") {
+          base(-1.1, 0x170b26);
+          var calabaza = esfera(0.85, matC("calabaza", 0xf68b2c, 0.55), 0, 0.1, 0, 1, 0.85, 1);
+          calabaza.add(esfera(0.12, matC("calab-ojo", 0x1a1a1a, 0.4), -0.3, 0.3, 0.78));
+          calabaza.add(esfera(0.12, matC("calab-ojo2", 0x1a1a1a, 0.4), 0.3, 0.3, 0.78));
+          calabaza.add(cono(0.2, 0.25, matC("calab-nariz", 0x1a1a1a, 0.4), 0, 0.05, 0.8));
+          heroe(calabaza, 0, 0.1, 0, 1.2, "rosa");
+          var fantasma = new THREE.Group();
+          fantasma.add(esfera(0.4, matC("fantasma", 0xffffff, 0.7), 0, 1.2, 0));
+          fantasma.add(cono(0.45, 0.9, matC("fantasma2", 0xffffff, 0.7), 0, 0.6, 0));
+          fantasma.add(esfera(0.07, matC("fantasma-ojo", 0x1a1a1a, 0.4), -0.14, 1.25, 0.35));
+          fantasma.add(esfera(0.07, matC("fantasma-ojo2", 0x1a1a1a, 0.4), 0.14, 1.25, 0.35));
+          heroe(fantasma, 1.6, -0.9, -0.7, 0.9, "rosa");
+          grupo.add(luna3D(-1.8, 3.4, -1.2, 1));
+        } else if (tipo === "altar-muertos") {
+          base(-1.1, 0x26122b);
+          for (var ali = 0; ali < 3; ali++) grupo.add(caja(2.0 - ali * 0.4, 0.35, 1.2, matC("altar" + ali, [0x7c2d12, 0x9a3412, 0xb3541e][ali], 0.7), 0, -0.85 + ali * 0.38, -0.3));
+          var calavera = new THREE.Group();
+          calavera.add(esfera(0.5, matC("calavera", 0xfff6e8, 0.6), 0, 0.6, 0));
+          calavera.add(esfera(0.14, matC("calavera-ojo", 0x1a1a1a, 0.4), -0.18, 0.65, 0.42));
+          calavera.add(esfera(0.14, matC("calavera-ojo2", 0x1a1a1a, 0.4), 0.18, 0.65, 0.42));
+          calavera.add(esfera(0.3, matC("calavera-flor", 0xf68b2c, 0.5), 0, 1.05, 0, 1.3, 0.4, 1));
+          heroe(calavera, 0, -0.2, 0.3, 1.1, "rosa");
+          for (var cemi = 0; cemi < 5; cemi++) { var rC = crearRosa("otono", "rosa", 0.7); rC.position.set(-1.2 + cemi * 0.6, -0.1, 0.9); grupo.add(rC); }
+          grupo.add(vela3D(-1.8, -0.9, 0.7, 0.8)); grupo.add(vela3D(1.8, -0.9, 0.7, 0.8));
+        } else if (tipo === "trabajo") {
+          base(-1.1, 0x1d3040);
+          var engr = toro(0.7, 0.18, matC("engranaje", 0xf4c95d, 0.3, { metalness: 0.7 }), 0, 0.8, -0.5);
+          heroe(engr, 0, 0.8, -0.5, 1.1, "rosa");
+          for (var eni = 0; eni < 8; eni++) { var diente = caja(0.22, 0.3, 0.18, matC("diente", 0xf4c95d, 0.3, { metalness: 0.7 }), Math.cos(eni * 0.785) * 0.85, 0.8 + Math.sin(eni * 0.785) * 0.85, -0.5); grupo.add(diente); }
+          var casco = esfera(0.55, matC("casco", 0xf4c95d, 0.4), -1.3, 0.1, 0.5, 1, 0.7, 1); heroe(casco, -1.3, 0.1, 0.5, 1, "rosa");
+          var martillo = new THREE.Group();
+          martillo.add(cilindro(0.07, 0.07, 1.1, matC("mart-mango", 0x8a6a42, 0.7), 0, 0, 0));
+          martillo.add(caja(0.5, 0.2, 0.2, matC("mart-cab", 0x8a8a8a, 0.4, { metalness: 0.6 }), 0, 0.55, 0));
+          martillo.rotation.z = 0.6; heroe(martillo, 1.4, -0.2, 0.6, 1, "rosa");
+        } else if (tipo === "sant-jordi") {
+          /* Ramo + libro + dragon: el ramo sigue siendo el heroe, con libro y dragon. */
+          var rj = construirRamo(datos);
+          rj.grupo.children.slice().forEach(function (c) { grupo.add(c); });
+          rj.cabezas.forEach(function (c) { cabezas.push(c); });
+          var libroJ = new THREE.Group();
+          var pJ1 = caja(0.9, 0.1, 1.2, matC("libroJ-pag", 0xfff6e8, 0.8), -0.42, 0.12, 0); pJ1.rotation.z = 0.15; libroJ.add(pJ1);
+          var pJ2 = caja(0.9, 0.1, 1.2, matC("libroJ-pag2", 0xfff6e8, 0.8), 0.42, 0.12, 0); pJ2.rotation.z = -0.15; libroJ.add(pJ2);
+          libroJ.add(caja(1.9, 0.12, 1.25, matC("libroJ-tapa", 0xc2182e, 0.5), 0, 0.02, 0));
+          heroe(libroJ, 1.7, -0.9, 1.0, 1, "rosa");
+          var dragonJ = new THREE.Group();
+          for (var dji = 0; dji < 6; dji++) dragonJ.add(esfera(0.3 - dji * 0.02, matC("dragonJ" + dji, dji % 2 ? 0x2c5a24 : 0x3f7a34, 0.6), -1.2 + dji * 0.45, 0.5 + Math.sin(dji * 1.2) * 0.35, 0));
+          var alaJ = new THREE.Mesh(geometriaPetalo(0.9, 1.1, 0.2, 0.1, 4), matC("dragonJ-ala", 0x9a7bd8, 0.6)); alaJ.position.set(0, 1.0, -0.2); alaJ.rotation.x = -0.7; dragonJ.add(alaJ);
+          heroe(dragonJ, -1.2, 0.6, -1.2, 1, "rosa");
+          return { grupo: grupo, cabezas: cabezas };
+        } else {
+          /* Por defecto: ramo (festividades de flores). */
+          var rd = construirRamo(datos);
+          return rd;
+        }
+        return { grupo: grupo, cabezas: cabezas };
+      }
+      /* Despachador: ramo solo para flores; escena exclusiva para el resto. */
+      function construirEscena(datos) {
+        if (escenaDe(datos) === "ramo") return construirRamo(datos);
+        return construirEscenaExclusiva(datos);
+      }
+
       function crearBokeh(scene) {
         var texB = texSuave();
         var geoB = new THREE.BufferGeometry();
@@ -2721,7 +3178,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           inst.florT = reloj.elapsedTime - 10;
           if (inst.grupo) { inst.pivot.remove(inst.grupo); liberar(inst.grupo); }
           liberarAnim(inst);
-          var r = construirRamo(datos);
+          var r = construirEscena(datos);
           inst.grupo = r.grupo; inst.cabezas = r.cabezas;
           inst.pivot.add(inst.grupo);
           var hero = null;
