@@ -343,7 +343,29 @@
       .wizard-barra { height: 9px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); margin-top: 11px; overflow: hidden; }
       .wizard-barra .relleno { height: 100%; width: 20%; border-radius: 999px; background: linear-gradient(90deg, var(--verde), #57a773); transition: width .45s ease; }
       .wizard-nav { display: flex; gap: 10px; margin: 4px 0 18px; }
-      .wizard-nav .btn { flex: 1; }
+      .wizard-nav .btn { flex: 1; min-height: 48px; }
+      /* ---------- Formulario por pestañas: una cosa por paso ---------- */
+      .tab-panel[hidden] { display: none !important; }
+      .wizard-pasos { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; padding-bottom: 2px; }
+      .wpaso { flex: 0 0 auto; min-width: 104px; scroll-snap-align: start; }
+      .grupo { border: 1.5px solid var(--line); border-radius: 12px; padding: 4px 12px 12px; margin-top: 14px; background: var(--bg); }
+      .grupo summary { font-weight: 800; cursor: pointer; min-height: 44px; display: flex; align-items: center; list-style: none; }
+      .grupo summary::-webkit-details-marker { display: none; }
+      .grupo summary::after { content: "›"; margin-left: auto; font-size: 1.3rem; color: var(--muted); transform: rotate(90deg); }
+      .grupo[open ] summary::after { transform: rotate(-90deg); }
+      .tab-resumen { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+      .tab-resumen li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed var(--line); padding-bottom: 8px; }
+      .tab-resumen li b { font-weight: 800; }
+      @media (max-width: 939px) {
+        .col-preview .panel { padding: 10px; margin-bottom: 10px; }
+        .col-preview .ramo3d { aspect-ratio: 16 / 10; max-height: 250px; }
+        .col-preview #t-previa { font-size: 1.15rem; }
+        .col-preview .camaras .chip { min-height: 44px; }
+        .wizard-pasos { margin: 0 -4px; padding: 0 4px 2px; }
+        .catalogo { max-height: 260px; }
+      }
+      html, body { overflow-x: clip; }
+      img, canvas, iframe { max-width: 100%; }
       .btn[disabled] { opacity: .45; cursor: default; box-shadow: none; }
       /* ---------- Modelos ---------- */
       .modelos { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
@@ -457,14 +479,19 @@
 
       <div class="layout">
         <div class="col-form">
-          <section class="panel" id="panel-tarjeta" aria-labelledby="t-tarjeta">
-            <h2 id="t-tarjeta"><span class="num">1</span><span data-i18n="sec1">La tarjeta</span></h2>
+          <section class="panel tab-panel" id="panel-tipo" data-paso="1" aria-labelledby="t-tipo">
+            <h2 id="t-tipo"><span class="num">1</span><span data-i18n="sec1">La tarjeta</span></h2>
             <p class="ayuda" data-i18n="sec1ayuda">¿Es una felicitación, una invitación o una pregunta especial?</p>
             <div class="segmentado" role="group" aria-label="Tipo de tarjeta">
               <button type="button" id="modo-felicitacion" aria-pressed="true" data-i18n="modoFelicitacion">Felicitación</button>
               <button type="button" id="modo-invitacion" aria-pressed="false" data-i18n="modoInvitacion">Invitación</button>
               <button type="button" id="modo-pregunta" class="destacado" aria-pressed="false" data-i18n="modoPregunta">Pregunta Sí/No</button>
             </div>
+          </section>
+
+          <section class="panel tab-panel" id="panel-dedicatoria" data-paso="3" aria-labelledby="t-dedicatoria">
+            <h2 id="t-dedicatoria"><span class="num">3</span><span data-i18n="dedicatoria">Dedicatoria</span></h2>
+            <p class="ayuda">Para quién, de parte de quién y tu mensaje. Una frase de ejemplo te lo deja listo en 1 clic.</p>
 
             <label class="campo" for="in-para" data-i18n="paraQuien">¿Para quién es?</label>
             <input class="txt" id="in-para" type="text" maxlength="40" autocomplete="off" />
@@ -493,6 +520,7 @@
               <input class="txt" id="in-playlist" type="url" maxlength="200" placeholder="https://" autocomplete="off" />
             </div>
 
+            <details class="grupo"><summary>Fecha de apertura y firmas (opcional)</summary>
             <label class="campo" for="in-apertura" data-i18n="apertura">¿Cuándo se puede abrir? (opcional)</label>
             <input class="txt" id="in-apertura" type="datetime-local" />
             <p class="ayuda" style="margin-top:6px" data-i18n="aperturaAyuda">Si pones una fecha futura, el sobre mostrará una cuenta atrás y no se podrá abrir hasta ese momento. Ideal para programar el envío a medianoche.</p>
@@ -500,7 +528,13 @@
             <label class="campo" for="in-firmas" data-i18n="firmas">Firmas (tarjeta grupal)</label>
             <textarea class="txt" id="in-firmas" maxlength="300" rows="2"></textarea>
             <p class="ayuda" style="margin-top:6px" data-i18n="firmasAyuda">Un nombre por línea, hasta 8. Firmarán la tarjeta como si la enviarais entre varias personas.</p>
+            </details>
 
+          </section>
+
+          <section class="panel tab-panel" id="panel-ocasion" data-paso="1" aria-labelledby="t-ocasion">
+            <h2 id="t-ocasion"><span class="num">1</span><span data-i18n="ocasion">Ocasión</span></h2>
+            <p class="ayuda">Busca la celebración y tócala: la tarjeta adopta su saludo y su escena 3D.</p>
             <label class="campo" data-i18n="ocasion">Ocasión</label>
             <div class="buscador">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -515,7 +549,7 @@
             <p class="sin-resultados" id="sin-resultados" hidden data-i18n="sinResultados">Ninguna celebración coincide. Prueba con otra búsqueda.</p>
           </section>
 
-          <section class="panel" id="panel-ramo" aria-labelledby="t-ramo">
+          <section class="panel tab-panel" id="panel-ramo" data-paso="2" aria-labelledby="t-ramo">
             <h2 id="t-ramo"><span class="num">2</span><span data-i18n="sec2">El ramo</span></h2>
             <p class="ayuda" data-i18n="sec2ayuda">Toca un color y «Añadir» para poner flores en el ramo, hasta 12. Cada flor dice algo: fíjate en su significado.</p>
             <div style="margin-bottom:6px;">
@@ -539,27 +573,35 @@
             </div>
           </section>
 
-          <section class="panel" id="panel-presentacion" aria-labelledby="t-presentacion">
-            <h2 id="t-presentacion"><span class="num">3</span><span data-i18n="sec3">Presentación</span></h2>
+          <section class="panel tab-panel" id="panel-presentacion" data-paso="2" aria-labelledby="t-presentacion">
+            <h2 id="t-presentacion"><span class="num">2</span><span data-i18n="sec3">Presentación</span></h2>
             <label class="campo" data-i18n3="modelos">Modelos listos en 1 clic</label>
             <p class="ayuda" data-i18n3="modelosAyuda">Cada modelo trae sus flores, colores, luz, efecto y música. Después puedes cambiar lo que quieras.</p>
             <div class="modelos" id="modelos" role="group"></div>
+            <details class="grupo"><summary>Papel, lazo y marco</summary>
             <label class="campo" data-i18n="envolver">Papel de envolver</label>
             <div class="rejilla-opciones" id="envoltorios" role="group"></div>
             <label class="campo" data-i18n="lazo">Lazo</label>
             <div class="rejilla-opciones" id="lazos" role="group"></div>
             <label class="campo" data-i18n="marco">Marco de la tarjeta</label>
             <div class="rejilla-opciones" id="marcos" role="group"></div>
+            </details>
           </section>
 
-          <section class="panel" id="panel-ambiente" aria-labelledby="t-ambiente">
-            <h2 id="t-ambiente"><span class="num">4</span><span data-i18n="sec4">Ambiente</span></h2>
+          <section class="panel tab-panel" id="panel-escena-visual" data-paso="2" aria-labelledby="t-visual">
+            <h2 id="t-visual"><span class="num">2</span><span>Fondo y efectos</span></h2>
+            <p class="ayuda">El fondo y los efectos de la escena 3D. Se ven en vivo en la vista previa.</p>
             <label class="campo" data-i18n3="fondo">Fondo de la escena</label>
             <div class="rejilla-opciones" id="fondos" role="group"></div>
             <label class="campo" data-i18n="efecto">Efecto al abrir la tarjeta</label>
             <div class="chips" id="efectos" role="group"></div>
             <label class="campo" data-i18n3="efectosExtra">Efectos extra (se pueden combinar)</label>
             <div class="chips" id="efectos-extra" role="group"></div>
+          </section>
+
+          <section class="panel tab-panel" id="panel-ambiente" data-paso="4" aria-labelledby="t-ambiente">
+            <h2 id="t-ambiente"><span class="num">4</span><span>Música y voz</span></h2>
+            
             <div class="interruptor">
               <span class="txt-int"><span data-i18n="musica">Música de fondo</span><small data-i18n="musicaAyuda">Suena al abrir el sobre y se puede apagar. Elige una melodía incluida o una canción de Spotify.</small></span>
               <button type="button" class="sw" id="sw-musica" role="switch" aria-checked="true" aria-label="Music"></button>
@@ -603,7 +645,7 @@
             </div>
           </section>
 
-          <section class="panel" id="panel-sorpresas" aria-labelledby="t-sorpresas">
+          <section class="panel tab-panel" id="panel-sorpresas" data-paso="5" aria-labelledby="t-sorpresas">
             <h2 id="t-sorpresas"><span class="num">5</span><span data-i18n2="sec5">Sorpresas</span></h2>
             <p class="ayuda" data-i18n2="sec5ayuda">Opcional: convierte la tarjeta en un juego, una cadena de días o un sobre con varias cartas.</p>
 
@@ -632,9 +674,27 @@
             <div id="lista-cartas"></div>
             <button type="button" class="chip" id="btn-anadir-carta" data-i18n2="anadirCarta">+ Añadir carta</button>
 
+            <details class="grupo"><summary>Canciones para elegir (modo invitación)</summary>
             <label class="campo" for="in-canciones" data-i18n2="canciones">Canciones para elegir (modo invitación)</label>
             <textarea class="txt" id="in-canciones" maxlength="300" rows="2"></textarea>
             <p class="ayuda" style="margin-top:6px" data-i18n2="cancionesAyuda">Una por línea, hasta 5. Quien reciba la invitación podrá votar su favorita y responderte por WhatsApp.</p>
+            </details>
+          </section>
+
+          <section class="panel tab-panel" id="panel-compartir" data-paso="6" aria-labelledby="t-compartir">
+            <h2 id="t-compartir"><span class="num">6</span><span data-i18n="comparte">Compartir</span></h2>
+            <p class="ayuda">Revisa que todo está como quieres y compártela. El enlace lleva la tarjeta dentro: sin registros y gratis.</p>
+            <ul class="tab-resumen">
+              <li><span>Ocasión</span><b id="resumen-ocasion">—</b></li>
+              <li><span>Para</span><b id="resumen-para">—</b></li>
+              <li><span>Música</span><b id="resumen-musica">—</b></li>
+            </ul>
+            <div class="acciones" style="display:grid; gap:10px;">
+              <button type="button" class="btn btn-primario" id="btn-ver-compartir">Ver cómo se abre</button>
+              <button type="button" class="btn btn-wa" id="btn-wa-compartir">Enviar por WhatsApp</button>
+              <button type="button" class="btn btn-fantasma" id="btn-imprimir-compartir">Tarjeta para imprimir con QR</button>
+            </div>
+            <p class="ayuda" style="margin-top:12px">El código QR está en la vista previa, arriba. Escanéalo para abrir la tarjeta en otro móvil.</p>
           </section>
 
           <div class="wizard-nav">
@@ -1532,6 +1592,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var PASO_N = {
       ocasion: ["Ocasión", "Occasion", "Ocasió", "Occasion", "Ocasião", "Occasione"],
       ramo: ["Ramo", "Bouquet", "Ram", "Bouquet", "Ramo", "Bouquet"],
+      escena: ["Escena 3D", "3D scene", "Escena 3D", "Scène 3D", "Cena 3D", "Scena 3D"],
+      sorpresas: ["Sorpresas", "Surprises", "Sorpreses", "Surprises", "Surpresas", "Sorprese"],
       dedicatoria: ["Dedicatoria", "Message", "Dedicatòria", "Message", "Dedicatória", "Dedica"],
       musica: ["Música", "Music", "Música", "Musique", "Música", "Musica"],
       comparte: ["Comparte", "Share", "Comparteix", "Partager", "Partilha", "Condividi"]
@@ -3310,7 +3372,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           window.__calidadBaja3D = true;
           instancias.forEach(function (ins) { try { ins.renderer.setPixelRatio(1); } catch (e) {} });
         }
-        if (document.hidden) return;
+        if (document.hidden || window.__pausa3D) return;
         var t = reloj.elapsedTime;
         for (var i = 0; i < instancias.length; i++) pasoInstancia(instancias[i], dt, t);
       })();
@@ -3341,7 +3403,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         inst.datos = datos;
         var sig = JSON.stringify([escenaDe(datos), datos.flores, datos.envoltorio, datos.lazo, datos.ocasion, datos.fondo || "", datos.modelo || ""]);
         if (sig !== inst.sig) {
-          inst.sig = sig;
+          /* Reconstrucción asíncrona y fusionada: cambiar de ocasión pedía
+             reconstruir la escena 3D entera dentro del mismo evento de clic,
+             y eso congelaba la página. Ahora se programa a 120 ms, se fusionan
+             los cambios seguidos y la escena vieja sigue visible hasta que la
+             nueva está lista. */
+          if (inst.__rebuildTimer) clearTimeout(inst.__rebuildTimer);
+          inst.__pendDatos = datos;
+          if (inst.carg) inst.carg.style.display = "";
+          inst.__rebuildTimer = setTimeout(function () {
+            inst.__rebuildTimer = null;
+            var datos = inst.__pendDatos; if (!datos) return; inst.__pendDatos = null;
+            inst.sig = sig;
           /* Cabezas visibles desde el primer fotograma tras montar: si florT
              conservaba un florecer anterior, las cabezas empezaban en escala
              ~0 y en la primera carga solo se veian tallos y hojas. El florecer
@@ -3367,6 +3440,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           else if (camIni === "rosa") fijarCamara(inst, "rosa");
           else if (camIni === "lateral") fijarCamara(inst, "lateral");
           else fijarCamara(inst, "general");
+          }, 120);
         }
         return true;
       }
@@ -3869,10 +3943,33 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     /* ---------- Asistente guiado ---------- */
     var pasoActual = 1;
     var PASOS_META = [
-      { k: "ocasion", destino: "panel-tarjeta" }, { k: "ramo", destino: "panel-ramo" },
-      { k: "dedicatoria", destino: "in-mensaje" }, { k: "musica", destino: "panel-ambiente" },
-      { k: "comparte", destino: null }
+      { k: "ocasion", destino: "panel-ocasion" }, { k: "escena", destino: "panel-ramo" },
+      { k: "dedicatoria", destino: "panel-dedicatoria" }, { k: "musica", destino: "panel-ambiente" },
+      { k: "sorpresas", destino: "panel-sorpresas" }, { k: "comparte", destino: "panel-compartir" }
     ];
+    /* Pausa del 3D mientras se escribe: el bucle de render lo respeta y no
+       compite con el teclado. Se reanuda al cambiar de pestaña o al dejar de
+       escribir 1,2 s. */
+    window.__pausa3D = false;
+    var __pausaTimer = null;
+    function pausar3D() { window.__pausa3D = true; }
+    function reanudar3D() { window.__pausa3D = false; }
+    function pausar3DMientrasEscribo() {
+      window.__pausa3D = true;
+      if (__pausaTimer) clearTimeout(__pausaTimer);
+      __pausaTimer = setTimeout(function () { window.__pausa3D = false; }, 1200);
+    }
+    ["in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-lugar", "in-firmas", "in-canciones", "in-memoria", "in-spotify", "buscar-ocasion"].forEach(function (id) {
+      var el = $(id); if (!el) return;
+      el.addEventListener("focus", pausar3D);
+      el.addEventListener("input", pausar3DMientrasEscribo);
+      el.addEventListener("blur", function () { setTimeout(reanudar3D, 600); });
+    });
+    function mostrarPestana(n) {
+      document.querySelectorAll(".tab-panel").forEach(function (p) {
+        p.hidden = Number(p.dataset.paso || 0) !== n;
+      });
+    }
     function construirWizard() {
       var caja = $("wizard-pasos"); if (!caja) return; caja.innerHTML = "";
       PASOS_META.forEach(function (p, i) {
@@ -3889,6 +3986,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (n === 2) return estado.flores.length > 0;
       if (n === 3) return !!(estado.para || estado.mensaje);
       if (n === 4) return !!estado.musica;
+      if (n === 5) return estado.juego !== "ninguno" || !!estado.cadena || (estado.cartas && estado.cartas.length > 0) || (estado.pasos && estado.pasos.length > 0) || (estado.canciones && estado.canciones.length > 0);
       return false;
     }
     function pintarWizard() {
@@ -3898,20 +3996,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         b.classList.toggle("hecho", pasoCompleto(i + 1));
         b.querySelector(".n").textContent = pasoCompleto(i + 1) && i + 1 !== pasoActual ? "✓" : String(i + 1);
       });
-      $("wizard-relleno").style.width = (pasoActual / 5 * 100) + "%";
+      mostrarPestana(pasoActual);
+      $("wizard-relleno").style.width = (pasoActual / 6 * 100) + "%";
       $("btn-atras").disabled = pasoActual <= 1;
-      $("btn-siguiente").textContent = pasoActual >= 5 ? t("compartirPaso") : t("siguiente");
+      $("btn-siguiente").textContent = pasoActual >= 6 ? t("compartirPaso") : t("siguiente");
     }
     function irAPaso(n) {
-      pasoActual = Math.max(1, Math.min(5, n));
+      pasoActual = Math.max(1, Math.min(6, n));
+      reanudar3D();
       pintarWizard();
       var dest = PASOS_META[pasoActual - 1].destino;
       var el = dest ? $(dest) : document.querySelector(".col-preview");
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      if (pasoActual === 5) { var w = $("btn-whatsapp"); if (w) w.focus({ preventScroll: true }); }
+      if (pasoActual === 6) { var w = $("btn-wa-compartir"); if (w) w.focus({ preventScroll: true }); }
     }
     $("btn-atras").addEventListener("click", function () { irAPaso(pasoActual - 1); });
-    $("btn-siguiente").addEventListener("click", function () { if (pasoActual < 5) irAPaso(pasoActual + 1); else document.querySelector(".col-preview").scrollIntoView({ behavior: "smooth" }); });
+    $("btn-siguiente").addEventListener("click", function () { if (pasoActual < 6) irAPaso(pasoActual + 1); else document.querySelector(".col-preview").scrollIntoView({ behavior: "smooth" }); });
+    /* Botones de la pestaña Compartir: reutilizan los botones de la vista previa */
+    (function () {
+      var mapa = [["btn-ver-compartir", "btn-ver"], ["btn-wa-compartir", "btn-whatsapp"], ["btn-imprimir-compartir", "btn-imprimir"]];
+      mapa.forEach(function (par) {
+        var b = $(par[0]), o = $(par[1]); if (!b || !o) return;
+        b.addEventListener("click", function () { o.click(); });
+      });
+    })();
     $("btn-ejemplo").addEventListener("click", function () {
       if (!$("in-para").value) $("in-para").value = "María";
       if (!$("in-de").value) $("in-de").value = "Danny";
@@ -4006,6 +4114,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       pintarEscena(preview, estado);
       if (window.FXPact) FXPact(estado);
       pintarElegidas();
+      try {
+        var ro = $("resumen-ocasion"); if (ro) ro.textContent = L(OCAS[estado.ocasion].n);
+        var rp = $("resumen-para"); if (rp) rp.textContent = estado.para || t("alguienEspecial");
+        var rm = $("resumen-musica"); if (rm) rm.textContent = !estado.musica ? "—" : (estado.fuente === "spotify" && estado.spotify ? "Spotify · " + (estado.spotify.titulo || "Spotify") : L(MELODIA_N[estado.melodia] || MELODIA_N.romantica));
+      } catch (e) {}
       pintarWizard();
       var base = location.href.split("?")[0].split("#")[0];
       enlaceActual = base + "?c=" + codificar(estado);
@@ -4750,7 +4863,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   "Il y a 48 fêtes de toute l'année et de nombreuses cultures. Touchez-en une et la carte adopte son message, son sceau et son bouquet typique. Tout se voit aussitôt dans l'aperçu en direct.",
                   "Há 48 celebrações de todo o ano e de muitas culturas. Toca numa e o cartão adota a sua saudação, o seu selo e o seu ramo típico. Tudo se vê no momento na pré-visualização ao vivo.",
                   "Ci sono 48 celebrazioni da tutto l'anno e da molte culture. Toccane una e la cartolina adotta il suo saluto, il suo sigillo e il suo bouquet tipico. Tutto si vede subito nell'anteprima dal vivo."] },
-        { foco: "panel-presentacion", ir: 0,
+        { foco: "panel-presentacion", ir: 2,
           titulo: ["Elige el modelo y el fondo", "Pick a look and a background", "Tria el model i el fons", "Choisissez le modèle et le fond", "Escolhe o modelo e o fundo", "Scegli modello e sfondo"],
           texto: ["Cada modelo lo deja todo bonito en 1 clic: flores, colores, luz, efecto y música. Y en «Ambiente», justo debajo, eliges el fondo de la escena: atardecer, noche de estrellas, jardín, mar, aurora… Después puedes cambiar lo que quieras, pieza a pieza.",
                   "Each look makes everything beautiful in 1 click: flowers, colours, light, effect and music. And under “Atmosphere”, right below, you pick the scene background: sunset, starry night, garden, sea, aurora… Afterwards you can change anything, piece by piece.",
@@ -4782,7 +4895,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   "Une mélodie de boîte à musique, votre chanson Spotify en collant le lien, ou les populaires en 1 clic. Et si vous choisissez une voix, la carte lira la dédicace à voix haute pendant que la caméra parcourt le bouquet.",
                   "Uma melodia de caixa de música, a tua canção do Spotify colando a ligação, ou as populares de 1 clique. E se escolheres uma voz, o cartão lerá a dedicatória em voz alta enquanto a câmara percorre o ramo.",
                   "Una melodia da carillon, la tua canzone Spotify incollando il link, o le popolari in 1 clic. E se scegli una voce, la cartolina leggerà la dedica ad alta voce mentre la fotocamera attraversa il bouquet."] },
-        { foco: "btn-whatsapp", ir: 5,
+        { foco: "btn-wa-compartir", ir: 6,
           titulo: ["Compártela", "Share it", "Comparteix-la", "Partagez-la", "Partilha-a", "Condividila"],
           texto: ["Pulsa «Ver cómo se abre» para verla tal como la verá esa persona: sobre, sello y ramo floreciendo. Después envíala por WhatsApp o con el código QR para imprimir. Todo viaja dentro del enlace: sin registros y gratis.",
                   "Press “See how it opens” to watch it exactly as they will: envelope, seal and bouquet blooming. Then send it via WhatsApp or with the printable QR code. Everything travels inside the link: no sign-up, free.",
