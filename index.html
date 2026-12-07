@@ -1907,6 +1907,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
          en "Cargando…" o sin cabezas. Ahora se reintenta al evento ramo3d-listo
          (y 400 ms despues) y tambien si el motor falla. */
       try { if (typeof __cargarRamo3D === "function" && !window.__ramo3DCargando) __cargarRamo3D(); } catch (e) {}
+      try { if (typeof __asegurarPrimeraEscena === "function") __asegurarPrimeraEscena(); } catch (e) {}
       if (!window.__ramo3DPendiente && typeof __repintarRamos3D === "function") {
         window.__ramo3DPendiente = true;
         window.addEventListener("ramo3d-listo", function () {
@@ -2031,6 +2032,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         } catch (e) {}
       }, 80);
     }
+    /* Primera carga: el evento ramo3d-listo puede dispararse antes de que
+       pintarRamo registre su listener, y los repintados temporizados pueden
+       caer antes de existir refrescar()/estado. Este vigilante reintenta
+       cada 250 ms hasta que la vista previa monta la escena de la ocasión
+       actual (Navidad = Papá Noel, no el ramo) o pasan ~6 s. */
+    function __asegurarPrimeraEscena() {
+      if (window.__aseguraEscena) return;
+      window.__aseguraEscena = true;
+      var intentos = 0;
+      (function tick() {
+        intentos++;
+        try {
+          if (typeof refrescar === "function" && typeof estado !== "undefined" && estado) {
+            if (window.__escena3DActual !== escenaDe(estado)) __repintarRamos3D();
+            else return;
+          }
+        } catch (e) {}
+        if (intentos < 24) setTimeout(tick, 250);
+      })();
+    }
     function __cargarRamo3D() {
       if (window.__ramo3DCargando) return;
       window.__ramo3DCargando = true;
@@ -2105,20 +2126,77 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       function texHoja() {
         if (cacheTex.hoja) return cacheTex.hoja;
+        var cv = document.createElement("canvas"); cv.width = cv.height = 1024;
+        var g = cv.getContext("2d");
+        /* Base: punta clara, centro verde vivo, base oscura, con moteado. */
+        var grad = g.createLinearGradient(0, 0, 0, 1024);
+        grad.addColorStop(0, "#5da84e"); grad.addColorStop(0.35, "#3d7f33");
+        grad.addColorStop(0.7, "#2a5c22"); grad.addColorStop(1, "#173a14");
+        g.fillStyle = grad; g.fillRect(0, 0, 1024, 1024);
+        var m;
+        for (m = 0; m < 2600; m++) {
+          g.fillStyle = "rgba(" + (m % 2 ? "190,255,160" : "10,40,8") + "," + (0.03 + aleat(m * 3 + 1) * 0.06) + ")";
+          g.fillRect(aleat(m * 7 + 2) * 1024, aleat(m * 11 + 5) * 1024, 2 + aleat(m * 13) * 5, 2 + aleat(m * 17) * 5);
+        }
+        /* Nervio central grueso y claro, con su sombra al lado. */
+        g.strokeStyle = "rgba(20,50,16,0.45)"; g.lineWidth = 20;
+        g.beginPath(); g.moveTo(520, 1010); g.lineTo(516, 10); g.stroke();
+        g.strokeStyle = "rgba(228,255,205,0.62)"; g.lineWidth = 13;
+        g.beginPath(); g.moveTo(512, 1010); g.lineTo(512, 8); g.stroke();
+        g.strokeStyle = "rgba(228,255,205,0.35)"; g.lineWidth = 5;
+        g.beginPath(); g.moveTo(512, 1010); g.lineTo(512, 8); g.stroke();
+        /* Venas laterales: 26 pares curvados hacia la punta, con venillas. */
+        var y, lado;
+        for (y = 60; y < 990; y += 36) {
+          for (lado = -1; lado <= 1; lado += 2) {
+            var al = 0.34 - Math.abs(y - 512) / 2200;
+            g.strokeStyle = "rgba(220,255,200," + al.toFixed(2) + ")"; g.lineWidth = 4.5;
+            g.beginPath(); g.moveTo(512, y);
+            g.bezierCurveTo(512 + lado * 130, y - 46, 512 + lado * 300, y - 92, 512 + lado * 470, y - 150);
+            g.stroke();
+            g.strokeStyle = "rgba(220,255,200," + (al * 0.55).toFixed(2) + ")"; g.lineWidth = 2;
+            g.beginPath(); g.moveTo(512 + lado * 180, y - 62);
+            g.quadraticCurveTo(512 + lado * 260, y - 110, 512 + lado * 330, y - 130); g.stroke();
+          }
+        }
+        var tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 16;
+        cacheTex.hoja = tx; return tx;
+      }
+      /* Relieve de hoja (gris): nervio y venas en blanco, para bump/roughness. */
+      function texRelieveHoja() {
+        if (cacheTex.relieveHoja) return cacheTex.relieveHoja;
+        var cv = document.createElement("canvas"); cv.width = cv.height = 1024;
+        var g = cv.getContext("2d");
+        g.fillStyle = "#3a3a3a"; g.fillRect(0, 0, 1024, 1024);
+        g.strokeStyle = "rgba(255,255,255,0.95)"; g.lineWidth = 16;
+        g.beginPath(); g.moveTo(512, 1010); g.lineTo(512, 8); g.stroke();
+        var y, lado;
+        for (y = 60; y < 990; y += 36) {
+          for (lado = -1; lado <= 1; lado += 2) {
+            g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = 5;
+            g.beginPath(); g.moveTo(512, y);
+            g.bezierCurveTo(512 + lado * 130, y - 46, 512 + lado * 300, y - 92, 512 + lado * 470, y - 150);
+            g.stroke();
+          }
+        }
+        for (var m = 0; m < 3000; m++) { g.fillStyle = "rgba(255,255,255," + (Math.random() * 0.10) + ")"; g.fillRect(Math.random() * 1024, Math.random() * 1024, 2, 2); }
+        var tx = new THREE.CanvasTexture(cv); tx.anisotropy = 8;
+        cacheTex.relieveHoja = tx; return tx;
+      }
+      /* Fibras verticales del tallo (mapa + relieve). */
+      function texTallo() {
+        if (cacheTex.tallo) return cacheTex.tallo;
         var cv = document.createElement("canvas"); cv.width = cv.height = 256;
         var g = cv.getContext("2d");
-        var grad = g.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0, "#3f7a34"); grad.addColorStop(0.5, "#2c5a24"); grad.addColorStop(1, "#1d3d18");
-        g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
-        g.strokeStyle = "rgba(220,255,200,0.28)"; g.lineWidth = 3;
-        g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 256); g.stroke();
-        g.strokeStyle = "rgba(220,255,200,0.14)"; g.lineWidth = 1.5;
-        for (var y = 20; y < 250; y += 26) {
-          g.beginPath(); g.moveTo(128, y); g.lineTo(40, y + 34); g.stroke();
-          g.beginPath(); g.moveTo(128, y); g.lineTo(216, y + 34); g.stroke();
+        g.fillStyle = "#2e5a24"; g.fillRect(0, 0, 256, 256);
+        for (var i = 0; i < 90; i++) {
+          var x = Math.random() * 256;
+          g.strokeStyle = Math.random() < 0.5 ? "rgba(140,200,110,0.25)" : "rgba(12,40,10,0.35)";
+          g.lineWidth = 1 + Math.random() * 2.5;
+          g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + (Math.random() - 0.5) * 14, 85, x + (Math.random() - 0.5) * 14, 170, x, 256); g.stroke();
         }
-        var tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
-        cacheTex.hoja = tx; return tx;
+        var tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+        cacheTex.tallo = tx; return tx;
       }
       function texRadial(clave, paradas) {
         if (cacheTex[clave]) return cacheTex[clave];
@@ -2145,12 +2223,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       /* ---------- Materiales y geometrías (con caché, compartidas) ---------- */
       function matPetalo(clave, rugosidad) {
         var k = "p" + clave + "-" + rugosidad;
-        if (!cacheMat[k]) cacheMat[k] = new THREE.MeshPhysicalMaterial({ map: texPetalo(clave), bumpMap: texRelieve(), bumpScale: 0.6, roughness: rugosidad, roughnessMap: texRelieve(), metalness: 0, clearcoat: 0.32, clearcoatRoughness: 0.5, sheen: 1.0, sheenColor: new THREE.Color("#ffd9de"), sheenRoughness: 0.45, thickness: 0.9, attenuationColor: new THREE.Color("#ff8a7a"), attenuationDistance: 1.4, ior: 1.38, side: THREE.DoubleSide });
+        if (!cacheMat[k]) cacheMat[k] = new THREE.MeshPhysicalMaterial({ map: texPetalo(clave), bumpMap: texRelieve(), bumpScale: 0.4, roughness: rugosidad, roughnessMap: texRelieve(), metalness: 0, clearcoat: 0.32, clearcoatRoughness: 0.5, sheen: 1.0, sheenColor: new THREE.Color("#ffd9de"), sheenRoughness: 0.45, thickness: 0.9, attenuationColor: new THREE.Color("#ff8a7a"), attenuationDistance: 1.4, ior: 1.38, side: THREE.DoubleSide });
         return cacheMat[k];
       }
       function matSimple(clave, params) { if (!cacheMat[clave]) cacheMat[clave] = new THREE.MeshStandardMaterial(params); return cacheMat[clave]; }
-      function matHoja() { if (!cacheMat.hojaFis) cacheMat.hojaFis = new THREE.MeshPhysicalMaterial({ map: texHoja(), bumpMap: texHoja(), bumpScale: 0.35, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.35, sheen: 0.4, sheenColor: new THREE.Color("#bfff9e"), side: THREE.DoubleSide }); return cacheMat.hojaFis; }
-      function matTallo() { return matSimple("tallo", { color: 0x2e5a24, roughness: 0.7 }); }
+      function matHoja() { if (!cacheMat.hojaFis) cacheMat.hojaFis = new THREE.MeshPhysicalMaterial({ map: texHoja(), bumpMap: texRelieveHoja(), bumpScale: 0.9, roughness: 0.38, roughnessMap: texRelieveHoja(), clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.7, sheenColor: new THREE.Color("#bfff9e"), envMapIntensity: 0.7, side: THREE.DoubleSide }); return cacheMat.hojaFis; }
+      function matTallo() { if (!cacheMat.talloFis) cacheMat.talloFis = new THREE.MeshStandardMaterial({ map: texTallo(), bumpMap: texTallo(), bumpScale: 0.5, roughness: 0.62 }); return cacheMat.talloFis; }
       function matRocio() {
         if (!cacheMat.rocio) cacheMat.rocio = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0, transmission: 1.0, thickness: 1.0, ior: 1.33, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.96, envMapIntensity: 1.6 });
         return cacheMat.rocio;
@@ -2165,7 +2243,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       function geometriaPetalo(ancho, alto, copa, rizo, semilla) {
         var clave = "pet" + ancho + "-" + alto + "-" + copa + "-" + rizo + "-" + semilla;
         if (cacheGeo[clave]) return cacheGeo[clave];
-        var geo = new THREE.PlaneGeometry(ancho, alto, 22, 24);
+        var geo = new THREE.PlaneGeometry(ancho, alto, 26, 30);
         var pos = geo.attributes.position;
         /* Ruido determinista POR PETALO (como en flores-3d.html). Antes se usaba
            aleat(semilla*3+i) por vertice: cada vertice con ruido distinto
@@ -2181,6 +2259,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var estrecho = 1 - Math.pow(Math.max(0, v - 0.55) / 0.45, 2) * (0.38 + azarP(7) * 0.14);
           pos.setX(i, x * estrecho); pos.setZ(i, z);
           pos.setY(i, y + Math.sin(u * 2.2 + v * 3 + semilla) * 0.025 + Math.sin(u * 7 + semilla * 3) * 0.012 * v);
+        }
+        geo.computeVertexNormals(); geo.userData.cache = true; cacheGeo[clave] = geo; return geo;
+      }
+      /* Hoja con borde dentado, pliegue central y punta: geometría propia, no
+         un pétalo reutilizado. En macro se ven el nervio, las venas y el relieve. */
+      function geometriaHoja(ancho, alto, semilla) {
+        var clave = "hoja" + ancho + "-" + alto + "-" + semilla;
+        if (cacheGeo[clave]) return cacheGeo[clave];
+        var geo = new THREE.PlaneGeometry(ancho, alto, 26, 30);
+        var pos = geo.attributes.position;
+        for (var i = 0; i < pos.count; i++) {
+          var x = pos.getX(i), y = pos.getY(i);
+          var u = x / (ancho / 2), v = (y + alto / 2) / alto;
+          var diente = 1 - Math.abs(Math.sin(v * Math.PI * 11 + semilla)) * 0.10 * u * u;
+          var z = Math.abs(u) * 0.14 * (1 - v * 0.4) + Math.sin(v * Math.PI) * 0.05 + Math.sin(u * 6 + semilla * 2 + v * 3) * 0.02 * v;
+          var estrecho = 0.45 + Math.sin(v * Math.PI) * 0.55;
+          pos.setX(i, x * estrecho * diente); pos.setZ(i, z);
         }
         geo.computeVertexNormals(); geo.userData.cache = true; cacheGeo[clave] = geo; return geo;
       }
@@ -2238,8 +2333,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return rosa;
       }
       function crearHoja(escala) {
-        var hoja = new THREE.Mesh(geometriaPetalo(0.55, 0.85, 0.10, 0.02, 9), matHoja());
-        hoja.scale.setScalar(escala || 1); hoja.castShadow = true; return hoja;
+        var hoja = new THREE.Mesh(geometriaHoja(0.55, 0.85, 9), matHoja());
+        hoja.scale.setScalar(escala || 1); hoja.castShadow = true; hoja.receiveShadow = true; return hoja;
       }
       function crearTallo(hasta) {
         var curva = new THREE.CatmullRomCurve3([V3(0, 0, 0), V3(0.06, hasta * 0.4, 0.04), V3(-0.05, hasta * 0.75, -0.03), V3(0, hasta, 0)]);
@@ -2322,8 +2417,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       /* ================= Escenas 3D EXCLUSIVAS por festividad =================
          El ramo de flores es SOLO para las festividades de flores/regalo
-         romantico (San Valentin, Sant Jordi, Dia de la Madre, cumpleanos,
-         boda, aniversario...). Cada una de las demas festividades tiene su
+         romantico (Sant Jordi, Dia de la Madre, cumpleanos,
+         boda, aniversario...). San Valentin tiene su propia escena con un
+         corazon 3D grande. Cada una de las demas festividades tiene su
          propia escena 3D exclusiva, construida con el MISMO motor Three.js
          (mismas camaras, recorrido, luz cinematografica, profundidad de
          campo y particulas): nada de imagenes planas ni SVG. */
@@ -2341,10 +2437,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         "medio-otono": "medio-otono", graduacion: "graduacion",
         jubilacion: "jubilacion", anonuevo: "ano-nuevo", "ano-nuevo": "ano-nuevo",
         halloween: "halloween", "dia-muertos": "altar-muertos",
-        "dia-trabajo": "trabajo", "sant-jordi": "sant-jordi"
+        "dia-trabajo": "trabajo", "sant-jordi": "sant-jordi", "sanvalentin": "san-valentin"
       };
       /* Festividades que SI llevan el ramo de flores como protagonista. */
-      var OCASIONES_RAMO = { sanvalentin: 1, "dia-madre": 1, "dia-padre": 1, cumpleanos: 1, boda: 1, aniversario: 1, gracias: 1, perdon: 1, animo: 1, "dia-mujer": 1, "baby-shower": 1, "raksha-bandhan": 1 };
+      var OCASIONES_RAMO = { "dia-madre": 1, "dia-padre": 1, cumpleanos: 1, boda: 1, aniversario: 1, gracias: 1, perdon: 1, animo: 1, "dia-mujer": 1, "baby-shower": 1, "raksha-bandhan": 1 };
       function escenaDe(datos) {
         if (!datos || !datos.ocasion) return "ramo";
         if (OCASIONES_RAMO[datos.ocasion]) return "ramo";
@@ -2743,6 +2839,34 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           martillo.add(cilindro(0.07, 0.07, 1.1, matC("mart-mango", 0x8a6a42, 0.7), 0, 0, 0));
           martillo.add(caja(0.5, 0.2, 0.2, matC("mart-cab", 0x8a8a8a, 0.4, { metalness: 0.6 }), 0, 0.55, 0));
           martillo.rotation.z = 0.6; heroe(martillo, 1.4, -0.2, 0.6, 1, "rosa");
+        } else if (tipo === "san-valentin") {
+          /* Ramo + corazón 3D grande y brillante: San Valentín ya no es solo
+             el ramo con corazones flotantes de ambiente. El corazón es un
+             héroe de la escena, bien visible en la cámara General. */
+          var rv = construirRamo(datos);
+          rv.grupo.children.slice().forEach(function (c) { grupo.add(c); });
+          rv.cabezas.forEach(function (c) { cabezas.push(c); });
+          var corazon = new THREE.Group();
+          var forma = new THREE.Shape();
+          forma.moveTo(0, -0.75);
+          forma.bezierCurveTo(-0.95, -0.05, -0.7, 0.65, 0, 0.3);
+          forma.bezierCurveTo(0.7, 0.65, 0.95, -0.05, 0, -0.75);
+          var geoCor = new THREE.ExtrudeGeometry(forma, { depth: 0.45, bevelEnabled: true, bevelThickness: 0.16, bevelSize: 0.14, bevelSegments: 4, curveSegments: 24 });
+          geoCor.center();
+          var matCor = new THREE.MeshPhysicalMaterial({ color: 0xe01030, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.12, sheen: 0.6, sheenColor: new THREE.Color("#ffb3c0"), emissive: 0x5f0817, emissiveIntensity: 0.35, envMapIntensity: 1.2 });
+          var cor = new THREE.Mesh(geoCor, matCor);
+          cor.castShadow = true; cor.receiveShadow = true; corazon.add(cor);
+          var mini = new THREE.Mesh(geoCor, new THREE.MeshPhysicalMaterial({ color: 0xf4c95d, roughness: 0.2, metalness: 0.7, clearcoat: 0.6 }));
+          mini.scale.setScalar(0.32); mini.position.set(0.5, 0.75, 0.35); corazon.add(mini);
+          var haloCor = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: texRadial("halo-cor", [[0, "rgba(255,120,150,0.55)"], [1, "rgba(255,120,150,0)"]]), transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
+          haloCor.position.set(0, 0, -0.4); corazon.add(haloCor);
+          heroe(corazon, -1.6, 1.7, 1.3, 1.05, "rosa");
+          for (var ci2 = 0; ci2 < 2; ci2++) {
+            var mini2 = new THREE.Mesh(geoCor, matCor);
+            mini2.scale.setScalar(0.3 + ci2 * 0.08); mini2.position.set(1.9 + ci2 * 0.5, 2.6 + ci2 * 0.5, 0.6);
+            grupo.add(mini2);
+          }
+          return { grupo: grupo, cabezas: cabezas };
         } else if (tipo === "sant-jordi") {
           /* Ramo + libro + dragon: el ramo sigue siendo el heroe, con libro y dragon. */
           var rj = construirRamo(datos);
@@ -2753,10 +2877,40 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var pJ2 = caja(0.9, 0.1, 1.2, matC("libroJ-pag2", 0xfff6e8, 0.8), 0.42, 0.12, 0); pJ2.rotation.z = -0.15; libroJ.add(pJ2);
           libroJ.add(caja(1.9, 0.12, 1.25, matC("libroJ-tapa", 0xc2182e, 0.5), 0, 0.02, 0));
           heroe(libroJ, 1.7, -0.9, 1.0, 1, "rosa");
+          /* Dragón GRANDE y delante del ramo: antes eran 6 esferitas verdes
+             (radio 0,3) en (-1,2, 0,6, -1,2), detrás del cono de papel
+             (radio 1,55) y por debajo del ramo: desde General y Lateral
+             quedaba tapado por el papel y el ramo. Ahora mide ~3 unidades,
+             va a la derecha y delante, con cabeza, cuernos, ojos rojos,
+             alas moradas grandes, cola y patas. */
           var dragonJ = new THREE.Group();
-          for (var dji = 0; dji < 6; dji++) dragonJ.add(esfera(0.3 - dji * 0.02, matC("dragonJ" + dji, dji % 2 ? 0x2c5a24 : 0x3f7a34, 0.6), -1.2 + dji * 0.45, 0.5 + Math.sin(dji * 1.2) * 0.35, 0));
-          var alaJ = new THREE.Mesh(geometriaPetalo(0.9, 1.1, 0.2, 0.1, 4), matC("dragonJ-ala", 0x9a7bd8, 0.6)); alaJ.position.set(0, 1.0, -0.2); alaJ.rotation.x = -0.7; dragonJ.add(alaJ);
-          heroe(dragonJ, -1.2, 0.6, -1.2, 1, "rosa");
+          var matDrag = matC("dragonJ-verde", 0x2f7a34, 0.45, { clearcoat: 0.4 });
+          var matDragOsc = matC("dragonJ-oscuro", 0x1d4d22, 0.5);
+          var matDragOro = matC("dragonJ-oro", 0xf4c95d, 0.25, { metalness: 0.6 });
+          for (var dji = 0; dji < 6; dji++) {
+            dragonJ.add(esfera(0.46 - dji * 0.03, dji % 2 ? matDragOsc : matDrag, -1.2 + dji * 0.48, 0.15 + Math.sin(dji * 1.1) * 0.18, 0));
+            dragonJ.add(esfera(0.3, matDragOro, -1.2 + dji * 0.48, -0.14, 0.2, 1, 0.7, 1));
+          }
+          var cabJ = new THREE.Group();
+          cabJ.add(esfera(0.55, matDrag, 0, 0, 0, 1.15, 0.95, 1));
+          cabJ.add(esfera(0.34, matDragOsc, 0.55, -0.12, 0, 1, 0.7, 0.9));
+          var cuerno1 = cono(0.12, 0.55, matDragOro, -0.25, 0.5, -0.15); cuerno1.rotation.z = 0.5; cabJ.add(cuerno1);
+          var cuerno2 = cono(0.12, 0.55, matDragOro, -0.25, 0.5, 0.15); cuerno2.rotation.z = 0.5; cabJ.add(cuerno2);
+          cabJ.add(esfera(0.09, matC("dragonJ-ojo", 0xff2a1a, 0.2, { emissive: 0xff2a1a, emissiveIntensity: 1.2 }), 0.42, 0.18, -0.22));
+          cabJ.add(esfera(0.09, matC("dragonJ-ojo2", 0xff2a1a, 0.2, { emissive: 0xff2a1a, emissiveIntensity: 1.2 }), 0.42, 0.18, 0.22));
+          cabJ.position.set(1.45, 0.35, 0); dragonJ.add(cabJ);
+          var matAlaJ = new THREE.MeshPhysicalMaterial({ color: 0x9a7bd8, roughness: 0.5, clearcoat: 0.4, side: THREE.DoubleSide });
+          for (var ali = 0; ali < 2; ali++) {
+            var alaJ = new THREE.Mesh(geometriaHoja(1.5, 1.9, 4 + ali), matAlaJ);
+            alaJ.position.set(-0.3, 0.85, ali ? 0.55 : -0.55);
+            alaJ.rotation.set(ali ? -0.9 : 0.9, 0, ali ? -0.5 : 0.5);
+            dragonJ.add(alaJ);
+          }
+          for (var coi = 0; coi < 3; coi++) dragonJ.add(esfera(0.3 - coi * 0.07, matDragOsc, -1.9 - coi * 0.45, -0.15 - coi * 0.12, 0));
+          var pincho = cono(0.12, 0.5, matDragOro, -3.3, -0.5, 0); pincho.rotation.z = 1.2; dragonJ.add(pincho);
+          for (var pai = 0; pai < 2; pai++) dragonJ.add(cilindro(0.09, 0.11, 0.55, matDragOsc, -0.9 + pai * 1.6, -0.45, 0.25));
+          dragonJ.rotation.y = -0.4;
+          heroe(dragonJ, 1.0, 1.35, 1.3, 1.0, "rosa");
           return { grupo: grupo, cabezas: cabezas };
         } else {
           /* Por defecto: ramo (festividades de flores). */
@@ -2788,7 +2942,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       function crearPolvo(scene) {
         var geo = new THREE.BufferGeometry();
-        var n = 220, pos = new Float32Array(n * 3);
+        var n = 150, pos = new Float32Array(n * 3);
         for (var i = 0; i < n; i++) { pos[i * 3] = (aleat(i + 2) - 0.5) * 14; pos[i * 3 + 1] = aleat(i + 50) * 8; pos[i * 3 + 2] = (aleat(i + 90) - 0.5) * 10; }
         geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
         var mat = new THREE.PointsMaterial({ color: 0xf4c95d, size: 0.055, transparent: true, opacity: 0.85, depthWrite: false });
@@ -2820,23 +2974,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           return arr;
         }
         if (tipo === "nieve") {
-          var nv = puntos(90, texSuave(), 0xffffff, 0.22, 0.95);
-          actualizar = function (dt, t) { var p = nv.geo.attributes.position; for (var i = 0; i < p.count; i++) { var y = p.getY(i) - nv.sem[i].v * dt; if (y < 0) y = 8; p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(t * 0.8 + nv.sem[i].f) * 0.003); } p.needsUpdate = true; };
+          var nv = puntos(60, texSuave(), 0xffffff, 0.22, 0.95);
+          actualizar = function (dt, t) { var p = nv.geo.attributes.position, a = p.array; for (var i = 0; i < p.count; i++) { var y = a[i * 3 + 1] - nv.sem[i].v * dt; if (y < 0) y = 8; a[i * 3 + 1] = y; a[i * 3] += Math.sin(t * 0.8 + nv.sem[i].f) * 0.003; } p.needsUpdate = true; };
         } else if (tipo === "corazones") {
           var cz = sprites(22, texCorazon(), 0.55);
           actualizar = function (dt, t) { cz.forEach(function (s) { s.position.y += s.userData.v * dt * 0.7; s.position.x += Math.sin(t + s.userData.f) * 0.004; var pu = 1 + Math.sin(t * 2.2 + s.userData.f) * 0.14; s.scale.set(s.userData.base * pu, s.userData.base * pu, 1); if (s.position.y > 7.5) s.position.y = 0.3; }); };
         } else if (tipo === "confeti") {
           var geoC = new THREE.PlaneGeometry(0.09, 0.14);
           var cols = [0xff5c8a, 0xf4c95d, 0x7fd4ff, 0x9ef0a0, 0xff9d45, 0xc3aef0];
-          var cf = new THREE.InstancedMesh(geoC, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 70);
+          var cf = new THREE.InstancedMesh(geoC, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 48);
           var dum = new THREE.Object3D(), est = [];
-          for (var ci = 0; ci < 70; ci++) { cf.setColorAt(ci, new THREE.Color(cols[ci % cols.length])); est.push({ x: (aleat(ci + 3) - 0.5) * 10, y: aleat(ci + 40) * 8, z: (aleat(ci + 80) - 0.5) * 6, v: 0.5 + aleat(ci + 7) * 0.7, rx: aleat(ci + 11) * 3, rz: aleat(ci + 13) * 3 }); }
+          for (var ci = 0; ci < 48; ci++) { cf.setColorAt(ci, new THREE.Color(cols[ci % cols.length])); est.push({ x: (aleat(ci + 3) - 0.5) * 10, y: aleat(ci + 40) * 8, z: (aleat(ci + 80) - 0.5) * 6, v: 0.5 + aleat(ci + 7) * 0.7, rx: aleat(ci + 11) * 3, rz: aleat(ci + 13) * 3 }); }
           cf.instanceColor.needsUpdate = true; grupo.add(cf);
-          actualizar = function (dt, t) { for (var i = 0; i < 70; i++) { var e = est[i]; e.y -= e.v * dt; e.rx += dt * 2; e.rz += dt * 1.4; if (e.y < 0) { e.y = 8; e.x = (aleat(i + 3 + Math.floor(t)) - 0.5) * 10; } dum.position.set(e.x + Math.sin(t + i) * 0.3, e.y, e.z); dum.rotation.set(e.rx, 0, e.rz); dum.updateMatrix(); cf.setMatrixAt(i, dum.matrix); } cf.instanceMatrix.needsUpdate = true; };
+          actualizar = function (dt, t) { for (var i = 0; i < 48; i++) { var e = est[i]; e.y -= e.v * dt; e.rx += dt * 2; e.rz += dt * 1.4; if (e.y < 0) { e.y = 8; e.x = (aleat(i + 3 + Math.floor(t)) - 0.5) * 10; } dum.position.set(e.x + Math.sin(t + i) * 0.3, e.y, e.z); dum.rotation.set(e.rx, 0, e.rz); dum.updateMatrix(); cf.setMatrixAt(i, dum.matrix); } cf.instanceMatrix.needsUpdate = true; };
         } else if (tipo === "petalos" || tipo === "petalos-blancos") {
           var colP = tipo === "petalos-blancos" ? "blanco" : (datos.ocasion === "sanvalentin" || datos.ocasion === "dia-muertos" ? "rojo" : "rosa");
           var pt = [];
-          for (var pi = 0; pi < 24; pi++) {
+          for (var pi = 0; pi < 18; pi++) {
             var m = new THREE.Mesh(geometriaPetalo(0.22, 0.3, 0.08, 0.06, pi + 1), matPetalo(colP, 0.45));
             m.position.set((aleat(pi + 3) - 0.5) * 10, 1 + aleat(pi + 40) * 6, (aleat(pi + 80) - 0.5) * 8);
             m.rotation.set(aleat(pi) * 3, aleat(pi + 5) * 3, aleat(pi + 9) * 3);
@@ -2875,28 +3029,31 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         } else if (tipo === "fuegos") {
           var brotes = [];
           for (var bi = 0; bi < 3; bi++) {
-            var bg = puntos(40, texSuave(), [0xffd76e, 0xff5c8a, 0x7fd4ff][bi], 0.2, 0.95);
+            var bg = puntos(30, texSuave(), [0xffd76e, 0xff5c8a, 0x7fd4ff][bi], 0.2, 0.95);
             brotes.push({ pts: bg.pts, geo: bg.geo, sem: bg.sem, centro: V3((bi - 1) * 2.6, 4.6 + bi * 0.6, -1.5), fase: bi * 0.8, ciclo: 0 });
           }
           actualizar = function (dt, t) {
             brotes.forEach(function (b) {
               b.ciclo += dt;
               var cyc = (t + b.fase) % 2.4, p = b.geo.attributes.position;
+              var arr = p.array;
               for (var i = 0; i < p.count; i++) {
                 var s = b.sem[i];
                 var r = cyc * (0.8 + s.v);
-                p.setXYZ(i, b.centro.x + Math.sin(s.f * 7) * r, b.centro.y + Math.cos(s.f * 5) * r * 0.8 - cyc * cyc * 0.4, b.centro.z + Math.cos(s.f * 9) * r);
+                arr[i * 3] = b.centro.x + Math.sin(s.f * 7) * r;
+                arr[i * 3 + 1] = b.centro.y + Math.cos(s.f * 5) * r * 0.8 - cyc * cyc * 0.4;
+                arr[i * 3 + 2] = b.centro.z + Math.cos(s.f * 9) * r;
               }
               p.needsUpdate = true;
               b.pts.material.opacity = Math.max(0, 1 - cyc / 2.4);
             });
           };
         } else if (tipo === "destellos") {
-          var dl = sprites(36, texEstrella(), 0.4, 0xffd76e);
+          var dl = sprites(24, texEstrella(), 0.4, 0xffd76e);
           actualizar = function (dt, t) { dl.forEach(function (s, i) { s.material.opacity = 0.35 + Math.abs(Math.sin(t * 2 + i * 1.3)) * 0.6; }); };
         } else if (tipo === "luciernagas") {
           var lc = puntos(26, texSuave(), 0xc8f79a, 0.16, 0.9);
-          actualizar = function (dt, t) { var p = lc.geo.attributes.position; for (var i = 0; i < p.count; i++) { p.setX(i, p.getX(i) + Math.sin(t * 0.6 + lc.sem[i].f) * 0.005); p.setY(i, p.getY(i) + Math.cos(t * 0.5 + lc.sem[i].f) * 0.004); } p.needsUpdate = true; lc.pts.material.opacity = 0.55 + Math.sin(t * 2.2) * 0.3; };
+          actualizar = function (dt, t) { var p = lc.geo.attributes.position, a = p.array; for (var i = 0; i < p.count; i++) { a[i * 3] += Math.sin(t * 0.6 + lc.sem[i].f) * 0.005; a[i * 3 + 1] += Math.cos(t * 0.5 + lc.sem[i].f) * 0.004; } p.needsUpdate = true; lc.pts.material.opacity = 0.55 + Math.sin(t * 2.2) * 0.3; };
         } else if (tipo === "burbujas") {
           var bb = [];
           for (var bi2 = 0; bi2 < 16; bi2++) {
@@ -2945,7 +3102,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var renderer;
         try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
         catch (e) { fallo = true; return null; }
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
@@ -3033,30 +3190,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         inst.cam.modo = clave; inst.cam.orbita = clave === "orbita";
         var d = destinoCamara(inst, clave);
         inst.cam.dPos.copy(d.pos); inst.cam.dTgt.copy(d.tgt);
-        inst.cam.vel = vel || 2.6;
+        inst.cam.vel = vel || 4.6;
         inst.cont.classList.toggle("enfocada", clave === "rosa");
         marcarBotones(inst, clave);
       }
       var RECORRIDO = [
         { pos: [0, 3.4, 9.5], mira: [0, 2.1, 0], t: 0 },
-        { pos: [3.2, 3.0, 6.5], mira: [-0.6, 2.9, 0.3], t: 2.5 },
-        { pos: [0.9, 3.9, 2.4], mira: [0, 3.15, 0], t: 5.5 },
-        { pos: [-1.6, 3.6, 2.2], mira: [-1.05, 2.85, 0.35], t: 8.5 },
-        { pos: [1.8, 3.4, 2.0], mira: [1.05, 2.85, 0.35], t: 11.5 },
-        { pos: [-0.4, 4.6, 3.4], mira: [0, 2.7, -0.6], t: 14.5 },
-        { pos: [0, 3.4, 9.5], mira: [0, 2.1, 0], t: 17.5 }
+        { pos: [3.2, 3.0, 6.5], mira: [-0.6, 2.9, 0.3], t: 1.2 },
+        { pos: [0.9, 3.9, 2.4], mira: [0, 3.15, 0], t: 2.6 },
+        { pos: [-1.6, 3.6, 2.2], mira: [-1.05, 2.85, 0.35], t: 4.0 },
+        { pos: [1.8, 3.4, 2.0], mira: [1.05, 2.85, 0.35], t: 5.4 },
+        { pos: [-0.4, 4.6, 3.4], mira: [0, 2.7, -0.6], t: 6.8 },
+        { pos: [0, 3.4, 9.5], mira: [0, 2.1, 0], t: 8.0 }
       ];
       function iniciarCine(inst) {
         if (REDUCIDO || !inst.cabezas.length) { fijarCamara(inst, "general"); return; }
         var orden = [], n = inst.cabezas.length, paso = Math.max(1, Math.floor(n / 5));
         for (var i = 0; i < n && orden.length < 5; i += paso) orden.push(i);
-        var pasos = [{ cam: "general", dur: 2200 }];
-        orden.forEach(function (idx) { pasos.push({ cam: "flor", idx: idx, dur: 2000 }); });
-        pasos.push({ cam: "lateral", dur: 2000 });
-        pasos.push({ cam: "general", dur: 1700 });
+        var pasos = [{ cam: "general", dur: 1200 }];
+        orden.forEach(function (idx) { pasos.push({ cam: "flor", idx: idx, dur: 1100 }); });
+        pasos.push({ cam: "lateral", dur: 1100 });
+        pasos.push({ cam: "general", dur: 900 });
         inst.cine = pasos; inst.cineIdx = -1; inst.cineT = 0;
         inst.cam.pos.set(0, 3.4, 10.5); inst.cam.tgt.set(0, 2.1, 0);
-        inst.cam.vel = 1.5; inst.cam.orbita = false;
+        inst.cam.vel = 3.4; inst.cam.orbita = false;
         marcarBotones(inst, "tour");
         avanzarCine(inst);
       }
@@ -3078,12 +3235,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           inst.cam.dPos.copy(d.pos); inst.cam.dTgt.copy(d.tgt);
           inst.cont.classList.remove("enfocada");
         }
-        inst.cam.vel = 1.5;
+        inst.cam.vel = 3.4;
       }
       /* ---------- Bucle de animación ---------- */
       function pasoInstancia(inst, dt, t) {
-        var rect = inst.cont.getBoundingClientRect();
-        if (!rect.width || rect.bottom < -80 || rect.top > window.innerHeight + 80) return;
+        /* La visibilidad solo se recalcula cada 12 fotogramas: antes se pedía
+           getBoundingClientRect() en cada frame y en cada instancia. */
+        inst._visN = (inst._visN || 0) + 1;
+        if (inst._visN % 12 === 1) {
+          var rect = inst.cont.getBoundingClientRect();
+          inst._visible = !!(rect.width && rect.bottom > -80 && rect.top < window.innerHeight + 80);
+        }
+        if (!inst._visible) return;
         var w = inst.cont.clientWidth, h = inst.cont.clientHeight;
         if (w && (w !== inst.w || h !== inst.h)) { inst.w = w; inst.h = h; inst.renderer.setSize(w, h, false); inst.camera.aspect = w / h; inst.camera.updateProjectionMatrix(); }
         if (inst.cine) {
@@ -3093,7 +3256,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
         var cam = inst.cam;
         if (cam.orbita && !inst.cine) {
-          cam.ang += dt * 0.14;
+          cam.ang += dt * 0.5;
           cam.dPos.set(Math.sin(cam.ang) * 9.5, 3.4 + Math.sin(t * 0.3) * 0.25, Math.cos(cam.ang) * 9.5);
         }
         var k = 1 - Math.exp(-dt * cam.vel);
@@ -3107,7 +3270,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           dr.y += (dr.dY - dr.y) * Math.min(1, dt * 6);
           dr.x += (dr.dX - dr.x) * Math.min(1, dt * 6);
           if (inst.grupo) {
-            var giroExtra = mov === "giro" ? t * 0.45 : 0;
+            var giroExtra = mov === "giro" ? t * 0.9 : 0;
             inst.pivot.rotation.y = dr.y + giroExtra + Math.sin(t * 0.22) * 0.05;
             inst.pivot.rotation.x = dr.x;
             var latido = mov === "latido" ? 1 + Math.sin(t * 2.2) * 0.02 : 1;
@@ -3116,14 +3279,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             inst.grupo.rotation.z = Math.sin(t * 0.55) * 0.016;
             inst.grupo.rotation.x = Math.sin(t * 0.43 + 1.2) * 0.010;
           }
-          inst.polvo.rotation.y = t * 0.02;
+          inst.polvo.rotation.y = t * 0.06;
           inst.polvo.material.opacity = 0.65 + Math.sin(t * 0.9) * 0.2;
         }
         var ft = t - inst.florT;
-        var durFlor = mov === "abrir-lento" ? 2.4 : 0.85;
+        var durFlor = mov === "abrir-lento" ? 2.4 : 0.6;
         inst.cabezas.forEach(function (hg, i) {
           var u = hg.userData, s = u.esc;
-          if (ft < 3) s = u.esc * easeOutBack((ft - i * 0.13) / durFlor);
+          if (ft < 3) s = u.esc * easeOutBack((ft - i * 0.08) / durFlor);
           hg.scale.setScalar(Math.max(0.001, s));
           if (!REDUCIDO) {
             hg.rotation.z = u.rz + Math.sin(t * 1.15 + u.fase) * 0.030;
@@ -3136,9 +3299,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         inst.scene.fog.density += (nieblaObj - inst.scene.fog.density) * 0.03;
         inst.renderer.render(inst.scene, inst.camera);
       }
+      var dtEMA = 0.016;
       (function bucle() {
         requestAnimationFrame(bucle);
         var dt = Math.min(reloj.getDelta(), 0.05);
+        dtEMA = dtEMA * 0.95 + dt * 0.05;
+        /* Calidad adaptativa: si el equipo no llega a ~22 fps sostenidos, se
+           baja el pixelRatio a 1 una sola vez en vez de ir a tirones. */
+        if (dtEMA > 0.045 && !window.__calidadBaja3D) {
+          window.__calidadBaja3D = true;
+          instancias.forEach(function (ins) { try { ins.renderer.setPixelRatio(1); } catch (e) {} });
+        }
         if (document.hidden) return;
         var t = reloj.elapsedTime;
         for (var i = 0; i < instancias.length; i++) pasoInstancia(instancias[i], dt, t);
@@ -3168,7 +3339,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         for (i = 0; i < instancias.length; i++) if (instancias[i].wrap === wrap) inst = instancias[i];
         if (!inst) { inst = crearInstancia(wrap); if (!inst) return false; }
         inst.datos = datos;
-        var sig = JSON.stringify([datos.flores, datos.envoltorio, datos.lazo, datos.ocasion, datos.fondo || "", datos.modelo || ""]);
+        var sig = JSON.stringify([escenaDe(datos), datos.flores, datos.envoltorio, datos.lazo, datos.ocasion, datos.fondo || "", datos.modelo || ""]);
         if (sig !== inst.sig) {
           inst.sig = sig;
           /* Cabezas visibles desde el primer fotograma tras montar: si florT
@@ -3180,6 +3351,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           liberarAnim(inst);
           var r = construirEscena(datos);
           inst.grupo = r.grupo; inst.cabezas = r.cabezas;
+          window.__escena3DActual = escenaDe(datos);
           inst.pivot.add(inst.grupo);
           var hero = null;
           r.cabezas.forEach(function (hg) { if (!hero && hg.userData.tipo === "rosa") hero = hg; });
@@ -3215,6 +3387,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       __repintarRamos3D();
       setTimeout(__repintarRamos3D, 400);
       setTimeout(__repintarRamos3D, 1200);
+      __asegurarPrimeraEscena();
     }
     __cargarRamo3D();
     /* ================= Controles: cámaras, fondos y voces ================= */
