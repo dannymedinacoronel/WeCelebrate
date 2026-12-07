@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Caveat:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
       * { box-sizing: border-box; }
@@ -352,6 +353,43 @@
       }
       .panel { scroll-margin-top: 120px; }
     </style>
+    <style>
+      /* ---------- Ramo 3D: render con luz cinematográfica ---------- */
+      .ramo3d { position: relative; width: 100%; aspect-ratio: 240 / 302; }
+      .ramo3d canvas { width: 100% !important; height: 100% !important; display: block; cursor: grab; touch-action: pan-y; }
+      .ramo3d canvas:active { cursor: grabbing; }
+      .ramo3d .cargando3d { position: absolute; inset: 0; display: grid; place-items: center; color: var(--e-ink); opacity: .75; font-family: "Caveat", cursive; font-size: 1.3rem; pointer-events: none; }
+      /* ---------- Cámaras de cine ---------- */
+      .camaras { margin-top: 10px; align-items: center; }
+      .camaras .cam-rotulo { font-weight: 800; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; opacity: .85; margin-right: 2px; }
+      .camaras .chip { min-height: 38px; padding: 7px 13px; font-size: .85rem; background: rgba(0,0,0,.28); border-color: rgba(255,248,236,.4); color: #fff8ec; }
+      .camaras .chip[aria-pressed="true"] { background: var(--e-accent, #eec25e); border-color: var(--e-accent, #eec25e); color: #2a1c05; }
+      .camaras-claro .chip { background: var(--card); border-color: var(--line); color: var(--ink); }
+      .camaras-claro .chip[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+      /* ---------- Efectos en vivo en la vista previa ---------- */
+      .preview-marco { position: relative; }
+      #fx-preview { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+      /* ---------- Fondos: paisajes de arte digital ---------- */
+      .escena.fondo-atardecer::before { background: radial-gradient(ellipse 70% 42% at 50% 86%, rgba(255,190,90,.55), transparent 65%), radial-gradient(ellipse 90% 55% at 50% 30%, rgba(255,236,180,.16), transparent 60%), radial-gradient(ellipse 120% 60% at 50% 115%, rgba(20,4,24,.5), transparent 55%); }
+      .escena.fondo-noche::before { background: radial-gradient(ellipse 26% 18% at 82% 12%, rgba(230,238,255,.5), transparent 70%), radial-gradient(ellipse 90% 55% at 50% 30%, rgba(160,190,255,.14), transparent 60%), radial-gradient(ellipse 120% 60% at 50% 115%, rgba(0,0,10,.55), transparent 55%); }
+      .escena.fondo-noche::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .8; background-image: radial-gradient(1.6px 1.6px at 12% 22%, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 32% 8%, #dfe9ff, transparent 60%), radial-gradient(1.8px 1.8px at 58% 18%, #fff, transparent 60%), radial-gradient(1.1px 1.1px at 74% 30%, #cfe0ff, transparent 60%), radial-gradient(1.4px 1.4px at 88% 6%, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 44% 34%, #fff, transparent 60%), radial-gradient(1.5px 1.5px at 6% 44%, #e8eeff, transparent 60%), radial-gradient(1.1px 1.1px at 66% 44%, #fff, transparent 60%); }
+      .escena.fondo-jardin::before { background: radial-gradient(ellipse 60% 40% at 22% 6%, rgba(255,244,190,.4), transparent 60%), radial-gradient(ellipse 55% 38% at 84% 12%, rgba(220,255,200,.22), transparent 60%), radial-gradient(ellipse 90% 55% at 50% 30%, rgba(255,236,180,.14), transparent 60%), radial-gradient(ellipse 120% 60% at 50% 115%, rgba(4,20,8,.5), transparent 55%); }
+      .escena.fondo-dorado::before { background: radial-gradient(ellipse 75% 50% at 50% 26%, rgba(255,214,110,.42), transparent 62%), radial-gradient(ellipse 40% 26% at 78% 66%, rgba(255,180,80,.2), transparent 60%), radial-gradient(ellipse 120% 60% at 50% 115%, rgba(16,8,0,.55), transparent 55%); }
+      .escena.fondo-rosa::before { background: radial-gradient(ellipse 70% 46% at 50% 24%, rgba(255,205,225,.4), transparent 62%), radial-gradient(ellipse 46% 30% at 16% 70%, rgba(255,150,190,.2), transparent 60%), radial-gradient(ellipse 120% 60% at 50% 115%, rgba(30,4,16,.45), transparent 55%); }
+      .escena.fondo-mar::before { background: radial-gradient(ellipse 80% 40% at 50% -4%, rgba(190,245,255,.42), transparent 60%), radial-gradient(ellipse 50% 34% at 84% 60%, rgba(120,230,210,.18), transparent 60%), radial-gradient(ellipse 120% 60% at 50% 115%, rgba(0,14,24,.5), transparent 55%); }
+      .escena.fondo-bosque::before { background: radial-gradient(ellipse 55% 36% at 30% 2%, rgba(210,255,190,.3), transparent 60%), radial-gradient(ellipse 90% 55% at 50% 30%, rgba(190,255,200,.1), transparent 60%), radial-gradient(ellipse 120% 62% at 50% 115%, rgba(0,10,4,.6), transparent 55%); }
+      .escena.fondo-aurora::before { background: radial-gradient(ellipse 90% 55% at 50% 30%, rgba(160,255,220,.12), transparent 60%), radial-gradient(ellipse 120% 60% at 50% 115%, rgba(0,6,14,.55), transparent 55%); }
+      .escena.fondo-aurora::after { content: ""; position: absolute; inset: -12% -6% auto; height: 62%; pointer-events: none; background: linear-gradient(100deg, rgba(64,224,160,0), rgba(64,224,160,.34), rgba(120,120,255,.30), rgba(255,110,200,.22), rgba(64,224,160,0)); filter: blur(16px); transform: skewY(-6deg); animation: auroraMover 9s ease-in-out infinite alternate; }
+      .muestra-fondo { height: 40px !important; border: 1px solid rgba(0,0,0,.18); }
+      /* Viñeta de foco: profundidad de campo cinematográfica en los macros */
+      .ramo3d .foco { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .9s ease; background: radial-gradient(ellipse 60% 52% at 50% 46%, transparent 52%, rgba(12,6,16,.38) 88%, rgba(12,6,16,.55) 100%); }
+      .ramo3d.enfocada .foco { opacity: 1; }
+      /* Instrucciones de Spotify */
+      .sp-ayuda-detalles { margin-top: 12px; border: 1.5px dashed rgba(29,185,84,.55); border-radius: 12px; padding: 10px 14px; }
+      .sp-ayuda-detalles summary { font-weight: 800; cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+      .sp-ayuda-detalles p { white-space: pre-line; font-size: .9rem; margin: 8px 0 4px; }
+      @media (prefers-reduced-motion: reduce) { .escena.fondo-aurora::after { animation: none !important; } }
+    </style>
     <!-- ============ ESTUDIO ============ -->
     <div class="envoltura" id="estudio">
       <div class="topbar">
@@ -482,6 +520,8 @@
 
           <section class="panel" id="panel-ambiente" aria-labelledby="t-ambiente">
             <h2 id="t-ambiente"><span class="num">4</span><span data-i18n="sec4">Ambiente</span></h2>
+            <label class="campo" data-i18n3="fondo">Fondo de la escena</label>
+            <div class="rejilla-opciones" id="fondos" role="group"></div>
             <label class="campo" data-i18n="efecto">Efecto al abrir la tarjeta</label>
             <div class="chips" id="efectos" role="group"></div>
             <label class="campo" data-i18n3="efectosExtra">Efectos extra (se pueden combinar)</label>
@@ -505,12 +545,27 @@
               </div>
               <label class="campo" data-i18n3="spotifyCatalogo">Populares por ocasión (1 clic)</label>
               <div class="chips" id="spotify-catalogo" role="group"></div>
+              <label class="campo" for="in-spotify-clientid" data-i18n3="spotifyIdTitulo">Client ID de Spotify (solo para «Elegir de mi Spotify»)</label>
+              <input class="txt" id="in-spotify-clientid" type="text" autocomplete="off" spellcheck="false" placeholder="Client ID…" />
+              <details class="sp-ayuda-detalles" id="sp-ayuda">
+                <summary data-i18n3="spotifyComo">Cómo conseguir tu Client ID en 1 minuto</summary>
+                <p data-i18n3="spotifyPasos"></p>
+              </details>
               <div class="sp-acciones">
                 <button type="button" class="btn btn-spotify" id="btn-spotify-conectar" style="min-height:46px; padding:10px 16px;" data-i18n3="conectarSpotify">Conectar Spotify</button>
                 <button type="button" class="btn btn-fantasma" id="btn-spotify-mio" style="min-height:46px; padding:10px 16px;" data-i18n3="elegirMio">Elegir de mi Spotify</button>
               </div>
               <div class="sp-resultados" id="spotify-resultados"></div>
               <p class="sp-estado" id="spotify-estado" role="status"></p>
+            </div>
+            <label class="campo" data-i18n3="narracion">Narración con voz</label>
+            <p class="ayuda" style="margin:0 0 8px" data-i18n3="narracionAyuda">Si eliges una voz, la tarjeta leerá la dedicatoria en voz alta al abrirse, en el idioma de la tarjeta, acompañando el recorrido por el ramo.</p>
+            <div class="chips" id="voces" role="group"></div>
+            <label class="campo" for="in-eleven" data-i18n3="claveEL">Clave de ElevenLabs (opcional)</label>
+            <input class="txt" id="in-eleven" type="password" autocomplete="off" placeholder="sk_…" />
+            <p class="ayuda" style="margin-top:6px" data-i18n3="claveELAyuda">Con una clave de ElevenLabs la voz será profesional y emocionante. Pégala aquí: se usa solo desde tu navegador, no se guarda ni viaja en el enlace. Sin clave, la tarjeta usa la voz del navegador de quien la abre.</p>
+            <div style="margin-top:8px;">
+              <button type="button" class="chip" id="btn-narrar-test" data-i18n3="escucharDedicatoria">Escuchar la dedicatoria</button>
             </div>
           </section>
 
@@ -582,10 +637,12 @@
                   <div class="spotify-slot"></div>
                 </div>
               </div>
+              <canvas id="fx-preview" aria-hidden="true"></canvas>
             </div>
             <div style="margin:10px 6px 0;">
               <button type="button" class="chip" id="btn-girar-preview" aria-pressed="false" data-i18n3="girar">Girar en 3D</button>
             </div>
+            <div class="chips camaras camaras-claro" id="camaras-preview" role="group" aria-label="Cámaras"></div>
             <div class="acciones">
               <button type="button" class="btn btn-primario btn-ver" id="btn-ver">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m2 7 10 6L22 7"/></svg>
@@ -666,7 +723,9 @@
           </div>
           <div id="cartas-vista"></div>
           <div id="responder-vista"></div>
+          <div class="chips camaras" id="camaras-exp" role="group" aria-label="Cámaras" style="justify-content:center;"></div>
           <div class="exp-acciones">
+            <button type="button" class="btn btn-suave" id="btn-narrar" hidden></button>
             <button type="button" class="btn btn-suave" id="btn-repetir"></button>
             <button type="button" class="btn btn-suave" id="btn-girar-exp" aria-pressed="true"></button>
           </div>
@@ -1339,21 +1398,45 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifyTitulo: "Tu música de Spotify", spotifyAyuda: "Pega el enlace de una canción, álbum o playlist de Spotify y sonará dentro de la tarjeta. Sin claves ni cuentas.",
       spotifyEnlace: "Enlace de Spotify", usarCancion: "Usar esta música", spotifyCatalogo: "Populares por ocasión (1 clic)",
       conectarSpotify: "Conectar Spotify", elegirMio: "Elegir de mi Spotify",
+      spotifyIdTitulo: "Client ID de Spotify (solo para «Elegir de mi Spotify»)", spotifyIdPh: "Pega aquí tu Client ID…",
+      spotifyComo: "Cómo conseguir tu Client ID en 1 minuto",
+      spotifyPasos: "1. Entra en developer.spotify.com/dashboard e inicia sesión con tu cuenta de Spotify.\n2. Pulsa «Create app», ponle un nombre (p. ej. WeCelebrate) y crea la app.\n3. En «Redirect URI» escribe la dirección de esta web tal como la abres (por ejemplo https://dannymedinacoronel.github.io/WeCelebrate/) y guarda.\n4. Copia el «Client ID» de la app y pégalo en el campo de arriba.\n5. Pulsa «Conectar Spotify»: entrarás en tu cuenta y podrás elegir tus playlists y canciones.\nSin Client ID también funciona: pega el enlace de cualquier canción o playlist arriba, o usa las populares de un clic.",
+      spotifyFaltaId: "Falta el Client ID: pégalo en el campo «Client ID de Spotify» de aquí abajo (tardas 1 minuto, tienes los pasos en «Cómo conseguir tu Client ID»). Mientras tanto, pegar un enlace o las playlists populares funcionan sin conectar nada.",
+      spotifyPrimeroConectar: "Primero pulsa «Conectar Spotify» e inicia sesión; después podrás elegir de tu cuenta.",
       spotifyOk: "Música de Spotify lista: viajará dentro del enlace de la tarjeta.", spotifyMal: "Ese enlace no parece de Spotify. Copia el enlace desde «Compartir» en Spotify.",
       spotifySinConexion: "Para elegir desde tu cuenta hace falta el Client ID de Spotify de la app (está señalado en el código). Mientras tanto: abre tu Spotify, toca «Compartir» y pega aquí el enlace — funciona igual.",
       spotifyConectado: "Spotify conectado. Elige una de tus playlists o canciones:", spotifyElige: "Elige primero una música de las listas de arriba o pega un enlace.",
       atras: "← Atrás", siguiente: "Siguiente →", compartirPaso: "Compartir", ejemplo: "Rellenar un ejemplo en 1 clic",
-      girar: "Girar en 3D", pararGiro: "Parar el giro", sonando: "Suena", melodiaDe: "Melodía" },
+      girar: "Girar en 3D", pararGiro: "Parar el giro", sonando: "Suena", melodiaDe: "Melodía",
+      fondo: "Fondo de la escena", fondoAuto: "Automático", camaras: "Cámaras",
+      camGeneral: "General", camRosa: "Macro flor", camLateral: "Lateral", camCenital: "Desde arriba", camOrbita: "Órbita lenta", camTour: "Recorrido cine",
+      narracion: "Narración con voz", narracionAyuda: "Si eliges una voz, la tarjeta leerá la dedicatoria en voz alta al abrirse, en el idioma de la tarjeta, acompañando el recorrido por el ramo.",
+      vozNinguna: "Sin voz", vozRomantica: "Romántica", vozCalida: "Cálida", vozElegante: "Elegante",
+      claveEL: "Clave de ElevenLabs (opcional)", claveELAyuda: "Con una clave de ElevenLabs la voz será profesional y emocionante. Pégala aquí: se usa solo desde tu navegador, no se guarda ni viaja en el enlace. Sin clave, la tarjeta usa la voz del navegador de quien la abre.",
+      escucharDedicatoria: "Escuchar la dedicatoria", pararVoz: "Parar la voz",
+      tourVoz: "Un ramo creado solo para ti. Recorre cada flor despacio: sus pétalos, su luz, su rocío…" },
     en: { modelos: "Ready-made looks, 1 click", modelosAyuda: "Each look brings its flowers, colours, light, effect and music. You can change anything afterwards.",
       melodia: "Built-in melody", efectosExtra: "Extra effects (mix & match)",
       spotifyTitulo: "Your Spotify music", spotifyAyuda: "Paste the link of a Spotify song, album or playlist and it will play inside the card. No keys, no accounts.",
       spotifyEnlace: "Spotify link", usarCancion: "Use this music", spotifyCatalogo: "Popular by occasion (1 click)",
       conectarSpotify: "Connect Spotify", elegirMio: "Pick from my Spotify",
+      spotifyIdTitulo: "Spotify Client ID (only for “Pick from my Spotify”)", spotifyIdPh: "Paste your Client ID here…",
+      spotifyComo: "How to get your Client ID in 1 minute",
+      spotifyPasos: "1. Go to developer.spotify.com/dashboard and log in with your Spotify account.\n2. Click “Create app”, give it a name (e.g. WeCelebrate) and create it.\n3. In “Redirect URI” type this website's address exactly as you open it (for example https://dannymedinacoronel.github.io/WeCelebrate/) and save.\n4. Copy the app's “Client ID” and paste it in the field above.\n5. Press “Connect Spotify”: you will log in and be able to pick your playlists and songs.\nWithout a Client ID it still works: paste any song or playlist link above, or use the one-click popular picks.",
+      spotifyFaltaId: "The Client ID is missing: paste it in the “Spotify Client ID” field below (it takes 1 minute; the steps are under “How to get your Client ID”). Meanwhile, pasting a link or the popular playlists work with no connection at all.",
+      spotifyPrimeroConectar: "First press “Connect Spotify” and log in; then you can pick from your account.",
       spotifyOk: "Spotify music ready: it will travel inside the card link.", spotifyMal: "That link doesn't look like Spotify. Copy the link from “Share” in Spotify.",
       spotifySinConexion: "Picking from your account needs the app's Spotify Client ID (marked in the code). Meanwhile: open Spotify, tap “Share” and paste the link here — it works the same.",
       spotifyConectado: "Spotify connected. Pick one of your playlists or songs:", spotifyElige: "First pick music from the lists above or paste a link.",
       atras: "← Back", siguiente: "Next →", compartirPaso: "Share", ejemplo: "Fill an example in 1 click",
-      girar: "Spin in 3D", pararGiro: "Stop spinning", sonando: "Playing", melodiaDe: "Melody" }
+      girar: "Spin in 3D", pararGiro: "Stop spinning", sonando: "Playing", melodiaDe: "Melody",
+      fondo: "Scene background", fondoAuto: "Automatic", camaras: "Cameras",
+      camGeneral: "Wide", camRosa: "Flower macro", camLateral: "Side", camCenital: "From above", camOrbita: "Slow orbit", camTour: "Cinematic tour",
+      narracion: "Voice narration", narracionAyuda: "Pick a voice and the card will read the dedication aloud when it opens, in the card's language, while the camera tours the bouquet.",
+      vozNinguna: "No voice", vozRomantica: "Romantic", vozCalida: "Warm", vozElegante: "Elegant",
+      claveEL: "ElevenLabs key (optional)", claveELAyuda: "With an ElevenLabs key the voice is professional and moving. Paste it here: it is only used from your browser, never saved and never travels in the link. Without a key, the card uses the opener's browser voice.",
+      escucharDedicatoria: "Listen to the dedication", pararVoz: "Stop the voice",
+      tourVoz: "A bouquet made just for you. Wander through each flower slowly: its petals, its light, its dew…" }
     };
     if (T3[idioma]) Object.assign(T[idioma], T3[idioma]);
     Object.assign(T.es, T3.es); Object.assign(T.en, T3.en);
@@ -1374,6 +1457,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       vals: ["Vals elegante", "Elegant waltz", "Vals elegant", "Valse élégante", "Valsa elegante", "Valzer elegante"]
     };
     var EXTRA_N = {
+      mariposas: ["Mariposas", "Butterflies", "Papallones", "Papillons", "Borboletas", "Farfalle"],
       brillo: ["Polvo mágico dorado", "Golden magic dust", "Pols màgica daurada", "Poussière magique dorée", "Pó mágico dourado", "Polvere magica dorata"],
       corazones: ["Corazones flotando", "Floating hearts", "Cors flotant", "Cœurs flottants", "Corações a flutuar", "Cuori fluttuanti"],
       burbujas: ["Burbujas", "Bubbles", "Bombolles", "Bulles", "Bolhas", "Bolle"],
@@ -1582,6 +1666,37 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     };
     function floresDeModelo(clave) { return (MODELOS[clave] ? MODELOS[clave].flores : []).map(function (p) { return { tipo: p[0], color: p[1] }; }); }
 
+    /* ================= Fondos: paisajes de arte digital ================= */
+    var FONDOS_N = {
+      "": ["Automático", "Automatic", "Automàtic", "Automatique", "Automático", "Automatico"],
+      atardecer: ["Atardecer", "Sunset", "Capvespre", "Coucher de soleil", "Pôr do sol", "Tramonto"],
+      noche: ["Noche estrellada", "Starry night", "Nit estrellada", "Nuit étoilée", "Noite estrelada", "Notte stellata"],
+      jardin: ["Jardín al sol", "Sunny garden", "Jardí al sol", "Jardin ensoleillé", "Jardim ao sol", "Giardino al sole"],
+      dorado: ["Dorado", "Golden", "Daurat", "Doré", "Dourado", "Dorato"],
+      rosa: ["Rosa suave", "Soft pink", "Rosa suau", "Rose doux", "Rosa suave", "Rosa morbido"],
+      mar: ["Mar", "Sea", "Mar", "Mer", "Mar", "Mare"],
+      bosque: ["Bosque", "Forest", "Bosc", "Forêt", "Floresta", "Bosco"],
+      aurora: ["Aurora", "Aurora", "Aurora", "Aurore", "Aurora", "Aurora"]
+    };
+    var FONDOS = {
+      atardecer: { bg: "linear-gradient(178deg,#1d1440 0%,#5c2150 34%,#a03a54 58%,#e06a2c 82%,#f7a83c 100%)", accent: "#ffd9a0" },
+      noche: { bg: "linear-gradient(170deg,#04060f 0%,#0a1730 45%,#1b2f57 78%,#274069 100%)", accent: "#cfe0ff" },
+      jardin: { bg: "linear-gradient(168deg,#0d2b16 0%,#1d4d2e 48%,#3f7d3a 82%,#6da34a 100%)", accent: "#ffe9a8" },
+      dorado: { bg: "linear-gradient(168deg,#171006 0%,#3a2a0c 48%,#7d5a16 85%,#a87e22 100%)", accent: "#ffd76e" },
+      rosa: { bg: "linear-gradient(168deg,#33102a 0%,#7d2450 46%,#c65d8a 82%,#e88bb0 100%)", accent: "#ffd9e2" },
+      mar: { bg: "linear-gradient(172deg,#032338 0%,#0a4a68 42%,#0f7d8c 78%,#12a58d 100%)", accent: "#a8ecff" },
+      bosque: { bg: "linear-gradient(168deg,#061a0d 0%,#0d3320 50%,#14532d 82%,#1d5c3a 100%)", accent: "#b8f0c0" },
+      aurora: { bg: "linear-gradient(170deg,#020a14 0%,#082238 46%,#0d3a4a 80%,#12584f 100%)", accent: "#a8ffd9" }
+    };
+    var FONDO_MODELO = { "jardin-rosas": "jardin", "romantico": "rosa", "navideno": "noche", "dorado": "dorado", "bosque": "bosque", "atardecer": "atardecer", "estrellas": "noche", "mar": "mar", "fiesta": "dorado", "boda": "dorado", "cumpleanos": "atardecer", "valentin": "rosa" };
+    var FONDO_OCASION = { "navidad": "noche", "reyes": "noche", "ano-nuevo": "dorado", "sanvalentin": "rosa", "halloween": "noche", "boda": "dorado", "aniversario": "rosa", "cumpleanos": "atardecer", "dia-madre": "jardin", "primavera": "jardin" };
+    function fondoDe(d) {
+      if (d.fondo && FONDOS[d.fondo]) return d.fondo;
+      if (d.modelo && FONDO_MODELO[d.modelo]) return FONDO_MODELO[d.modelo];
+      if (d.ocasion && FONDO_OCASION[d.ocasion]) return FONDO_OCASION[d.ocasion];
+      return "";
+    }
+
     /* ================= Datos de la tarjeta (v2) ================= */
     function codificar(d) { var bytes = new TextEncoder().encode(JSON.stringify(d)), bin = "", i; for (i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
     function decodificar(tx) { tx = tx.replace(/-/g, "+").replace(/_/g, "/"); while (tx.length % 4) tx += "="; var bin = atob(tx), bytes = new Uint8Array(bin.length), i; for (i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return JSON.parse(new TextDecoder().decode(bytes)); }
@@ -1601,6 +1716,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         fuente: d.fuente === "spotify" ? "spotify" : "melodia",
         spotify: (d.spotify && /^(track|album|playlist|episode|show)$/.test(d.spotify.tipo || "") && /^[A-Za-z0-9]{10,30}$/.test(d.spotify.id || "")) ? { tipo: d.spotify.tipo, id: d.spotify.id, titulo: String(d.spotify.titulo || "").slice(0, 80) } : null,
         modelo: MODELOS[d.modelo] ? d.modelo : "",
+        fondo: FONDOS[d.fondo] ? d.fondo : "",
+        voz: ["romantica", "calida", "elegante"].indexOf(d.voz) >= 0 ? d.voz : "",
         efectoExtra: (Array.isArray(d.efectoExtra) ? d.efectoExtra : []).filter(function (x) { return !!EXTRA_N[x]; }).slice(0, 6),
         giro: d.giro !== false,
         evento: String(d.evento || "").slice(0, 60), fecha: String(d.fecha || "").slice(0, 25), lugar: String(d.lugar || "").slice(0, 80),
@@ -1639,9 +1756,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function aplicarTema(raiz, d) {
       var oc = OCAS[d.ocasion] || OCAS["navidad"];
       var md = d.modelo && MODELOS[d.modelo] ? MODELOS[d.modelo] : null;
-      raiz.style.setProperty("--e-bg", md ? md.tema[0] : oc.tema[0]);
-      raiz.style.setProperty("--e-accent", md ? md.tema[1] : oc.tema[1]);
+      var fk = fondoDe(d), fd = fk ? FONDOS[fk] : null;
+      raiz.style.setProperty("--e-bg", fd ? fd.bg : (md ? md.tema[0] : oc.tema[0]));
+      raiz.style.setProperty("--e-accent", fd ? fd.accent : (md ? md.tema[1] : oc.tema[1]));
       raiz.classList.toggle("extra-aurora", (d.efectoExtra || []).indexOf("aurora") >= 0);
+      ["atardecer", "noche", "jardin", "dorado", "rosa", "mar", "bosque", "aurora"].forEach(function (k) { raiz.classList.toggle("fondo-" + k, fk === k); });
     }
     function spotifyEmbedURL(sp) { return "https://open.spotify.com/embed/" + sp.tipo + "/" + sp.id + "?utm_source=generator"; }
     function pintarMusica(raiz, d) {
@@ -1666,7 +1785,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       raiz.querySelector(".esc-saludo").textContent = d.modo === "invitacion" ? t("tienesInvitacion") : L(oc.s);
       raiz.querySelector(".esc-para").textContent = t("para");
       raiz.querySelector(".esc-nombre").textContent = d.para || t("alguienEspecial");
-      raiz.querySelector(".ramo-wrap").innerHTML = ramoSVG(d);
+      pintarRamo(raiz, d);
       var tj = raiz.querySelector(".tarjeta");
       tj.className = "tarjeta marco-" + d.marco + (tj.classList.contains("girando") ? " girando" : "") + (tj.classList.contains("entrada") ? " entrada" : "");
       raiz.querySelector(".esc-mensaje").textContent = d.mensaje || "";
@@ -1717,6 +1836,710 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     <script>
     "use strict";
+    /* ================= Ramo 3D: render cinematográfico con Three.js =================
+       Flores procedurales con pétalos curvados en 3D, textura con venas pintada por
+       color, material físico con brillo sedoso (sheen), luz cinematográfica (clave
+       cálida + contraluz fría + entorno), rocío, viento suave y cámaras de cine.
+       Si Three.js o WebGL no están disponibles, pintarRamo usa el ramo SVG de siempre. */
+    function mostrarMemoria3D(i) {
+      var d = window.datosExp; if (!d) return;
+      var f = (d.flores || [])[i]; if (!f || !f.memoria) return;
+      var caja = document.getElementById("memoria-flotante"); if (!caja) return;
+      document.getElementById("mf-flor").textContent = L(TIPOS_FLOR[f.tipo].n) + " " + nombreColor(f.color, f.tipo);
+      document.getElementById("mf-texto").textContent = f.memoria;
+      caja.hidden = false;
+      setTimeout(function () { caja.hidden = true; }, 7000);
+    }
+    function pintarRamo(raiz, d) {
+      var wrap = raiz.querySelector(".ramo-wrap");
+      if (!wrap) return;
+      if (window.Ramo3D && Ramo3D.montar(wrap, d)) return;
+      wrap.innerHTML = ramoSVG(d);
+    }
+    var Ramo3D = null;
+    if (typeof THREE !== "undefined") {
+      Ramo3D = (function () {
+        var REDUCIDO = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        var instancias = [], fallo = false;
+        var cacheGeo = {}, cacheMat = {}, cacheTex = {};
+        var reloj = new THREE.Clock();
+        function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
+        function easeOutBack(x) { var c = 1.70158; x = Math.max(0, Math.min(1, x)); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }
+
+        /* ---------- Texturas pintadas a mano: gradiente, venas, moteado, brillo ---------- */
+        function texPetalo(color) {
+          if (cacheTex["p" + color]) return cacheTex["p" + color];
+          var c = PALETA[color] || PALETA.rosa;
+          var cv = document.createElement("canvas"); cv.width = 256; cv.height = 256;
+          var g = cv.getContext("2d");
+          var gr = g.createLinearGradient(0, 256, 0, 0);
+          gr.addColorStop(0, c.oscuro); gr.addColorStop(0.38, c.base); gr.addColorStop(0.78, c.base); gr.addColorStop(1, c.claro);
+          g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+          g.lineCap = "round";
+          for (var k = -5; k <= 5; k++) {
+            g.strokeStyle = k === 0 ? "rgba(255,255,255,0.20)" : "rgba(60,10,25,0.15)";
+            g.lineWidth = k === 0 ? 3 : 1.6;
+            g.beginPath(); g.moveTo(128, 258);
+            g.bezierCurveTo(128 + k * 9, 190, 128 + k * 20, 110, 128 + k * 27, 8);
+            g.stroke();
+          }
+          for (var i = 0; i < 520; i++) {
+            g.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,0.05)" : "rgba(40,0,20,0.05)";
+            g.fillRect(Math.random() * 256, Math.random() * 256, 1.6, 1.6);
+          }
+          var br = g.createRadialGradient(128, 18, 6, 128, 18, 135);
+          br.addColorStop(0, "rgba(255,255,255,0.20)"); br.addColorStop(1, "rgba(255,255,255,0)");
+          g.fillStyle = br; g.fillRect(0, 0, 256, 256);
+          var tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4;
+          cacheTex["p" + color] = tx; return tx;
+        }
+        function texHoja() {
+          if (cacheTex.hoja) return cacheTex.hoja;
+          var cv = document.createElement("canvas"); cv.width = 128; cv.height = 256;
+          var g = cv.getContext("2d");
+          var gr = g.createLinearGradient(0, 256, 0, 0);
+          gr.addColorStop(0, "#256b38"); gr.addColorStop(0.6, "#3f9153"); gr.addColorStop(1, "#63b877");
+          g.fillStyle = gr; g.fillRect(0, 0, 128, 256);
+          g.strokeStyle = "rgba(220,255,220,0.35)"; g.lineWidth = 3;
+          g.beginPath(); g.moveTo(64, 256); g.lineTo(64, 4); g.stroke();
+          g.lineWidth = 1.4; g.strokeStyle = "rgba(20,60,30,0.30)";
+          for (var k = 0; k < 6; k++) {
+            g.beginPath(); g.moveTo(64, 226 - k * 36); g.quadraticCurveTo(84, 200 - k * 36, 108, 178 - k * 36); g.stroke();
+            g.beginPath(); g.moveTo(64, 226 - k * 36); g.quadraticCurveTo(44, 200 - k * 36, 20, 178 - k * 36); g.stroke();
+          }
+          var tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding;
+          cacheTex.hoja = tx; return tx;
+        }
+        function texSemillas() {
+          if (cacheTex.sem) return cacheTex.sem;
+          var cv = document.createElement("canvas"); cv.width = 256; cv.height = 256;
+          var g = cv.getContext("2d");
+          g.fillStyle = "#6e4420"; g.fillRect(0, 0, 256, 256);
+          for (var i = 0; i < 240; i++) {
+            var a = i * 2.399, r = 3 + i * 0.52;
+            g.fillStyle = i % 2 ? "#4a2b12" : "#8a5a28";
+            g.beginPath(); g.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 3.4, 0, 6.29); g.fill();
+          }
+          var tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding;
+          cacheTex.sem = tx; return tx;
+        }
+        function texCentro() {
+          if (cacheTex.cen) return cacheTex.cen;
+          var cv = document.createElement("canvas"); cv.width = 128; cv.height = 128;
+          var g = cv.getContext("2d");
+          g.fillStyle = "#f6b73c"; g.fillRect(0, 0, 128, 128);
+          for (var i = 0; i < 130; i++) {
+            g.fillStyle = Math.random() < 0.5 ? "#d9930d" : "#ffd76e";
+            g.beginPath(); g.arc(Math.random() * 128, Math.random() * 128, 2.4, 0, 6.29); g.fill();
+          }
+          var tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding;
+          cacheTex.cen = tx; return tx;
+        }
+        function texRadial(clave, paradas) {
+          if (cacheTex[clave]) return cacheTex[clave];
+          var cv = document.createElement("canvas"); cv.width = 256; cv.height = 256;
+          var g = cv.getContext("2d");
+          var gr = g.createRadialGradient(128, 128, 4, 128, 128, 128);
+          paradas.forEach(function (p) { gr.addColorStop(p[0], p[1]); });
+          g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+          var tx = new THREE.CanvasTexture(cv);
+          cacheTex[clave] = tx; return tx;
+        }
+        /* ---------- Materiales ---------- */
+        function matPetalo(color) {
+          if (!cacheMat["p" + color]) cacheMat["p" + color] = new THREE.MeshPhysicalMaterial({ map: texPetalo(color), roughness: 0.58, metalness: 0, side: THREE.DoubleSide, sheen: 0.65, clearcoat: 0.22, clearcoatRoughness: 0.65, envMapIntensity: 0.55 });
+          return cacheMat["p" + color];
+        }
+        function matSimple(clave, params) { if (!cacheMat[clave]) cacheMat[clave] = new THREE.MeshStandardMaterial(params); return cacheMat[clave]; }
+        function matHoja() { return matSimple("hoja", { map: texHoja(), roughness: 0.5, side: THREE.DoubleSide, envMapIntensity: 0.4 }); }
+        function matTallo() { return matSimple("tallo", { color: 0x2e6b3e, roughness: 0.55, envMapIntensity: 0.35 }); }
+        function matCentroOscuro(color) { return matSimple("co" + color, { color: (PALETA[color] || PALETA.rosa).oscuro, roughness: 0.7 }); }
+        function matPapel(hex) { return matSimple("pap" + hex, { color: hex, roughness: 0.88, side: THREE.DoubleSide, envMapIntensity: 0.25 }); }
+        function matLazo(hex) {
+          if (!cacheMat["lz" + hex]) cacheMat["lz" + hex] = new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.38, sheen: 0.8, clearcoat: 0.3, side: THREE.DoubleSide, envMapIntensity: 0.6 });
+          return cacheMat["lz" + hex];
+        }
+        /* ---------- Geometrías ---------- */
+        function geoPetalo(clave, curl, cup, ruffle) {
+          if (cacheGeo[clave]) return cacheGeo[clave];
+          var g = new THREE.PlaneGeometry(1, 1, 8, 12);
+          g.translate(0, 0.5, 0);
+          var pos = g.attributes.position;
+          for (var i = 0; i < pos.count; i++) {
+            var x = pos.getX(i), v = pos.getY(i);
+            var prof = Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, v * 1.05 + 0.02))), 0.72);
+            var nx = x * (0.16 + 0.84 * prof);
+            var z = cup * nx * nx * 1.7 - curl * v * v * 0.62 - Math.abs(nx) * 0.045 + (ruffle ? Math.sin(nx * 24 + v * 3) * ruffle * v * 0.30 : 0) + Math.sin(v * Math.PI) * 0.035;
+            pos.setXYZ(i, nx, v, z);
+          }
+          g.computeVertexNormals();
+          g.userData.cache = true;
+          cacheGeo[clave] = g; return g;
+        }
+        function geoEsfera() { if (!cacheGeo.esf) { var g = new THREE.SphereGeometry(1, 16, 12); g.userData.cache = true; cacheGeo.esf = g; } return cacheGeo.esf; }
+        function geoCil() { if (!cacheGeo.cil) { var g = new THREE.CylinderGeometry(1, 0.7, 1, 6); g.userData.cache = true; cacheGeo.cil = g; } return cacheGeo.cil; }
+        function geoDomo() { if (!cacheGeo.domo) { var g = new THREE.SphereGeometry(0.105, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2); g.userData.cache = true; cacheGeo.domo = g; } return cacheGeo.domo; }
+        function petalo(geo, mat, len, wid) { var m = new THREE.Mesh(geo, mat); m.scale.set(wid, len, len); return m; }
+        function anillo(head, n, geo, mat, len, wid, tilt, desfase, yOff) {
+          for (var i = 0; i < n; i++) {
+            var piv = new THREE.Group();
+            piv.rotation.y = (i / n) * Math.PI * 2 + (desfase || 0);
+            var m = petalo(geo, mat, len, wid);
+            m.rotation.x = tilt; m.position.y = yOff || 0;
+            piv.add(m); head.add(piv);
+          }
+        }
+        function anilloCara(head, n, geo, mat, len, wid, droop, desfase, radio) {
+          for (var i = 0; i < n; i++) {
+            var piv = new THREE.Group();
+            piv.rotation.z = (i / n) * Math.PI * 2 + (desfase || 0);
+            var m = petalo(geo, mat, len, wid);
+            m.position.y = radio; m.rotation.x = droop;
+            piv.add(m); head.add(piv);
+          }
+        }
+        /* ---------- Cabezas de flor ---------- */
+        function cabeza(tipo, color) {
+          var mat = matPetalo(color), h = new THREE.Group(), i, a;
+          if (tipo === "rosa") {
+            var g1 = geoPetalo("rosa", 0.55, 0.55, 0);
+            anillo(h, 7, g1, mat, 0.38, 0.31, 1.14, 0, 0);
+            anillo(h, 6, g1, mat, 0.31, 0.27, 0.70, 0.5, 0.02);
+            anillo(h, 5, g1, mat, 0.23, 0.21, 0.32, 0.2, 0.045);
+            anillo(h, 3, g1, mat, 0.15, 0.13, 0.10, 0.9, 0.06);
+            var bud = new THREE.Mesh(geoEsfera(), mat);
+            bud.scale.set(0.075, 0.105, 0.075); bud.position.y = 0.07; h.add(bud);
+          } else if (tipo === "peonia") {
+            var g2 = geoPetalo("peonia", 0.42, 0.6, 0.55);
+            anillo(h, 8, g2, mat, 0.42, 0.37, 1.24, 0, 0);
+            anillo(h, 7, g2, mat, 0.34, 0.31, 0.80, 0.45, 0.02);
+            anillo(h, 6, g2, mat, 0.25, 0.24, 0.40, 0.15, 0.045);
+            var centro = new THREE.Mesh(geoEsfera(), matCentroOscuro(color));
+            centro.scale.setScalar(0.05); centro.position.y = 0.05; h.add(centro);
+            for (i = 0; i < 9; i++) {
+              a = i / 9 * Math.PI * 2;
+              var e = new THREE.Mesh(geoEsfera(), matSimple("est", { color: 0xf2b63c, roughness: 0.5 }));
+              e.scale.setScalar(0.02); e.position.set(Math.cos(a) * 0.055, 0.075, Math.sin(a) * 0.055); h.add(e);
+            }
+          } else if (tipo === "tulipan") {
+            var g3 = geoPetalo("tulipan", 0.16, 0.95, 0);
+            anillo(h, 6, g3, mat, 0.47, 0.22, 0.30, 0, 0);
+            anillo(h, 3, g3, mat, 0.41, 0.19, 0.13, 0.6, 0.01);
+          } else if (tipo === "girasol") {
+            var g4 = geoPetalo("girasol", 0.35, 0.3, 0);
+            anilloCara(h, 18, g4, mat, 0.37, 0.09, -0.38, 0, 0.13);
+            anilloCara(h, 13, g4, mat, 0.30, 0.08, -0.72, 0.24, 0.12);
+            var disco = new THREE.Mesh(geoEsfera(), matSimple("sem", { map: texSemillas(), roughness: 0.9 }));
+            disco.scale.set(0.175, 0.175, 0.085); disco.position.z = 0.02; h.add(disco);
+          } else if (tipo === "lirio") {
+            var g5 = geoPetalo("lirio", 1.55, 0.38, 0);
+            anillo(h, 6, g5, mat, 0.54, 0.17, 1.02, 0, 0);
+            for (i = 0; i < 6; i++) {
+              var piv = new THREE.Group(); piv.rotation.y = i / 6 * Math.PI * 2 + 0.3;
+              var fil = new THREE.Mesh(geoCil(), matSimple("fil", { color: 0xe8e2cc, roughness: 0.6 }));
+              fil.scale.set(0.006, 0.3, 0.006); fil.position.y = 0.15; fil.rotation.x = 0.5;
+              var ant = new THREE.Mesh(geoEsfera(), matSimple("ant", { color: 0x8a4b16, roughness: 0.55 }));
+              ant.scale.set(0.016, 0.038, 0.016); ant.position.set(0, 0.27, 0.145);
+              piv.add(fil); piv.add(ant); h.add(piv);
+            }
+          } else if (tipo === "margarita") {
+            var g6 = geoPetalo("margarita", 0.3, 0.28, 0);
+            anilloCara(h, 15, g6, mat, 0.31, 0.09, -0.34, 0, 0.07);
+            anilloCara(h, 11, g6, mat, 0.25, 0.08, -0.58, 0.3, 0.06);
+            var domo = new THREE.Mesh(geoDomo(), matSimple("cenm", { map: texCentro(), roughness: 0.8 }));
+            domo.rotation.x = Math.PI / 2; domo.position.z = 0.015; h.add(domo);
+          } else if (tipo === "lavanda") {
+            var tallo = new THREE.Mesh(geoCil(), matTallo());
+            tallo.scale.set(0.013, 0.52, 0.013); tallo.position.y = 0.26; h.add(tallo);
+            for (i = 0; i < 11; i++) {
+              var bud2 = new THREE.Mesh(geoEsfera(), mat);
+              var lado = i % 2 ? 1 : -1;
+              bud2.scale.set(0.042, 0.058, 0.042);
+              bud2.position.set(i === 10 ? 0 : lado * 0.036, 0.14 + i * 0.042, 0);
+              bud2.rotation.z = i === 10 ? 0 : -lado * 0.35;
+              h.add(bud2);
+            }
+          }
+          return h;
+        }
+        /* ---------- El ramo completo ---------- */
+        function construirRamo(datos) {
+          var grupo = new THREE.Group();
+          var flores = (datos.flores || []).slice(0, 12);
+          var cabezas = [];
+          var bind = V3(0, -1.35, 0);
+          [[-1.55, 0.95, -0.55, -0.7], [1.55, 0.95, -0.55, 0.7], [-1.2, 0.3, -0.7, -0.9], [1.2, 0.3, -0.7, 0.9]].forEach(function (hj) {
+            var hoja = petalo(geoPetalo("hoja", 0.5, 0.5, 0), matHoja(), 0.85, 0.42);
+            hoja.position.set(hj[0], hj[1], hj[2]);
+            hoja.rotation.set(-0.4, 0, hj[3]);
+            grupo.add(hoja);
+          });
+          flores.forEach(function (f, i) {
+            var s = SLOTS[i] || SLOTS[SLOTS.length - 1];
+            var px = (s[0] - 120) / 56, py = (150 - s[1]) / 50 * 1.02 + 0.5, pz = (s[1] - 100) / 95 * 0.5;
+            var esc = s[2] * 0.95;
+            var curva = new THREE.CatmullRomCurve3([V3(px, py - 0.06, pz), V3(px * 0.8, py * 0.52 - 0.08, pz * 0.8), V3(px * 0.34, -0.68, pz * 0.34), bind]);
+            grupo.add(new THREE.Mesh(new THREE.TubeGeometry(curva, 14, 0.021, 6), matTallo()));
+            if (i % 2 === 0) {
+              var hoja2 = petalo(geoPetalo("hoja", 0.5, 0.5, 0), matHoja(), 0.55, 0.28);
+              hoja2.position.copy(curva.getPoint(0.52));
+              hoja2.rotation.set(-0.55, px >= 0 ? -0.5 : 0.5, px >= 0 ? 2.2 : -2.2);
+              grupo.add(hoja2);
+            }
+            var hg = cabeza(f.tipo, f.color);
+            hg.position.set(px, py, pz);
+            var esCara = f.tipo === "girasol" || f.tipo === "margarita";
+            hg.rotation.x = f.tipo === "lavanda" ? -0.06 : (esCara ? -0.52 : -0.38 - (pz + 0.25) * 0.25);
+            hg.rotation.z = (i % 3 - 1) * 0.07;
+            hg.scale.setScalar(esc);
+            hg.userData = { indice: i, fase: Math.random() * 6.28, rx: hg.rotation.x, rz: hg.rotation.z, esc: esc, tipo: f.tipo };
+            grupo.add(hg); cabezas.push(hg);
+            if (f.memoria) {
+              var punto = new THREE.Mesh(geoEsfera(), matSimple("punto", { color: 0xe9c46a, emissive: 0x8a6d1f, emissiveIntensity: 0.7, roughness: 0.4 }));
+              punto.scale.setScalar(0.045); punto.position.set(0.30, 0.30, 0.16);
+              punto.userData.esPunto = true;
+              hg.add(punto);
+            }
+          });
+          var nub = [[72, 76], [120, 66], [168, 78], [56, 122], [104, 112], [142, 112], [186, 124], [88, 152], [152, 154]];
+          var inst = new THREE.InstancedMesh(geoEsfera(), matSimple("pani", { color: 0xfdfaf0, roughness: 0.6 }), nub.length * 5);
+          var dummy = new THREE.Object3D(), k = 0, j;
+          nub.forEach(function (nb) {
+            for (j = 0; j < 5; j++) {
+              dummy.position.set((nb[0] - 120) / 56 + (Math.random() - 0.5) * 0.22, (150 - nb[1]) / 50 * 1.02 + 0.5 + (Math.random() - 0.5) * 0.2, 0.30 + Math.random() * 0.15);
+              dummy.scale.setScalar(0.016 + Math.random() * 0.014);
+              dummy.rotation.set(0, 0, 0); dummy.updateMatrix();
+              inst.setMatrixAt(k++, dummy.matrix);
+            }
+          });
+          inst.instanceMatrix.needsUpdate = true;
+          grupo.add(inst);
+          if (cabezas.length) {
+            var rocio = new THREE.InstancedMesh(geoEsfera(), new THREE.MeshPhysicalMaterial({ color: 0xdff2ff, roughness: 0.05, transparent: true, opacity: 0.55, envMapIntensity: 2.2, clearcoat: 1 }), 16);
+            for (var r2 = 0; r2 < 16; r2++) {
+              var hg2 = cabezas[r2 % cabezas.length];
+              dummy.position.copy(hg2.position).add(V3((Math.random() - 0.5) * 0.34, (Math.random() - 0.5) * 0.2 + 0.05, 0.24));
+              dummy.scale.setScalar(0.011 + Math.random() * 0.011);
+              dummy.rotation.set(0, 0, 0); dummy.updateMatrix();
+              rocio.setMatrixAt(r2, dummy.matrix);
+            }
+            rocio.instanceMatrix.needsUpdate = true;
+            grupo.add(rocio);
+          }
+          var env = ENVOLTORIOS[datos.envoltorio] || ENVOLTORIOS.kraft;
+          var lz = LAZOS[datos.lazo] || LAZOS.rojo;
+          var papel1 = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.15, 1.32, 26, 1, true), matPapel(env.relleno));
+          papel1.position.y = -1.98; grupo.add(papel1);
+          var papel2 = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.13, 1.24, 26, 1, true), matPapel(env.trazo));
+          papel2.position.y = -1.94; papel2.rotation.y = 0.7; grupo.add(papel2);
+          var lazoG = new THREE.Group(); lazoG.position.set(0, -1.38, 0.34);
+          var nudo = new THREE.Mesh(geoEsfera(), matLazo(lz.base));
+          nudo.scale.set(0.10, 0.075, 0.06); lazoG.add(nudo);
+          [-1, 1].forEach(function (sd) {
+            var loop = new THREE.Mesh(geoEsfera(), matLazo(lz.base));
+            loop.scale.set(0.20, 0.085, 0.05); loop.position.set(sd * 0.22, 0.045, -0.01); loop.rotation.z = sd * -0.5;
+            lazoG.add(loop);
+            var cola = petalo(geoPetalo("lazo", 0.3, 0.3, 0), matLazo(lz.oscuro), 0.5, 0.17);
+            cola.position.set(sd * 0.07, -0.05, -0.03);
+            cola.rotation.z = Math.PI + sd * 0.38; cola.rotation.x = 0.25;
+            lazoG.add(cola);
+          });
+          grupo.add(lazoG);
+          return { grupo: grupo, cabezas: cabezas };
+        }
+        /* ---------- Entorno de luz (reflexiones) ---------- */
+        var envRT = null;
+        function entorno(renderer) {
+          if (envRT) return envRT;
+          var cv = document.createElement("canvas"); cv.width = 512; cv.height = 256;
+          var g = cv.getContext("2d");
+          var gr = g.createLinearGradient(0, 0, 0, 256);
+          gr.addColorStop(0, "#fff6e2"); gr.addColorStop(0.45, "#93a7c4"); gr.addColorStop(0.75, "#3c4a3e"); gr.addColorStop(1, "#141a16");
+          g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
+          var sol = g.createRadialGradient(140, 52, 4, 140, 52, 120);
+          sol.addColorStop(0, "rgba(255,255,244,0.95)"); sol.addColorStop(1, "rgba(255,255,244,0)");
+          g.fillStyle = sol; g.fillRect(0, 0, 512, 256);
+          var frio = g.createRadialGradient(400, 80, 4, 400, 80, 110);
+          frio.addColorStop(0, "rgba(190,215,255,0.55)"); frio.addColorStop(1, "rgba(190,215,255,0)");
+          g.fillStyle = frio; g.fillRect(0, 0, 512, 256);
+          var tx = new THREE.CanvasTexture(cv);
+          tx.mapping = THREE.EquirectangularReflectionMapping;
+          var pm = new THREE.PMREMGenerator(renderer);
+          envRT = pm.fromEquirectangular(tx).texture;
+          return envRT;
+        }
+        /* ---------- Instancias (vista previa y experiencia) ---------- */
+        function crearInstancia(wrap) {
+          var cont = document.createElement("div"); cont.className = "ramo3d";
+          var foco = document.createElement("div"); foco.className = "foco";
+          var renderer;
+          try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+          catch (e) { fallo = true; return null; }
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.outputEncoding = THREE.sRGBEncoding;
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.12;
+          cont.appendChild(renderer.domElement); cont.appendChild(foco);
+          wrap.innerHTML = ""; wrap.appendChild(cont);
+          var scene = new THREE.Scene();
+          scene.environment = entorno(renderer);
+          var camera = new THREE.PerspectiveCamera(42, 240 / 302, 0.1, 100);
+          camera.position.set(0, 2.8, 12.5);
+          scene.add(new THREE.HemisphereLight(0xfff3e0, 0x33402e, 0.5));
+          var clave = new THREE.DirectionalLight(0xffe7c4, 1.25); clave.position.set(4, 6, 5); scene.add(clave);
+          var borde = new THREE.DirectionalLight(0xa9c8ff, 0.8); borde.position.set(-5, 3.5, -4); scene.add(borde);
+          var calida = new THREE.PointLight(0xffb36b, 0.45, 14); calida.position.set(0, 0.8, 3); scene.add(calida);
+          var halo = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 8.6), new THREE.MeshBasicMaterial({ map: texRadial("halo", [[0, "rgba(255,240,205,0.85)"], [0.4, "rgba(255,240,205,0.30)"], [1, "rgba(255,240,205,0)"]]), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+          halo.position.set(0, 0.3, -1.7); scene.add(halo);
+          var sombra = new THREE.Mesh(new THREE.CircleGeometry(2.0, 26), new THREE.MeshBasicMaterial({ map: texRadial("sombra", [[0, "rgba(8,10,6,0.85)"], [0.6, "rgba(8,10,6,0.40)"], [1, "rgba(8,10,6,0)"]]), transparent: true, opacity: 0.5, depthWrite: false }));
+          sombra.rotation.x = -Math.PI / 2; sombra.position.y = -2.68; scene.add(sombra);
+          var pivot = new THREE.Group(); scene.add(pivot);
+          var inst = { wrap: wrap, cont: cont, renderer: renderer, scene: scene, camera: camera, pivot: pivot, grupo: null, cabezas: [], sig: "", claveLuz: clave, datos: null, heroPos: null, w: 0, h: 0, florT: -10, cine: null, cineIdx: -1, cineT: 0,
+            cam: { modo: "general", pos: V3(0, 2.8, 12.5), tgt: V3(0, 0.15, 0), dPos: V3(0, 0.8, 7.6), dTgt: V3(0, 0.15, 0), orbita: false, ang: 0.6, vel: 2.4 },
+            drag: { y: 0, x: 0, dY: 0, dX: 0 } };
+          instancias.push(inst);
+          eventos(inst);
+          return inst;
+        }
+        function eventos(inst) {
+          var cv = inst.renderer.domElement;
+          var sx = 0, sy = 0, movido = 0, activo = false;
+          cv.addEventListener("pointerdown", function (e) { activo = true; movido = 0; sx = e.clientX; sy = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch (err) {} });
+          cv.addEventListener("pointermove", function (e) {
+            if (!activo) return;
+            var dx = e.clientX - sx, dy = e.clientY - sy;
+            movido = Math.max(movido, Math.abs(dx) + Math.abs(dy));
+            if (Math.abs(dx) > 2) { inst.drag.dY = Math.max(-1.0, Math.min(1.0, inst.drag.dY + dx * 0.005)); sx = e.clientX; }
+            if (Math.abs(dy) > 2) { inst.drag.dX = Math.max(-0.12, Math.min(0.5, inst.drag.dX + dy * 0.003)); sy = e.clientY; }
+            if (movido > 8 && inst.cine) inst.cine = null;
+          });
+          cv.addEventListener("pointerup", function (e) { if (activo && movido <= 7) clicEn(inst, e); activo = false; });
+          cv.addEventListener("pointercancel", function () { activo = false; });
+        }
+        var raycaster = null, punteroV = null;
+        function clicEn(inst, e) {
+          if (!window.datosExp) return;
+          if (!raycaster) { raycaster = new THREE.Raycaster(); punteroV = new THREE.Vector2(); }
+          var r = inst.renderer.domElement.getBoundingClientRect();
+          punteroV.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+          punteroV.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+          raycaster.setFromCamera(punteroV, inst.camera);
+          var hits = raycaster.intersectObjects(inst.cabezas, true);
+          if (!hits.length) return;
+          var n = hits[0].object;
+          while (n && n.userData.indice === undefined) n = n.parent;
+          if (n) mostrarMemoria3D(n.userData.indice);
+        }
+        /* ---------- Cámaras y recorrido cinematográfico ---------- */
+        function marcarBotones(inst, clave) {
+          var id = inst.wrap.closest("#experiencia") ? "camaras-exp" : "camaras-preview";
+          var cont = document.getElementById(id); if (!cont) return;
+          Array.prototype.forEach.call(cont.querySelectorAll("[data-cam]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-cam") === clave ? "true" : "false"); });
+        }
+        function destinoCamara(inst, clave) {
+          var c = { pos: V3(0, 0.8, 7.6), tgt: V3(0, 0.15, 0) };
+          if (clave === "lateral") c.pos = V3(7.2, 0.7, 1.6);
+          else if (clave === "cenital") { c.pos = V3(1.1, 7.9, 2.3); c.tgt = V3(0, -0.2, 0); }
+          else if (clave === "rosa") {
+            var hp = inst.heroPos || V3(0, 1.6, 0.3);
+            c.tgt = hp.clone();
+            var dir = hp.clone().sub(V3(0, 0.3, 0)); dir.y *= 0.4; dir.normalize();
+            c.pos = hp.clone().add(dir.multiplyScalar(0.85)).add(V3(0, 0.16, 0.95));
+          } else if (clave === "orbita") c.pos = V3(Math.sin(inst.cam.ang) * 7.4, 0.9, Math.cos(inst.cam.ang) * 7.4);
+          return c;
+        }
+        function fijarCamara(inst, clave, vel) {
+          inst.cine = null;
+          inst.cam.modo = clave; inst.cam.orbita = clave === "orbita";
+          var d = destinoCamara(inst, clave);
+          inst.cam.dPos.copy(d.pos); inst.cam.dTgt.copy(d.tgt);
+          inst.cam.vel = vel || 2.6;
+          inst.cont.classList.toggle("enfocada", clave === "rosa");
+          marcarBotones(inst, clave);
+        }
+        function iniciarCine(inst) {
+          if (REDUCIDO || !inst.cabezas.length) { fijarCamara(inst, "general"); return; }
+          var orden = [], n = inst.cabezas.length, paso = Math.max(1, Math.floor(n / 5));
+          for (var i = 0; i < n && orden.length < 5; i += paso) orden.push(i);
+          var pasos = [{ cam: "general", dur: 2300 }];
+          orden.forEach(function (idx) { pasos.push({ cam: "flor", idx: idx, dur: 2100 }); });
+          pasos.push({ cam: "lateral", dur: 2100 });
+          pasos.push({ cam: "general", dur: 1800 });
+          inst.cine = pasos; inst.cineIdx = -1; inst.cineT = 0;
+          inst.cam.pos.set(0, 3.0, 13.5); inst.cam.tgt.set(0, 0.4, 0);
+          inst.cam.vel = 1.5; inst.cam.orbita = false;
+          marcarBotones(inst, "tour");
+          avanzarCine(inst);
+        }
+        function avanzarCine(inst) {
+          inst.cineIdx++;
+          if (!inst.cine || inst.cineIdx >= inst.cine.length) { inst.cine = null; fijarCamara(inst, "general"); return; }
+          var p = inst.cine[inst.cineIdx];
+          inst.cineT = 0;
+          if (p.cam === "flor") {
+            var hg = inst.cabezas[p.idx];
+            inst.cam.modo = "flor";
+            inst.cam.dTgt.copy(hg.position);
+            var dir = hg.position.clone().sub(V3(0, 0.3, 0)); dir.y *= 0.35; dir.normalize();
+            inst.cam.dPos.copy(hg.position).add(dir.multiplyScalar(0.8)).add(V3(0, 0.15, 0.92));
+            inst.cont.classList.add("enfocada");
+          } else {
+            var d = destinoCamara(inst, p.cam);
+            inst.cam.modo = p.cam;
+            inst.cam.dPos.copy(d.pos); inst.cam.dTgt.copy(d.tgt);
+            inst.cont.classList.remove("enfocada");
+          }
+          inst.cam.vel = 1.5;
+        }
+        /* ---------- Bucle de animación ---------- */
+        function pasoInstancia(inst, dt, t) {
+          var rect = inst.cont.getBoundingClientRect();
+          if (!rect.width || rect.bottom < -80 || rect.top > window.innerHeight + 80) return;
+          var w = inst.cont.clientWidth, h = inst.cont.clientHeight;
+          if (w && (w !== inst.w || h !== inst.h)) { inst.w = w; inst.h = h; inst.renderer.setSize(w, h, false); inst.camera.aspect = w / h; inst.camera.updateProjectionMatrix(); }
+          if (inst.cine) {
+            inst.cineT += dt * 1000;
+            var p = inst.cine[inst.cineIdx];
+            if (p && inst.cineT >= p.dur) avanzarCine(inst);
+            if (inst.cam.modo === "flor") inst.cam.dPos.lerp(inst.cam.dTgt, dt * 0.05);
+          }
+          var cam = inst.cam;
+          if (cam.orbita && !inst.cine) {
+            cam.ang += dt * 0.14;
+            cam.dPos.set(Math.sin(cam.ang) * 7.4, 0.9 + Math.sin(t * 0.3) * 0.25, Math.cos(cam.ang) * 7.4);
+          }
+          var k = 1 - Math.exp(-dt * cam.vel);
+          cam.pos.lerp(cam.dPos, k); cam.tgt.lerp(cam.dTgt, k);
+          inst.camera.position.copy(cam.pos);
+          inst.camera.lookAt(cam.tgt);
+          inst.claveLuz.intensity = inst.cine ? 1.22 + Math.sin(t * 0.6) * 0.14 : 1.25;
+          var dr = inst.drag;
+          dr.y += (dr.dY - dr.y) * Math.min(1, dt * 6);
+          dr.x += (dr.dX - dr.x) * Math.min(1, dt * 6);
+          if (inst.grupo) {
+            inst.pivot.rotation.y = dr.y + (REDUCIDO ? 0 : Math.sin(t * 0.22) * 0.05);
+            inst.pivot.rotation.x = dr.x;
+            inst.grupo.rotation.z = REDUCIDO ? 0 : Math.sin(t * 0.55) * 0.016;
+            inst.grupo.rotation.x = REDUCIDO ? 0 : Math.sin(t * 0.43 + 1.2) * 0.010;
+          }
+          var ft = t - inst.florT;
+          inst.cabezas.forEach(function (hg, i) {
+            var u = hg.userData, s = u.esc;
+            if (ft < 3) s = u.esc * easeOutBack((ft - i * 0.13) / 0.85);
+            hg.scale.setScalar(Math.max(0.001, s));
+            if (!REDUCIDO) {
+              hg.rotation.z = u.rz + Math.sin(t * 1.15 + u.fase) * 0.030;
+              hg.rotation.x = u.rx + Math.sin(t * 0.9 + u.fase * 1.7) * 0.020;
+            }
+            hg.children.forEach(function (ch) { if (ch.userData.esPunto) ch.scale.setScalar(0.045 * (1 + 0.28 * Math.sin(t * 3 + u.fase))); });
+          });
+          inst.renderer.render(inst.scene, inst.camera);
+        }
+        (function bucle() {
+          requestAnimationFrame(bucle);
+          var dt = Math.min(reloj.getDelta(), 0.05);
+          if (document.hidden) return;
+          var t = reloj.elapsedTime;
+          for (var i = 0; i < instancias.length; i++) pasoInstancia(instancias[i], dt, t);
+        })();
+        /* ---------- API ---------- */
+        function liberar(obj) { obj.traverse(function (n) { if (n.geometry && !n.geometry.userData.cache) n.geometry.dispose(); }); }
+        function montar(wrap, datos) {
+          if (fallo) return false;
+          try { return montarSeguro(wrap, datos); }
+          catch (e) { fallo = true; return false; }
+        }
+        function montarSeguro(wrap, datos) {
+          var inst = null, i;
+          for (i = 0; i < instancias.length; i++) if (instancias[i].wrap === wrap) inst = instancias[i];
+          if (!inst) { inst = crearInstancia(wrap); if (!inst) return false; }
+          inst.datos = datos;
+          var sig = JSON.stringify([datos.flores, datos.envoltorio, datos.lazo]);
+          if (sig !== inst.sig) {
+            inst.sig = sig;
+            if (inst.grupo) { inst.pivot.remove(inst.grupo); liberar(inst.grupo); }
+            var r = construirRamo(datos);
+            inst.grupo = r.grupo; inst.cabezas = r.cabezas;
+            inst.pivot.add(inst.grupo);
+            var hero = null;
+            r.cabezas.forEach(function (hg) { if (!hero && hg.userData.tipo === "rosa") hero = hg; });
+            if (!hero) r.cabezas.forEach(function (hg) { if (!hero || hg.userData.esc > hero.userData.esc) hero = hg; });
+            inst.heroPos = hero ? hero.position.clone() : null;
+            if (inst.cam.modo === "rosa") { var d = destinoCamara(inst, "rosa"); inst.cam.dPos.copy(d.pos); inst.cam.dTgt.copy(d.tgt); }
+          }
+          return true;
+        }
+        function instDe(raiz) {
+          var wrap = raiz.querySelector(".ramo-wrap"); if (!wrap) return null;
+          for (var i = 0; i < instancias.length; i++) if (instancias[i].wrap === wrap) return instancias[i];
+          return null;
+        }
+        return {
+          montar: montar,
+          fijarCamaraEn: function (raiz, clave) { var i = instDe(raiz); if (i) fijarCamara(i, clave); },
+          cineEn: function (raiz) { var i = instDe(raiz); if (i) iniciarCine(i); },
+          florecerEn: function (raiz) { var i = instDe(raiz); if (i) i.florT = reloj.elapsedTime; }
+        };
+      })();
+    }
+    /* ================= Controles: cámaras, fondos y voces ================= */
+    var CAMARAS_DEF = [["general", "camGeneral"], ["rosa", "camRosa"], ["lateral", "camLateral"], ["cenital", "camCenital"], ["orbita", "camOrbita"], ["tour", "camTour"]];
+    function construirCamaras() {
+      [["camaras-preview", "preview"], ["camaras-exp", "escena-vista"]].forEach(function (par) {
+        var cont = document.getElementById(par[0]); if (!cont) return;
+        cont.innerHTML = "";
+        var rot = document.createElement("span"); rot.className = "cam-rotulo"; rot.textContent = t("camaras"); cont.appendChild(rot);
+        CAMARAS_DEF.forEach(function (def) {
+          var b = document.createElement("button"); b.type = "button"; b.className = "chip";
+          b.setAttribute("data-cam", def[0]);
+          b.setAttribute("data-i18n3", def[1]);
+          b.setAttribute("aria-pressed", def[0] === "general" ? "true" : "false");
+          b.textContent = t(def[1]);
+          b.addEventListener("click", function () {
+            var raiz = document.getElementById(par[1]);
+            if (!raiz || !window.Ramo3D) return;
+            if (def[0] === "tour") Ramo3D.cineEn(raiz); else Ramo3D.fijarCamaraEn(raiz, def[0]);
+          });
+          cont.appendChild(b);
+        });
+      });
+    }
+    function construirFondos() {
+      var cont = document.getElementById("fondos");
+      if (!cont || typeof estado === "undefined") return;
+      cont.innerHTML = "";
+      Object.keys(FONDOS_N).forEach(function (clave) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "opcion";
+        b.setAttribute("aria-pressed", clave === (estado.fondo || "") ? "true" : "false");
+        var bg = clave ? FONDOS[clave].bg : "linear-gradient(135deg,#7b2d5b,#e06a2c 55%,#128a7d)";
+        b.innerHTML = '<span class="muestra muestra-fondo" style="background:' + bg + '"></span><span></span>';
+        b.querySelector("span:last-child").textContent = L(FONDOS_N[clave]);
+        b.addEventListener("click", function () { estado.fondo = clave; construirFondos(); refrescar(); });
+        cont.appendChild(b);
+      });
+    }
+    function construirVoces() {
+      var cont = document.getElementById("voces");
+      if (!cont || typeof estado === "undefined") return;
+      cont.innerHTML = "";
+      [["", "vozNinguna"], ["romantica", "vozRomantica"], ["calida", "vozCalida"], ["elegante", "vozElegante"]].forEach(function (def) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "chip";
+        b.textContent = t(def[1]);
+        b.setAttribute("aria-pressed", (estado.voz || "") === def[0] ? "true" : "false");
+        b.addEventListener("click", function () { estado.voz = def[0]; construirVoces(); refrescar(); });
+        cont.appendChild(b);
+      });
+    }
+    /* ================= Narración: ElevenLabs o voz del navegador ================= */
+    var EL_VOCES = { romantica: "EXAVITQu4vr4xnSDxMaL", calida: "21m00Tcm4TlvDq8ikWAM", elegante: "XB0fDUnXU5powFXDhCwa" };
+    var narrandoAhora = false, audioEL = null;
+    function claveEleven() { var i = document.getElementById("in-eleven"); return i ? i.value.trim() : ""; }
+    function btnNarrarAct() {
+      var b = document.getElementById("btn-narrar");
+      if (b && window.datosExp && datosExp.voz) b.textContent = narrandoAhora ? t("pararVoz") : t("escucharDedicatoria");
+      var bt = document.getElementById("btn-narrar-test");
+      if (bt) bt.textContent = narrandoAhora ? t("pararVoz") : t("escucharDedicatoria");
+    }
+    window.detenerNarracion = function () {
+      narrandoAhora = false;
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+      if (audioEL) { try { audioEL.pause(); } catch (e) {} audioEL = null; }
+      btnNarrarAct();
+    };
+    function narrarNavegador(texto, estilo, alFin) {
+      if (!("speechSynthesis" in window)) { narrandoAhora = false; btnNarrarAct(); return; }
+      var u = new SpeechSynthesisUtterance(texto);
+      u.lang = LOCALES[idioma] || "es-ES";
+      var p = estilo === "romantica" ? [1.12, 0.9] : estilo === "elegante" ? [0.88, 0.86] : [1.0, 0.95];
+      u.pitch = p[0]; u.rate = p[1];
+      var voces = speechSynthesis.getVoices();
+      for (var i = 0; i < voces.length; i++) if (voces[i].lang && voces[i].lang.toLowerCase().indexOf(idioma) === 0) { u.voice = voces[i]; break; }
+      u.onend = function () { if (narrandoAhora) { narrandoAhora = false; btnNarrarAct(); if (alFin) alFin(); } };
+      u.onerror = u.onend;
+      speechSynthesis.speak(u);
+    }
+    window.narrarTexto = function (texto, estilo, alFin) {
+      if (!texto || !estilo) return;
+      window.detenerNarracion();
+      narrandoAhora = true; btnNarrarAct();
+      var clave = claveEleven();
+      if (!clave) { narrarNavegador(texto, estilo, alFin); return; }
+      fetch("https://api.elevenlabs.io/v1/text-to-speech/" + (EL_VOCES[estilo] || EL_VOCES.calida) + "?output_format=mp3_44100_128", {
+        method: "POST",
+        headers: { "xi-api-key": clave, "Content-Type": "application/json" },
+        body: JSON.stringify({ text: texto, model_id: "eleven_multilingual_v2", voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.35, use_speaker_boost: true } })
+      }).then(function (r) { if (!r.ok) throw new Error("EL"); return r.blob(); }).then(function (b) {
+        if (!narrandoAhora) return;
+        audioEL = new Audio(URL.createObjectURL(b));
+        audioEL.onended = function () { if (narrandoAhora) { narrandoAhora = false; btnNarrarAct(); if (alFin) alFin(); } };
+        var pr = audioEL.play();
+        if (pr && pr.catch) pr.catch(function () { if (narrandoAhora) narrarNavegador(texto, estilo, alFin); });
+      }).catch(function () { if (narrandoAhora) narrarNavegador(texto, estilo, alFin); });
+    };
+    function textoDedicatoria(d) {
+      var oc = OCAS[d.ocasion] || OCAS["navidad"];
+      var partes = [L(oc.s)];
+      if (d.para) partes.push(t("para") + " " + d.para);
+      if (d.mensaje) partes.push(d.mensaje);
+      if (d.de) partes.push(t("deParteDe") + " " + d.de);
+      return partes.join(". ");
+    }
+    window.programarNarracion = function () {
+      var d = window.datosExp;
+      var btn = document.getElementById("btn-narrar");
+      if (btn) { btn.hidden = !(d && d.voz); btn.textContent = t("escucharDedicatoria"); }
+      if (!d || !d.voz) return;
+      var copia = d;
+      setTimeout(function () {
+        if (window.datosExp !== copia || !copia.voz) return;
+        window.narrarTexto(t("tourVoz"), copia.voz, function () {
+          setTimeout(function () { if (window.datosExp === copia) window.narrarTexto(textoDedicatoria(copia), copia.voz); }, 350);
+        });
+      }, 1600);
+    };
+    /* ================= Efectos en vivo en la vista previa ================= */
+    var fxp = null, fxpClave = "";
+    window.FXPact = function (st) {
+      var cv = document.getElementById("fx-preview");
+      if (!cv || typeof FX === "undefined" || !st) return;
+      var clave = st.efecto + "|" + (st.efectoExtra || []).join(",");
+      if (!fxp) {
+        fxp = Object.create(FX);
+        fxp.ajustar = function () {
+          if (!this.cv) return;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          this.W = this.cv.clientWidth || 300; this.H = this.cv.clientHeight || 380;
+          this.cv.width = this.W * dpr; this.cv.height = this.H * dpr;
+          if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        fxp.iniciar(cv);
+      }
+      if (clave === fxpClave) return;
+      fxpClave = clave;
+      if (st.efecto === "ninguno" && !(st.efectoExtra || []).length) { fxp.parar(); return; }
+      fxp.arrancar(st.efecto === "ninguno" ? "luces" : st.efecto, st.efectoExtra);
+    };
+    window.addEventListener("load", function () {
+      construirCamaras(); construirFondos(); construirVoces();
+      var bn = document.getElementById("btn-narrar");
+      if (bn) bn.addEventListener("click", function () {
+        if (narrandoAhora) { window.detenerNarracion(); return; }
+        var d = window.datosExp;
+        if (d && d.voz) window.narrarTexto(textoDedicatoria(d), d.voz);
+      });
+      var bt = document.getElementById("btn-narrar-test");
+      if (bt) bt.addEventListener("click", function () {
+        if (narrandoAhora) { window.detenerNarracion(); return; }
+        if (typeof estado === "undefined") return;
+        window.narrarTexto(textoDedicatoria({ ocasion: estado.ocasion, para: estado.para, mensaje: estado.mensaje, de: estado.de }), estado.voz || "calida");
+      });
+      if (typeof estado !== "undefined") window.FXPact(estado);
+      if ("speechSynthesis" in window) speechSynthesis.getVoices();
+    });
+    </script>
+
+    <script>
+    "use strict";
     /* ================= Estudio ================= */
     var $ = function (id) { return document.getElementById(id); };
     var estado = sanear({ idioma: idioma, modo: "felicitacion", ocasion: "navidad", flores: preset("rojo"), envoltorio: "kraft", lazo: "rojo", marco: "dorado", efecto: "nieve", musica: true });
@@ -1742,6 +2565,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("btn-cerrar-exp").setAttribute("aria-label", t("cerrar"));
       construirFiltros(); construirCatalogo(); construirPaleta(); construirPresentacion(); construirEfectos(); construirPlantillas(); pintarPasos(); pintarCartasEditor();
       construirExtras(); construirMelodias(); construirModelos(); construirWizard(); pintarCatalogoSpotify();
+      if (window.construirFondos) construirFondos();
+      if (window.construirVoces) construirVoces();
       document.querySelectorAll("[data-i18n3]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n3")); });
       $("btn-ramo-sugerido").textContent = t("ramoSugerido").replace("{x}", L(OCAS[estado.ocasion].n));
     }
@@ -1920,8 +2745,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       estado.modelo = clave;
       estado.flores = floresDeModelo(clave);
       estado.efecto = md.fx; estado.melodia = md.mel; estado.fuente = "melodia";
-      estado.envoltorio = md.env; estado.lazo = md.lazo; estado.marco = md.marco;
+      estado.envoltorio = md.env; estado.lazo = md.lazo; estado.marco = md.marco; estado.fondo = "";
       construirModelos(); construirPresentacion(); construirEfectos(); construirMelodias(); pintarCatalogoSpotify();
+      if (window.construirFondos) construirFondos();
       refrescar();
     }
     /* ---------- Spotify ---------- */
@@ -1972,31 +2798,46 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!sp) { $("spotify-estado").textContent = t("spotifyMal"); return; }
       fijarSpotify(sp, "");
     });
-    /* Conexión con la cuenta (PKCE, sin secreto): solo si hay Client ID configurado */
+    /* Conexión con la cuenta (PKCE, sin secreto): el Client ID sale del campo visible
+       de la app (o de la constante). Sin Client ID, los botones lo explican y enfocan
+       el campo: nunca fallan en silencio ni abren pestañas raras. */
     var spToken = "";
+    function spClientId() {
+      var inp = $("in-spotify-clientid");
+      var v = inp ? inp.value.trim() : "";
+      return v || SPOTIFY_CLIENT_ID || "";
+    }
+    function spAvisarFaltaId() {
+      $("spotify-estado").textContent = t("spotifyFaltaId");
+      var det = $("sp-ayuda"); if (det) det.open = true;
+      var inp = $("in-spotify-clientid"); if (inp) { inp.focus(); inp.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    }
     function spBase64url(bytes) { var bin = ""; bytes.forEach(function (b) { bin += String.fromCharCode(b); }); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
     $("btn-spotify-conectar").addEventListener("click", function () {
-      if (!SPOTIFY_CLIENT_ID) { $("spotify-estado").textContent = t("spotifySinConexion"); window.open("https://open.spotify.com", "_blank", "noopener"); return; }
+      var cid = spClientId();
+      if (!cid) { spAvisarFaltaId(); return; }
       var verifier = spBase64url(Array.prototype.slice.call(crypto.getRandomValues(new Uint8Array(48))));
-      window.name = "wec_sp_verifier=" + verifier;
+      window.name = "wec_sp_verifier=" + verifier + ";wec_sp_cid=" + cid;
       crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)).then(function (hash) {
         var challenge = spBase64url(Array.prototype.slice.call(new Uint8Array(hash)));
-        var url = "https://accounts.spotify.com/authorize?client_id=" + encodeURIComponent(SPOTIFY_CLIENT_ID) + "&response_type=code&redirect_uri=" + encodeURIComponent(location.href.split("?")[0].split("#")[0]) + "&scope=" + encodeURIComponent("playlist-read-private user-library-read user-top-read") + "&code_challenge_method=S256&code_challenge=" + challenge;
+        var url = "https://accounts.spotify.com/authorize?client_id=" + encodeURIComponent(cid) + "&response_type=code&redirect_uri=" + encodeURIComponent(location.href.split("?")[0].split("#")[0]) + "&scope=" + encodeURIComponent("playlist-read-private user-library-read user-top-read") + "&code_challenge_method=S256&code_challenge=" + challenge;
         location.href = url;
       });
     });
     function spIntercambiarCodigo(code) {
       var m = (window.name || "").match(/wec_sp_verifier=([A-Za-z0-9\-_]+)/);
-      if (!m || !SPOTIFY_CLIENT_ID) return;
+      var mc = (window.name || "").match(/wec_sp_cid=([A-Za-z0-9]+)/);
+      var cid = (mc ? mc[1] : "") || spClientId();
+      if (!m || !cid) { if (!cid) { var e = $("spotify-estado"); if (e) e.textContent = t("spotifyFaltaId"); } return; }
       window.name = "";
-      var body = new URLSearchParams({ client_id: SPOTIFY_CLIENT_ID, grant_type: "authorization_code", code: code, redirect_uri: location.href.split("?")[0].split("#")[0], code_verifier: m[1] });
+      var body = new URLSearchParams({ client_id: cid, grant_type: "authorization_code", code: code, redirect_uri: location.href.split("?")[0].split("#")[0], code_verifier: m[1] });
       fetch("https://accounts.spotify.com/api/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body }).then(function (r) { return r.json(); }).then(function (j) {
         if (j && j.access_token) { spToken = j.access_token; $("spotify-estado").textContent = t("spotifyConectado"); cargarMiSpotify(); }
       }).catch(function () {});
       history.replaceState(null, "", location.pathname);
     }
     function cargarMiSpotify() {
-      if (!spToken) { $("spotify-estado").textContent = t("spotifySinConexion"); return; }
+      if (!spToken) { if (!spClientId()) spAvisarFaltaId(); else $("spotify-estado").textContent = t("spotifyPrimeroConectar"); return; }
       var caja = $("spotify-resultados"); caja.innerHTML = "";
       function pintar(items, esPlaylist) {
         items.forEach(function (it) {
@@ -2014,8 +2855,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     $("btn-spotify-mio").addEventListener("click", function () {
       if (spToken) cargarMiSpotify();
-      else if (!SPOTIFY_CLIENT_ID) { $("spotify-estado").textContent = t("spotifySinConexion"); $("in-spotify").focus(); }
-      else $("spotify-estado").textContent = t("spotifyElige");
+      else if (!spClientId()) spAvisarFaltaId();
+      else $("spotify-estado").textContent = t("spotifyPrimeroConectar");
     });
     /* ---------- Asistente guiado ---------- */
     var pasoActual = 1;
@@ -2155,6 +2996,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function refrescar() {
       recolectar();
       pintarEscena(preview, estado);
+      if (window.FXPact) FXPact(estado);
       pintarElegidas();
       pintarWizard();
       var base = location.href.split("?")[0].split("#")[0];
@@ -2269,6 +3111,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var n = k === "brillo" ? 16 : k === "corazones" ? 9 : k === "burbujas" ? 15 : k === "luciernagas" ? 13 : 0, j;
           for (j = 0; j < n; j++) yo2.capa.push({ kind: k, x: Math.random() * yo2.W, y: Math.random() * yo2.H, r: 2 + Math.random() * 6, fase: Math.random() * 6.28, vel: 0.3 + Math.random() * 0.6, deriva: (Math.random() - 0.5) * 0.4 });
         });
+        this.mariposasExtra = (this.extras || []).indexOf("mariposas") >= 0 && tipo !== "mariposas";
+        if (this.mariposasExtra) for (i = 0; i < 3; i++) this.mariposas.push({ x: Math.random() * this.W, y: this.H * 0.3 + Math.random() * this.H * 0.45, fase: Math.random() * 6.28, vel: 0.25 + Math.random() * 0.3, color: this.COLORES[i % this.COLORES.length], tm: Math.random() * 100 });
         if (tipo === "luciernagas") for (i = 0; i < 26; i++) this.fijos.push({ x: Math.random() * this.W, y: Math.random() * this.H, r: 1.6 + Math.random() * 2.4, fase: Math.random() * 6.28, vel: 0.5 + Math.random() * 1.2, color: "#d8f79a" });
         if (tipo === "aurora") for (i = 0; i < 70; i++) this.fijos.push({ x: Math.random() * this.W, y: Math.random() * this.H * 0.7, r: 0.7 + Math.random() * 1.6, fase: Math.random() * 6.28, vel: 0.3 + Math.random() * 0.9, color: "#ffffff" });
         if (tipo === "mariposas") for (i = 0; i < 5; i++) this.mariposas.push({ x: Math.random() * this.W, y: this.H * 0.25 + Math.random() * this.H * 0.5, fase: Math.random() * 6.28, vel: 0.25 + Math.random() * 0.3, color: this.COLORES[i % this.COLORES.length], tm: Math.random() * 100 });
@@ -2405,6 +3249,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             ctx.restore();
           });
         }
+        /* Mariposas como efecto extra combinado */
+        if (this.mariposasExtra && tipo !== "mariposas") {
+          this.mariposas.forEach(function (m) {
+            m.tm += 0.008 * dt; m.x += Math.sin(m.tm * 0.9 + m.fase) * 0.9 + m.vel; m.y += Math.cos(m.tm * 1.3 + m.fase) * 0.55 - 0.08;
+            if (m.x > W + 40) m.x = -40; if (m.y < 30) m.y = 30; if (m.y > H - 30) m.y = H - 30;
+            var ala = Math.abs(Math.sin(m.tm * 14)) * 0.75 + 0.25, dir = Math.cos(m.tm * 0.9 + m.fase) >= 0 ? 1 : -1;
+            ctx.save(); ctx.translate(m.x, m.y); ctx.scale(dir, 1); ctx.fillStyle = m.color; ctx.globalAlpha = 0.92;
+            ctx.save(); ctx.scale(ala, 1); ctx.beginPath(); ctx.ellipse(-8, -3, 9, 6, -0.5, 0, 6.29); ctx.fill(); ctx.beginPath(); ctx.ellipse(-6, 5, 6.5, 4.4, 0.5, 0, 6.29); ctx.fill(); ctx.restore();
+            ctx.save(); ctx.scale(-ala, 1); ctx.beginPath(); ctx.ellipse(8, -3, 9, 6, 0.5, 0, 6.29); ctx.fill(); ctx.beginPath(); ctx.ellipse(6, 5, 6.5, 4.4, -0.5, 0, 6.29); ctx.fill(); ctx.restore();
+            ctx.fillStyle = "#3a2c20"; ctx.beginPath(); ctx.ellipse(0, 0, 2, 6.5, 0, 0, 6.29); ctx.fill(); ctx.restore();
+          });
+        }
         /* Capa combinable: efectos extra a la vez que el principal */
         if (this.capa) for (i = 0; i < this.capa.length; i++) {
           p = this.capa[i]; p.fase += 0.02 * dt;
@@ -2506,7 +3362,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       act(); intervaloGen = setInterval(act, 1000);
     }
-    function cerrarExperiencia() { limpiarTiempos(); Musica.parar(); FX.parar(); exp.hidden = true; document.body.style.overflow = ""; exp.classList.remove("fx-aurora"); var sl = exp.querySelector(".spotify-slot"); if (sl) { sl.dataset.k = ""; sl.innerHTML = ""; } }
+    function cerrarExperiencia() { limpiarTiempos(); Musica.parar(); FX.parar(); if (window.detenerNarracion) detenerNarracion(); exp.hidden = true; document.body.style.overflow = ""; exp.classList.remove("fx-aurora"); var sl = exp.querySelector(".spotify-slot"); if (sl) { sl.dataset.k = ""; sl.innerHTML = ""; } }
     $("sello").addEventListener("click", function () {
       if (aperturaBloqueada || sobre.classList.contains("abierto")) return;
       sobre.classList.add("abierto");
@@ -2653,6 +3509,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       wrap.classList.remove("florecer");
       void wrap.offsetWidth;
       wrap.classList.add("florecer");
+      if (window.Ramo3D) { Ramo3D.florecerEn(exp); Ramo3D.cineEn(exp); }
+      if (window.programarNarracion) programarNarracion();
       var tjExp = exp.querySelector(".tarjeta");
       tjExp.classList.remove("entrada"); void tjExp.offsetWidth; tjExp.classList.add("entrada");
       tjExp.classList.toggle("girando", !!datosExp.giro);
