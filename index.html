@@ -295,9 +295,37 @@
       .camaras .chip[aria-pressed="true"] { background: var(--oro); border-color: var(--oro); color: #241a05; }
       #sel-idioma { border-color: var(--line); font-weight: 600; }
       :focus-visible { outline-color: var(--oro); }
+
+      /* ---------- Portada estilo Apple ---------- */
+      .portada-hero { display: none; }
+      body.portada .portada-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(28px, 6vh, 64px) 16px 4px; max-width: 780px; margin: 0 auto; }
+      .portada-hero .eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--oro); margin: 0 0 18px; }
+      .portada-hero h1 { font-family: "Inter", system-ui, -apple-system, sans-serif; font-size: clamp(2.5rem, 8vw, 4.2rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.04; margin: 0; }
+      .portada-hero h1 em { font-style: normal; color: var(--oro); }
+      .portada-hero .hero-sub { color: var(--muted); font-size: clamp(1.05rem, 2.6vw, 1.28rem); line-height: 1.55; max-width: 560px; margin: 18px 0 0; }
+      .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 30px 0 10px; }
+      .hero-cta .btn { min-height: 56px; padding: 15px 32px; font-size: 1.05rem; }
+      .hero-nota { color: var(--muted); font-size: .88rem; letter-spacing: .02em; margin: 14px 0 0; }
+      .hero-nota b { color: var(--ink); font-weight: 600; }
+      #btn-inicio { display: none; }
+      body:not(.portada) #btn-inicio { display: inline-flex; }
+      body.portada .intro, body.portada .wizard, body.portada .col-form { display: none !important; }
+      body.portada .layout { display: block; }
+      body.portada .topbar { padding-bottom: 6px; }
+      body.portada #btn-tutorial { display: none; }
+      body.portada .col-preview { max-width: 560px; margin: 26px auto 0; }
+      body.portada .col-preview .panel { padding: 12px; border: 0; background: transparent; box-shadow: none; }
+      body.portada .col-preview .panel > *:not(.preview-marco) { display: none !important; }
+      body.portada .preview-marco { border-radius: 28px; box-shadow: 0 24px 60px rgba(33, 29, 23, .16); }
+      @media (max-width: 640px) {
+        .hero-cta { flex-direction: column; align-items: stretch; width: 100%; max-width: 420px; }
+        .hero-cta .btn { width: 100%; }
+        body.portada .col-preview { margin-top: 20px; }
+      }
+      @media (prefers-color-scheme: dark) { body.portada .preview-marco { box-shadow: 0 24px 60px rgba(0, 0, 0, .5); } }
 </style>
   </head>
-  <body>
+  <body class="portada">
 
     <style>
       .qr-box { text-align: center; margin-top: 14px; }
@@ -486,6 +514,7 @@
           <span>WeCelebrate<small data-i18n="marcaSub">Tarjetas que florecen</small></span>
         </div>
         <div class="top-acciones">
+        <button type="button" class="chip" id="btn-inicio" data-i18n="inicio">Inicio</button>
         <button type="button" class="chip" id="btn-tutorial">¿Cómo se hace?</button>
         <label class="idioma-box">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20Z"/></svg>
@@ -501,6 +530,18 @@
         </label>
         </div>
       </div>
+
+      <section class="portada-hero" aria-labelledby="hero-titulo">
+        <p class="eyebrow" data-i18n="heroEyebrow">Tarjetas 3D · Sin registro</p>
+        <h1 id="hero-titulo" data-i18n-html="titulo">Un ramo que <em>florece</em> al abrirlo</h1>
+        <p class="hero-sub" data-i18n="subtitulo">Elige las flores, escribe la dedicatoria y comparte el enlace. Quien lo reciba tocará el sello de un sobre y verá el ramo abrirse pétalo a pétalo, con música y efectos. Gratis y sin registro.</p>
+        <div class="hero-cta">
+          <button type="button" class="btn btn-primario" id="btn-crear" data-i18n="heroCrear">Crear mi tarjeta</button>
+          <button type="button" class="btn btn-fantasma" id="btn-ver-hero" data-i18n="heroVer">Ver cómo queda</button>
+        </div>
+        <p class="hero-nota" data-i18n-html="heroNota">49 celebraciones · <b>Escena 3D real</b> · Gratis, sin registro</p>
+        <noscript><p style="color:var(--muted); margin-top:14px;">Activa JavaScript para crear tu tarjeta.</p></noscript>
+      </section>
 
       <header class="intro">
         <h1 data-i18n-html="titulo">Un ramo que <em>florece</em> al abrirlo</h1>
@@ -976,7 +1017,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function t(k) { var d = T[idioma] || T.es; return d[k] !== undefined ? d[k] : (T.es[k] || k); }
 
     var T = {
-    es: { marcaSub: "Te celebramos", titulo: "Un ramo que <em>florece</em> al abrirlo",
+    es: { marcaSub: "Te celebramos", heroEyebrow: "Tarjetas 3D · Sin registro", heroCrear: "Crear mi tarjeta", heroVer: "Ver cómo queda", heroNota: "49 celebraciones · <b>Escena 3D real</b> · Gratis, sin registro", inicio: "Inicio", titulo: "Un ramo que <em>florece</em> al abrirlo",
       subtitulo: "Elige las flores, escribe la dedicatoria y comparte el enlace. Quien lo reciba tocará el sello de un sobre y verá el ramo abrirse pétalo a pétalo, con música y efectos. Gratis y sin registro.",
       idioma: "Idioma", sec1: "La tarjeta", sec1ayuda: "¿Es una felicitación, una invitación o una pregunta especial?",
       modoFelicitacion: "Felicitación", modoInvitacion: "Invitación", modoPregunta: "Pregunta Sí/No",
@@ -1006,7 +1047,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       verMapa: "Ver en el mapa", escucharLista: "Escuchar la lista", sugerirCancion: "Sugerir una canción", sugerirTxt: "Te sugiero esta canción para la fiesta: ",
       avisarSi: "¡He dicho que SÍ a tu pregunta! ", seAbreEl: "Esta tarjeta se abre el", aunNo: "Aún no se puede abrir. Faltan",
       frasesNo: ["¿Seguro?", "¿De verdad?", "Piénsalo otra vez…", "Mira que me pongo triste", "Te preparo tu plato favorito…", "¿Ni por un ramo de flores?", "El botón bueno es el otro", "Última oportunidad de decir que sí…"] },
-    en: { marcaSub: "We Celebrate You", titulo: "A bouquet that <em>blooms</em> when opened",
+    en: { marcaSub: "We Celebrate You", heroEyebrow: "3D cards · No sign-up", heroCrear: "Create my card", heroVer: "See how it looks", heroNota: "49 celebrations · <b>Real 3D scene</b> · Free, no sign-up", inicio: "Home", titulo: "A bouquet that <em>blooms</em> when opened",
       subtitulo: "Pick the flowers, write your message and share the link. The person who receives it taps a wax seal and watches the bouquet open petal by petal, with music and effects. Free, no sign-up.",
       idioma: "Language", sec1: "The card", sec1ayuda: "Is it a greeting, an invitation, or a special question?",
       modoFelicitacion: "Greeting", modoInvitacion: "Invitation", modoPregunta: "Yes/No question",
@@ -1036,7 +1077,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       verMapa: "See on the map", escucharLista: "Listen to the playlist", sugerirCancion: "Suggest a song", sugerirTxt: "I suggest this song for the party: ",
       avisarSi: "I said YES to your question! ", seAbreEl: "This card opens on", aunNo: "It can't be opened yet. Time left:",
       frasesNo: ["Are you sure?", "Really?", "Think again…", "You'll make me sad", "I'll cook your favourite dish…", "Not even for a bouquet?", "The good button is the other one", "Last chance to say yes…"] },
-    ca: { marcaSub: "Et celebrem", titulo: "Un ram que <em>floreix</em> en obrir-lo",
+    ca: { marcaSub: "Et celebrem", heroEyebrow: "Targetes 3D · Sense registre", heroCrear: "Crea la meva targeta", heroVer: "Mira com queda", heroNota: "49 celebracions · <b>Escena 3D real</b> · Gratis, sense registre", inicio: "Inici", titulo: "Un ram que <em>floreix</em> en obrir-lo",
       subtitulo: "Tria les flors, escriu la dedicatòria i comparteix l'enllaç. Qui el rebi tocarà el segell d'un sobre i veurà el ram obrir-se pètal a pètal, amb música i efectes. Gratis i sense registre.",
       idioma: "Idioma", sec1: "La targeta", sec1ayuda: "És una felicitació, una invitació o una pregunta especial?",
       modoFelicitacion: "Felicitació", modoInvitacion: "Invitació", modoPregunta: "Pregunta Sí/No",
@@ -1071,7 +1112,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     <script>
     "use strict";
-    T.fr = { marcaSub: "Nous te célébrons", titulo: "Un bouquet qui <em>fleurit</em> quand on l'ouvre",
+    T.fr = { marcaSub: "Nous te célébrons", heroEyebrow: "Cartes 3D · Sans inscription", heroCrear: "Créer ma carte", heroVer: "Voir le résultat", heroNota: "49 célébrations · <b>Scène 3D réelle</b> · Gratuit, sans inscription", inicio: "Accueil", titulo: "Un bouquet qui <em>fleurit</em> quand on l'ouvre",
       subtitulo: "Choisissez les fleurs, écrivez votre message et partagez le lien. La personne qui le reçoit touche le sceau d'une enveloppe et voit le bouquet s'ouvrir pétale par pétale, avec musique et effets. Gratuit, sans inscription.",
       idioma: "Langue", sec1: "La carte", sec1ayuda: "C'est un message de vœux, une invitation ou une question spéciale ?",
       modoFelicitacion: "Vœux", modoInvitacion: "Invitation", modoPregunta: "Question Oui/Non",
@@ -1101,7 +1142,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       verMapa: "Voir sur la carte", escucharLista: "Écouter la playlist", sugerirCancion: "Suggérer une chanson", sugerirTxt: "Je te suggère cette chanson pour la fête : ",
       avisarSi: "J'ai dit OUI à ta question ! ", seAbreEl: "Cette carte s'ouvre le", aunNo: "On ne peut pas encore l'ouvrir. Il reste",
       frasesNo: ["Tu es sûr(e) ?", "Vraiment ?", "Réfléchis encore…", "Tu vas me rendre triste", "Je te prépare ton plat préféré…", "Même pas pour un bouquet ?", "Le bon bouton, c'est l'autre", "Dernière chance de dire oui…"] };
-    T.pt = { marcaSub: "Celebramos-te", titulo: "Um ramo que <em>floresce</em> ao abrir",
+    T.pt = { marcaSub: "Celebramos-te", heroEyebrow: "Cartões 3D · Sem registo", heroCrear: "Criar o meu cartão", heroVer: "Ver como fica", heroNota: "49 celebrações · <b>Cena 3D real</b> · Grátis, sem registo", inicio: "Início", titulo: "Um ramo que <em>floresce</em> ao abrir",
       subtitulo: "Escolhe as flores, escreve a dedicatória e partilha a ligação. Quem a receber toca no selo de um envelope e vê o ramo abrir-se pétala a pétala, com música e efeitos. Grátis e sem registo.",
       idioma: "Idioma", sec1: "O cartão", sec1ayuda: "É uma felicitação, um convite ou uma pergunta especial?",
       modoFelicitacion: "Felicitação", modoInvitacion: "Convite", modoPregunta: "Pergunta Sim/Não",
@@ -1131,7 +1172,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       verMapa: "Ver no mapa", escucharLista: "Ouvir a lista", sugerirCancion: "Sugerir uma música", sugerirTxt: "Sugiro-te esta música para a festa: ",
       avisarSi: "Disse que SIM à tua pergunta! ", seAbreEl: "Este cartão abre a", aunNo: "Ainda não pode abrir. Faltam",
       frasesNo: ["Tens a certeza?", "A sério?", "Pensa outra vez…", "Olha que fico triste", "Preparo-te o teu prato favorito…", "Nem por um ramo de flores?", "O botão certo é o outro", "Última oportunidade de dizer que sim…"] };
-    T.it = { marcaSub: "Ti celebriamo", titulo: "Un bouquet che <em>sboccia</em> quando lo apri",
+    T.it = { marcaSub: "Ti celebriamo", heroEyebrow: "Biglietti 3D · Senza registrazione", heroCrear: "Crea la mia card", heroVer: "Guarda come viene", heroNota: "49 celebrazioni · <b>Scena 3D reale</b> · Gratis, senza registrazione", inicio: "Home", titulo: "Un bouquet che <em>sboccia</em> quando lo apri",
       subtitulo: "Scegli i fiori, scrivi la dedica e condividi il link. Chi lo riceve tocca il sigillo di una busta e vede il bouquet aprirsi petalo dopo petalo, con musica ed effetti. Gratis, senza registrazione.",
       idioma: "Lingua", sec1: "Il biglietto", sec1ayuda: "È un augurio, un invito o una domanda speciale?",
       modoFelicitacion: "Auguri", modoInvitacion: "Invito", modoPregunta: "Domanda Sì/No",
@@ -5105,13 +5146,33 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var c = null;
           try { c = new URLSearchParams(location.search).get("c"); } catch (e) { c = null; }
           var est = $("estudio");
-          if (c || (est && est.style.display === "none")) return;
+          if (c || document.body.classList.contains("portada") || (est && est.style.display === "none")) return;
           var ex = $("experiencia");
           if (ex && !ex.hidden) return;
           abrirTut();
         }, 900);
       });
     })();
+    </script>
+    <script>
+      /* Portada estilo Apple: la portada es la entrada; el asistente queda detrás. */
+      (function () {
+        function entrar() {
+          document.body.classList.remove("portada");
+          var w = document.getElementById("wizard");
+          if (w) w.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        function aPortada() {
+          document.body.classList.add("portada");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        var crear = document.getElementById("btn-crear");
+        if (crear) crear.addEventListener("click", entrar);
+        var ver = document.getElementById("btn-ver-hero");
+        if (ver) ver.addEventListener("click", function () { var b = document.getElementById("btn-ver"); if (b) b.click(); });
+        var inicio = document.getElementById("btn-inicio");
+        if (inicio) inicio.addEventListener("click", aPortada);
+      })();
     </script>
   </body>
 </html>
