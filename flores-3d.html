@@ -48,7 +48,7 @@
 <div class="vignette"></div>
 <header>
   <h1>Un ramo <em>que florece</em> en 3D</h1>
-  <p>Rosas procedurales · Luz cinematográfica · Render WebGL</p>
+  <p>Rosas procedurales fotorrealistas · Luz cinematográfica · Render WebGL</p>
 </header>
 
 <div class="panel">
@@ -85,6 +85,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /* ---------- Render, escena, luces cinematográficas ---------- */
 const canvas = document.getElementById('escena');
@@ -94,7 +95,11 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.18;
+// Entorno real (estudio): da reflejos y luz ambiental creibles a los materiales fisicos
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -113,15 +118,18 @@ controls.maxPolarAngle = Math.PI * 0.62;
 controls.autoRotateSpeed = 0.9;
 
 // Luz clave cálida (como un atardecer), luz fría de relleno y contraluz dorado
-const key = new THREE.DirectionalLight(0xffe3b3, 3.2);
+const key = new THREE.DirectionalLight(0xffe0ae, 3.6);
 key.position.set(4, 7, 5); key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048);
+key.shadow.mapSize.set(4096, 4096);
 key.shadow.camera.left = -6; key.shadow.camera.right = 6;
 key.shadow.camera.top = 7; key.shadow.camera.bottom = -4;
 key.shadow.radius = 6; key.shadow.bias = -0.0004;
 scene.add(key);
 scene.add(new THREE.HemisphereLight(0x8f7bb8, 0x1a2416, 0.85));
-const rim = new THREE.DirectionalLight(0xf4c95d, 1.6); rim.position.set(-5, 4, -6); scene.add(rim);
+const rim = new THREE.DirectionalLight(0xf4c95d, 2.1); rim.position.set(-5, 4, -6); scene.add(rim);
+// Relleno frio tenue desde el frente-izquierda, como luz de ventana, y rebote calido desde abajo
+const fill = new THREE.DirectionalLight(0xbfd4ff, 0.85); fill.position.set(-4, 2.5, 6); scene.add(fill);
+const rebote = new THREE.PointLight(0xffc98a, 6, 9, 1.9); rebote.position.set(0, 0.4, 2.5); scene.add(rebote);
 const spot = new THREE.SpotLight(0xffd9a0, 180, 30, 0.5, 0.55, 1.6);
 spot.position.set(0, 8, 2); spot.target.position.set(0, 2, 0); scene.add(spot, spot.target);
 const punto = new THREE.PointLight(0xff9ec4, 12, 12, 1.8); punto.position.set(-2.5, 3.2, 3); scene.add(punto);
@@ -136,25 +144,66 @@ scene.add(suelo);
 
 /* ---------- Texturas procedurales: venas y degradado de pétalo ---------- */
 function texturaPetalo(base, oscuro, claro) {
-  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const c = document.createElement('canvas'); c.width = c.height = 1024;
   const g = c.getContext('2d');
-  const grad = g.createRadialGradient(256, 430, 20, 256, 256, 360);
-  grad.addColorStop(0, oscuro); grad.addColorStop(0.45, base); grad.addColorStop(1, claro);
-  g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
-  // Venas: líneas finas que nacen en la base y se abren como un abanico
-  g.strokeStyle = 'rgba(90,10,30,0.16)'; g.lineWidth = 1.4;
-  for (let i = -9; i <= 9; i++) {
-    g.beginPath(); g.moveTo(256, 512);
-    g.bezierCurveTo(256 + i * 18, 380, 256 + i * 34, 220, 256 + i * 52, 30 + Math.abs(i) * 8);
+  // Degradado real: centro intenso, zona media, borde mas claro y translucido
+  const grad = g.createRadialGradient(512, 880, 30, 512, 512, 720);
+  grad.addColorStop(0, oscuro); grad.addColorStop(0.38, base);
+  grad.addColorStop(0.78, base); grad.addColorStop(1, claro);
+  g.fillStyle = grad; g.fillRect(0, 0, 1024, 1024);
+  // Venas finas ramificadas: vena principal + ramitas laterales, con grosor y opacidad variados
+  for (let i = -16; i <= 16; i++) {
+    const a = 0.10 + Math.abs(i) * 0.006;
+    g.strokeStyle = `rgba(70,8,26,${a})`; g.lineWidth = 1.1 + Math.abs(i) * 0.08;
+    const dx = i * 46;
+    g.beginPath(); g.moveTo(512, 1024);
+    g.bezierCurveTo(512 + dx * 0.35, 760, 512 + dx * 0.7, 460, 512 + dx, 60 + Math.abs(i) * 14);
+    g.stroke();
+    // Ramitas
+    for (let r = 0; r < 3; r++) {
+      const yy = 820 - r * 200, xx = 512 + dx * (0.4 + r * 0.2);
+      g.strokeStyle = `rgba(70,8,26,${a * 0.6})`; g.lineWidth = 0.8;
+      g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx + (i >= 0 ? 34 : -34), yy - 52); g.stroke();
+    }
+  }
+  // Venas claras cerca del borde (luz atravesando el petalo)
+  g.strokeStyle = 'rgba(255,255,255,0.10)'; g.lineWidth = 1;
+  for (let i = -10; i <= 10; i++) {
+    g.beginPath(); g.moveTo(512, 1024);
+    g.bezierCurveTo(512 + i * 30, 700, 512 + i * 55, 350, 512 + i * 78, 40);
     g.stroke();
   }
-  // Motas y brillo suave, como un pétalo real
-  for (let i = 0; i < 900; i++) {
-    g.fillStyle = `rgba(255,255,255,${Math.random() * 0.05})`;
-    g.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+  // Textura de piel de petalo: ruido fino, motas y vetas suaves (nada de color plano)
+  for (let i = 0; i < 5200; i++) {
+    const v = Math.random();
+    g.fillStyle = v < 0.5 ? `rgba(255,255,255,${Math.random() * 0.055})` : `rgba(60,0,20,${Math.random() * 0.05})`;
+    g.fillRect(Math.random() * 1024, Math.random() * 1024, 2, 2);
+  }
+  for (let i = 0; i < 90; i++) { // vetas largas y suaves
+    g.strokeStyle = `rgba(255,255,255,${0.02 + Math.random() * 0.03})`; g.lineWidth = 2 + Math.random() * 4;
+    const x = Math.random() * 1024;
+    g.beginPath(); g.moveTo(x, 1024); g.quadraticCurveTo(x + (Math.random() - 0.5) * 120, 500, x + (Math.random() - 0.5) * 200, 0); g.stroke();
   }
   const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
+  return tex;
+}
+// Mapa de rugosidad / relieve: las venas tambien se notan al tacto de la luz
+function mapaRelievePetalo() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512);
+  g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1.6;
+  for (let i = -12; i <= 12; i++) {
+    g.beginPath(); g.moveTo(256, 512);
+    g.bezierCurveTo(256 + i * 14, 380, 256 + i * 26, 220, 256 + i * 40, 30);
+    g.stroke();
+  }
+  for (let i = 0; i < 2600; i++) {
+    g.fillStyle = `rgba(255,255,255,${Math.random() * 0.12})`;
+    g.fillRect(Math.random() * 512, Math.random() * 512, 1, 1);
+  }
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8;
   return tex;
 }
 function texturaHoja() {
@@ -184,39 +233,53 @@ let paleta = PALETAS.rojo;
 let texPetalo = texturaPetalo(paleta.base, paleta.oscuro, paleta.claro);
 const texHoja = texturaHoja();
 
-function materialPetalo() {
+const texRelieve = mapaRelievePetalo();
+function materialPetalo(rugosidad = 0.42) {
+  // SSS simulado: sheen alto + grosor + atenuacion calida + clearcoat bajo.
+  // La luz trasera calienta el borde del petalo como en una rosa real a contraluz.
   return new THREE.MeshPhysicalMaterial({
-    map: texPetalo, roughness: 0.38, metalness: 0.0,
-    clearcoat: 0.65, clearcoatRoughness: 0.35,
-    sheen: 0.9, sheenColor: new THREE.Color('#ffd9de'), sheenRoughness: 0.55,
-    side: THREE.DoubleSide,
+    map: texPetalo, bumpMap: texRelieve, bumpScale: 0.6,
+    roughness: rugosidad, roughnessMap: texRelieve, metalness: 0.0,
+    clearcoat: 0.32, clearcoatRoughness: 0.5,
+    sheen: 1.0, sheenColor: new THREE.Color('#ffd9de'), sheenRoughness: 0.45,
+    thickness: 0.9, attenuationColor: new THREE.Color('#ff8a7a'), attenuationDistance: 1.4,
+    ior: 1.38, side: THREE.DoubleSide,
   });
 }
 const matHoja = new THREE.MeshPhysicalMaterial({
-  map: texHoja, roughness: 0.5, clearcoat: 0.4, clearcoatRoughness: 0.5, side: THREE.DoubleSide,
+  map: texHoja, bumpMap: texHoja, bumpScale: 0.35, roughness: 0.42,
+  clearcoat: 0.55, clearcoatRoughness: 0.35, sheen: 0.4, sheenColor: new THREE.Color('#bfff9e'),
+  side: THREE.DoubleSide,
 });
 const matTallo = new THREE.MeshStandardMaterial({ color: 0x2e5a24, roughness: 0.7 });
 const matRocio = new THREE.MeshPhysicalMaterial({
-  color: 0xffffff, roughness: 0.05, metalness: 0, transmission: 0.85,
-  thickness: 0.4, clearcoat: 1, transparent: true, opacity: 0.9,
+  color: 0xffffff, roughness: 0.02, metalness: 0, transmission: 1.0,
+  thickness: 1.0, ior: 1.33, clearcoat: 1, clearcoatRoughness: 0.05,
+  transparent: true, opacity: 0.96, envMapIntensity: 1.6,
 });
 
 /* ---------- Geometría de pétalo curvado (malla con copa y rizo) ---------- */
-function geometriaPetalo(ancho, alto, copa, rizo) {
-  const geo = new THREE.PlaneGeometry(ancho, alto, 14, 16);
+function geometriaPetalo(ancho, alto, copa, rizo, semilla = 1) {
+  const geo = new THREE.PlaneGeometry(ancho, alto, 22, 24);
   const pos = geo.attributes.position;
+  // Ruido determinista por petalo: cada petalo es unico, con borde rizado e imperfecto
+  const azar = (n) => { const s = Math.sin(n * 127.1 + semilla * 311.7) * 43758.5453; return s - Math.floor(s); };
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), y = pos.getY(i);
     const u = x / (ancho / 2);            // -1 .. 1 a lo ancho
     const v = (y + alto / 2) / alto;      // 0 base .. 1 punta
-    // Copa: los bordes se cierran hacia dentro; la punta se riza hacia atrás
-    const z = (u * u) * copa + Math.pow(v, 2.2) * rizo * -1 + Math.sin(v * Math.PI) * 0.06;
-    // La punta se estrecha como un pétalo real
-    const estrecho = 1 - Math.pow(Math.max(0, v - 0.55) / 0.45, 2) * 0.45;
+    // Copa: los bordes se cierran hacia dentro; la punta se riza hacia atras
+    let z = (u * u) * copa + Math.pow(v, 2.2) * rizo * -1 + Math.sin(v * Math.PI) * 0.06;
+    // Borde rizado: ondulacion que crece hacia la punta, distinta en cada lado
+    z += Math.sin(u * 5.2 + semilla * 2.1 + v * 2.4) * 0.045 * v * v;
+    z += Math.sin(u * 11 + semilla * 5.0) * 0.018 * v;
+    // Asimetria: un lado se abre un poco mas que el otro
+    z += u * 0.05 * v * (azar(3) - 0.5) * 2;
+    // La punta se estrecha como un petalo real, con un pequeno pico irregular
+    const estrecho = 1 - Math.pow(Math.max(0, v - 0.55) / 0.45, 2) * (0.38 + azar(7) * 0.14);
     pos.setX(i, x * estrecho);
     pos.setZ(i, z);
-    // Ligera asimetría orgánica
-    pos.setY(i, y + Math.sin(u * 2.2 + v * 3) * 0.02);
+    pos.setY(i, y + Math.sin(u * 2.2 + v * 3 + semilla) * 0.025 + Math.sin(u * 7 + semilla * 3) * 0.012 * v);
   }
   geo.computeVertexNormals();
   return geo;
@@ -226,7 +289,9 @@ function geometriaPetalo(ancho, alto, copa, rizo) {
 const petalosDelRamo = []; // para el balanceo sutil
 function crearRosa(escala = 1) {
   const rosa = new THREE.Group();
-  const mat = materialPetalo();
+  const mat = materialPetalo(0.38);
+  const matInterior = materialPetalo(0.30); // interior mas liso y satinado
+  const matExterior = materialPetalo(0.52); // exterior mas mate, como petalo abierto al sol
 
   // Capullo central: esfera achatada y retorcida, con el centro más claro
   const capullo = new THREE.Mesh(
@@ -235,9 +300,22 @@ function crearRosa(escala = 1) {
   );
   capullo.scale.set(1, 0.82, 1); capullo.position.y = 0.42; capullo.castShadow = true;
   rosa.add(capullo);
+  // Estambres y polen en el corazon de la rosa (se ven en macro)
+  const matEstambre = new THREE.MeshStandardMaterial({ color: 0xffd76a, roughness: 0.5 });
+  const matPolen = new THREE.MeshStandardMaterial({ color: 0xffb400, roughness: 0.7 });
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    const fil = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 5), matEstambre);
+    fil.position.set(Math.cos(a) * 0.09, 0.58, Math.sin(a) * 0.09);
+    fil.rotation.set(Math.sin(a) * 0.5, 0, Math.cos(a) * 0.5);
+    rosa.add(fil);
+    const pol = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), matPolen);
+    pol.position.set(Math.cos(a) * 0.13, 0.65, Math.sin(a) * 0.13);
+    rosa.add(pol);
+  }
   // Espiral interior: 3 pétalos pequeños muy cerrados
   for (let i = 0; i < 3; i++) {
-    const p = new THREE.Mesh(geometriaPetalo(0.42, 0.55, 0.16, 0.05), mat);
+    const p = new THREE.Mesh(geometriaPetalo(0.42, 0.55, 0.16, 0.05, i + 1), matInterior);
     const a = (i / 3) * Math.PI * 2 + 0.5;
     p.position.set(Math.cos(a) * 0.16, 0.52, Math.sin(a) * 0.16);
     p.rotation.set(-0.25, -a + Math.PI, 0.15);
@@ -252,7 +330,8 @@ function crearRosa(escala = 1) {
   capas.forEach((capa, ci) => {
     for (let i = 0; i < capa.n; i++) {
       const a = (i / capa.n) * Math.PI * 2 + ci * 0.45;
-      const p = new THREE.Mesh(geometriaPetalo(capa.ancho, capa.alto, capa.copa, capa.rizo), mat);
+      const matCapa = ci === 0 ? matInterior : (ci === 2 ? matExterior : mat);
+      const p = new THREE.Mesh(geometriaPetalo(capa.ancho, capa.alto, capa.copa, capa.rizo, i * 7 + ci * 3 + 1), matCapa);
       p.position.set(Math.cos(a) * capa.radio, capa.y, Math.sin(a) * capa.radio);
       // El pétalo mira hacia fuera y se inclina: cerrado dentro, abierto fuera
       p.rotation.order = 'YXZ';
@@ -263,12 +342,12 @@ function crearRosa(escala = 1) {
       rosa.add(p); petalosDelRamo.push(p);
     }
   });
-  // Rocío: gotitas sobre los pétalos exteriores
-  for (let i = 0; i < 7; i++) {
-    const gota = new THREE.Mesh(new THREE.SphereGeometry(0.028 + Math.random() * 0.02, 10, 8), matRocio);
+  // Rocio: gotitas con reflejo sobre petalos exteriores y hojas cercanas
+  for (let i = 0; i < 16; i++) {
+    const gota = new THREE.Mesh(new THREE.SphereGeometry(0.02 + Math.random() * 0.026, 12, 10), matRocio);
     const a = Math.random() * Math.PI * 2;
-    gota.position.set(Math.cos(a) * (0.5 + Math.random() * 0.25), 0.28 + Math.random() * 0.3, Math.sin(a) * (0.5 + Math.random() * 0.25));
-    gota.scale.y = 0.6; rosa.add(gota);
+    gota.position.set(Math.cos(a) * (0.45 + Math.random() * 0.35), 0.22 + Math.random() * 0.42, Math.sin(a) * (0.45 + Math.random() * 0.35));
+    gota.scale.y = 0.55; rosa.add(gota);
   }
   rosa.scale.setScalar(escala);
   return rosa;
@@ -287,9 +366,21 @@ function crearTallo(hasta) {
     new THREE.Vector3(-0.05, hasta * 0.75, -0.03),
     new THREE.Vector3(0, hasta, 0),
   ]);
-  const tallo = new THREE.Mesh(new THREE.TubeGeometry(curva, 12, 0.045, 8), matTallo);
-  tallo.castShadow = true;
-  return tallo;
+  const grupo = new THREE.Group();
+  const tallo = new THREE.Mesh(new THREE.TubeGeometry(curva, 12, 0.048, 8), matTallo);
+  tallo.castShadow = true; grupo.add(tallo);
+  // Espinas sutiles, pequenas y curvadas, como una rosa real
+  const matEspina = new THREE.MeshStandardMaterial({ color: 0x4a6b2f, roughness: 0.6 });
+  for (let i = 0; i < 5; i++) {
+    const f = 0.15 + i * 0.17;
+    const pto = curva.getPoint(f);
+    const espina = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.09, 6), matEspina);
+    espina.position.copy(pto);
+    espina.rotation.z = Math.PI / 2.4 + (i % 2 ? 0.5 : -0.4);
+    espina.rotation.y = i * 1.3;
+    grupo.add(espina);
+  }
+  return grupo;
 }
 
 /* ---------- El ramo: 7 rosas, hojas, tallos y papel de floristería ---------- */
@@ -342,10 +433,44 @@ const lazo = new THREE.Mesh(
 lazo.position.y = 0.55; lazo.rotation.x = Math.PI / 2; ramo.add(lazo);
 // Jarrón de cristal con agua, bajo el papel
 const jarron = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.85, 0.65, 1.1, 32),
-  new THREE.MeshPhysicalMaterial({ color: 0xbfe3e8, roughness: 0.08, transmission: 0.7, thickness: 0.6, transparent: true, opacity: 0.55 })
+  new THREE.CylinderGeometry(0.85, 0.65, 1.1, 48),
+  new THREE.MeshPhysicalMaterial({ color: 0xd6eef2, roughness: 0.04, transmission: 1.0, thickness: 1.4, ior: 1.5, clearcoat: 1, transparent: true, opacity: 1, envMapIntensity: 1.4, specularIntensity: 1 })
 );
 jarron.position.y = -0.55; scene.add(jarron);
+// Agua dentro del jarron: se ven los tallos a traves del cristal
+const agua = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.78, 0.6, 0.55, 48),
+  new THREE.MeshPhysicalMaterial({ color: 0x9fd4d8, roughness: 0.05, transmission: 0.95, thickness: 0.8, ior: 1.33, transparent: true, opacity: 0.85 })
+);
+agua.position.y = -0.75; scene.add(agua);
+
+/* ---------- Bokeh de fondo: circulos suaves desenfocados, como foto macro ---------- */
+function texturaBokeh() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  grad.addColorStop(0, 'rgba(255,235,190,0.9)'); grad.addColorStop(0.6, 'rgba(255,210,130,0.28)'); grad.addColorStop(1, 'rgba(255,210,130,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c); return tex;
+}
+{
+  const texB = texturaBokeh();
+  const geoB = new THREE.BufferGeometry();
+  const nB = 46, posB = new Float32Array(nB * 3), tamB = new Float32Array(nB);
+  for (let i = 0; i < nB; i++) {
+    posB[i * 3] = (Math.random() - 0.5) * 16;
+    posB[i * 3 + 1] = 0.5 + Math.random() * 7;
+    posB[i * 3 + 2] = -3.5 - Math.random() * 6; // detras del ramo, desenfocado por la niebla
+    tamB[i] = 0.5 + Math.random() * 1.6;
+  }
+  geoB.setAttribute('position', new THREE.BufferAttribute(posB, 3));
+  const matB = new THREE.PointsMaterial({ map: texB, size: 1.1, transparent: true, opacity: 0.55, depthWrite: false, sizeAttenuation: true });
+  const bokeh = new THREE.Points(geoB, matB); scene.add(bokeh);
+  // Halo dorado suave detras del ramo: luz que envuelve las flores
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(9, 7),
+    new THREE.MeshBasicMaterial({ map: texB, transparent: true, opacity: 0.22, depthWrite: false }));
+  halo.position.set(0, 2.6, -4.5); scene.add(halo);
+}
 
 /* ---------- Partículas: polvo dorado y pétalos flotando ---------- */
 function crearPolvo(n) {
@@ -463,10 +588,14 @@ function animar() {
   }
   controls.update();
 
-  // Respiración del ramo: balanceo mínimo, como con brisa
-  ramo.rotation.y = Math.sin(t * 0.18) * 0.02;
-  ramo.rotation.z = Math.sin(t * 0.23) * 0.006;
-  petalosDelRamo.forEach((p, i) => { p.rotation.z += Math.sin(t * 0.7 + i) * 0.00012; });
+  // Brisa ligera: el ramo respira y cada rosa se mueve con su propia fase
+  ramo.rotation.y = Math.sin(t * 0.18) * 0.025;
+  ramo.rotation.z = Math.sin(t * 0.23) * 0.008;
+  rosas.forEach((r, i) => {
+    r.rotation.x = Math.sin(t * 0.5 + i * 1.7) * 0.018;
+    r.rotation.z = Math.cos(t * 0.42 + i * 2.3) * 0.015;
+  });
+  petalosDelRamo.forEach((p, i) => { p.rotation.z += Math.sin(t * 0.7 + i) * 0.00035; });
 
   // Polvo dorado: deriva lenta hacia arriba y parpadeo
   polvo.rotation.y = t * 0.02;
@@ -481,8 +610,11 @@ function animar() {
     if (p.position.y < 0.2) p.position.y = 7;
   });
 
-  // Profundidad de campo simulada: desenfoque de niebla según distancia
-  scene.fog.density = 0.02 + Math.sin(t * 0.1) * 0.004;
+  // Profundidad de campo: al acercar la camara (macro) el fondo se desenfoca mas;
+  // al alejar, todo se ve nitido. La rosa principal queda siempre nitida.
+  const distCam = camera.position.distanceTo(controls.target);
+  const nieblaObjetivo = THREE.MathUtils.clamp(THREE.MathUtils.mapLinear(distCam, 1.5, 10, 0.042, 0.014), 0.012, 0.045);
+  scene.fog.density += (nieblaObjetivo - scene.fog.density) * 0.03;
 
   renderer.render(scene, camera);
 }
