@@ -1,0 +1,21 @@
+# WeCelebrate — We Celebrate You / Te celebramos
+
+Estudio global y multilingüe para crear tarjetas que viajan enteras dentro de un enlace, sin registro ni servidor.
+
+- **Ramo virtual:** 7 flores con significado, hasta 12 tallos, envoltorio, lazo y marco, con recuerdos dentro de cada flor.
+- **48 celebraciones** de todas las religiones y culturas, con plantilla, colores y efecto propios.
+- **6 idiomas:** español, inglés, catalán, francés, portugués e italiano, con detección automática.
+- **Modos:** felicitación, invitación (fecha, lugar, cuenta atrás, playlist, confirmar por WhatsApp) y pregunta Sí/No estilo BeMyV (el No huye, el Sí crece).
+- **Novedades:** mini-juego del tesoro para revelar, sorpresa en cadena por días, cartas «Ábrelo cuando…», respuesta con canción / mensaje / audio de 10 s, y QR real con tarjeta imprimible.
+
+## Verla en vivo (GitHub Pages)
+
+Una vez activado GitHub Pages en este repositorio (Settings → Pages → Deploy from a branch → `main` → `/ (root)`), la web estará en:
+
+https://dannymedinacoronel.github.io/WeCelebrate/
+
+También se puede abrir `index.html` directamente en el navegador, sin servidor.
+
+## Cómo se comparte una tarjeta
+
+Se crea en el estudio, se copia el enlace (la tarjeta va entera dentro del enlace, en el parámetro `?c=`) y se envía por WhatsApp, correo o QR. Quien lo abre ve el sobre con sello, el ramo floreciendo pétalo a pétalo y la dedicatoria letra a letra, sin instalar nada.
