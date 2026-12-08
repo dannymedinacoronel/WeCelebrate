@@ -473,8 +473,21 @@
       .sp-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
       .btn-spotify { background: #1db954; color: #062b16; }
       .sp-resultados { display: grid; gap: 8px; margin-top: 10px; }
-      .sp-resultado { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; text-align: left; font-weight: 700; min-height: 44px; width: 100%; }
+      .sp-resultado { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; text-align: left; font-weight: 700; min-height: 44px; width: 100%; display: flex; gap: 10px; align-items: center; }
       .sp-resultado small { display: block; color: var(--muted); font-weight: 600; }
+      /* ---------- Búsqueda de Spotify: una caja, resultados con portada ---------- */
+      .sp-buscar { display: flex; gap: 8px; flex-wrap: wrap; }
+      .sp-buscar .txt { flex: 1; min-width: 200px; }
+      .sp-cover { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; flex: none; background: #111; }
+      .sp-cover-vacio { display: grid; place-items: center; font-size: 1.4rem; color: #fff; background: #1db954; }
+      .sp-res-texto { min-width: 0; text-align: left; flex: 1; }
+      .sp-res-titulo { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .sp-res-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 600; font-size: .85rem; }
+      .sp-seccion { font-weight: 800; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; margin: 12px 0 4px; color: var(--muted); }
+      .sp-elegida { margin-top: 12px; }
+      .sp-elegida:empty { display: none; }
+      .sp-elegida iframe { width: 100%; border: 0; border-radius: 14px; display: block; }
+      .sp-elegida-titulo { font-weight: 800; margin: 0 0 8px; font-size: .9rem; }
       /* ---------- Giro 3D y cine ---------- */
       .tarjeta.girando { animation: giroSuave 9s ease-in-out infinite; }
       @keyframes giroSuave { 0%, 100% { transform: rotateY(-14deg) rotateX(2.5deg); } 50% { transform: rotateY(14deg) rotateX(-2.5deg); } }
@@ -882,12 +895,23 @@
             </div>
             <div class="spotify-box">
               <p class="sp-titulo"><svg width="22" height="22" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1db954"/><path d="M7 9.6c3.2-.9 6.6-.5 9.4 1M7.3 12.6c2.7-.7 5.5-.3 7.9 1M7.6 15.4c2.2-.5 4.4-.2 6.3.9" stroke="#062b16" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><span data-i18n3="spotifyTitulo">Tu música de Spotify</span></p>
-              <p class="ayuda" style="margin:0" data-i18n3="spotifyAyuda">Pega el enlace de una canción, álbum o playlist de Spotify y sonará dentro de la tarjeta. Sin claves ni cuentas.</p>
+              <p class="ayuda" style="margin:0" data-i18n3="spotifyAyuda">Busca una canción arriba y toca una para elegirla, o pega un enlace. La música elegida viaja dentro del enlace de la tarjeta.</p>
+              <p class="ayuda" style="margin:6px 0 0" data-i18n3="spotifyNotaApi">Buscar y elegir de tu cuenta necesita la API de Spotify: crea una app gratis en Spotify Developer y pega su Client ID abajo. Sin Client ID, solo funciona pegar un enlace o las populares.</p>
+              <label class="campo" for="in-spotify-buscar" data-i18n3="spotifyBuscar">Buscar una canción</label>
+              <div class="sp-buscar">
+                <input class="txt" id="in-spotify-buscar" type="search" inputmode="search" autocomplete="off" placeholder="Nombre de la canción o del artista…" />
+                <button type="button" class="btn btn-spotify" id="btn-spotify-buscar" style="min-height:46px; padding:10px 16px;" data-i18n3="spotifyBuscarBtn">Buscar</button>
+              </div>
+              <div class="sp-resultados" id="spotify-busqueda" aria-live="polite"></div>
+              <div class="sp-elegida" id="spotify-elegida"></div>
+              <details class="grupo" id="sp-pegar">
+                <summary data-i18n3="spotifyPegarTitulo">O pega un enlace de Spotify</summary>
               <label class="campo" for="in-spotify" data-i18n3="spotifyEnlace">Enlace de Spotify</label>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <input class="txt" id="in-spotify" type="url" inputmode="url" placeholder="https://open.spotify.com/playlist/…" autocomplete="off" style="flex:1; min-width:200px;" />
                 <button type="button" class="btn-anadir" id="btn-spotify-aplicar" data-i18n3="usarCancion">Usar esta música</button>
               </div>
+              </details>
               <label class="campo" data-i18n3="spotifyCatalogo">Populares por ocasión (1 clic)</label>
               <div class="chips" id="spotify-catalogo" role="group"></div>
               <details class="grupo"><summary data-i18n3="spotifyAvanzado">Conectar mi cuenta de Spotify</summary>
@@ -1818,17 +1842,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var T3 = {
     es: { modelos: "Modelos listos en 1 clic", modelosAyuda: "Cada modelo trae sus flores, colores, luz, efecto y música. Después puedes cambiar lo que quieras.",
       melodia: "Melodía incluida", efectosExtra: "Efectos extra (se pueden combinar)",
-      spotifyTitulo: "Tu música de Spotify", spotifyAyuda: "Pega el enlace de una canción, álbum o playlist de Spotify y sonará dentro de la tarjeta. Sin claves ni cuentas.",
+      spotifyTitulo: "Tu música de Spotify", spotifyAyuda: "Busca una canción arriba y toca una para elegirla, o pega un enlace. La música elegida viaja dentro del enlace de la tarjeta.",
+      spotifyNotaApi: "Buscar y elegir de tu cuenta necesita la API de Spotify: crea una app gratis en Spotify Developer y pega su Client ID abajo. Sin Client ID, solo funciona pegar un enlace o las populares.",
+      spotifyBuscar: "Buscar una canción", spotifyBuscarPh: "Nombre de la canción o del artista…", spotifyBuscarBtn: "Buscar",
+      spotifyEscribe: "Escribe el nombre de una canción o de un artista y pulsa Buscar.",
+      spotifyBuscando: "Buscando en Spotify…", spotifySinResultados: "No encontré nada con ese nombre en Spotify. Prueba con otro título o artista.",
+      spotifyConectarParaBuscar: "Para buscar hay que conectar tu Spotify: te llevo a Spotify y vuelves solo a esta búsqueda.",
+      spotifySesionCaducada: "Tu sesión de Spotify caducó. Pulsa «Conectar Spotify» otra vez.",
+      spotifyErrorRed: "Spotify no respondió. Revisa tu conexión e inténtalo otra vez.",
+      spotifyErrorCodigo: "Spotify no aceptó la conexión. Revisa que el Client ID y la Redirect URI sean exactos.",
+      spotifyErrorDominio: "Spotify solo acepta la vuelta desde https://dannymedinacoronel.github.io/WeCelebrate/ — abre la app desde esa dirección y registra esa Redirect URI en tu app de Spotify Developer.",
+      spotifyLinkCorto: "Ese es un enlace corto (spotify.link): ábrelo en Spotify, toca «Compartir» y copia el enlace completo.",
+      spotifyElegida: "Música elegida", spotifyAbrir: "Abrir en Spotify", spotifyQuitar: "Quitar",
+      spotifyTusListas: "Tus playlists", spotifyTusCanciones: "Tus canciones", spotifyCancion: "Canción", spotifyLista: "Playlist",
+      spotifyPegarTitulo: "O pega un enlace de Spotify",
       spotifyEnlace: "Enlace de Spotify", usarCancion: "Usar esta música", spotifyCatalogo: "Populares por ocasión (1 clic)",
       conectarSpotify: "Conectar Spotify", elegirMio: "Elegir de mi Spotify",
-      spotifyIdTitulo: "Client ID de Spotify (solo para «Elegir de mi Spotify»)", spotifyIdPh: "Pega aquí tu Client ID…",
+      spotifyIdTitulo: "Client ID de Spotify (solo para buscar y elegir de tu cuenta)", spotifyIdPh: "Pega aquí tu Client ID…",
       spotifyComo: "Cómo conseguir tu Client ID en 1 minuto",
-      spotifyPasos: "1. Entra en developer.spotify.com/dashboard e inicia sesión con tu cuenta de Spotify.\n2. Pulsa «Create app», ponle un nombre (p. ej. WeCelebrate) y crea la app.\n3. En «Redirect URI» escribe la dirección de esta web tal como la abres (por ejemplo https://dannymedinacoronel.github.io/WeCelebrate/) y guarda.\n4. Copia el «Client ID» de la app y pégalo en el campo de arriba.\n5. Pulsa «Conectar Spotify»: entrarás en tu cuenta y podrás elegir tus playlists y canciones.\nSin Client ID también funciona: pega el enlace de cualquier canción o playlist arriba, o usa las populares de un clic.",
-      spotifyFaltaId: "Falta el Client ID: pégalo en el campo «Client ID de Spotify» de aquí abajo (tardas 1 minuto, tienes los pasos en «Cómo conseguir tu Client ID»). Mientras tanto, pegar un enlace o las playlists populares funcionan sin conectar nada.",
-      spotifyPrimeroConectar: "Primero pulsa «Conectar Spotify» e inicia sesión; después podrás elegir de tu cuenta.",
+      spotifyPasos: "1. Entra en developer.spotify.com/dashboard e inicia sesión con tu cuenta de Spotify.\n2. Pulsa «Create app», ponle un nombre (p. ej. WeCelebrate) y crea la app.\n3. En «Settings» → «Redirect URIs» escribe EXACTAMENTE https://dannymedinacoronel.github.io/WeCelebrate/ y pulsa «Add» y «Save».\n4. Copia el «Client ID» de la app y pégalo en el campo de arriba. El Client ID no es un secreto: es público y solo sirve para identificar la app.\n5. Pulsa «Conectar Spotify»: entrarás en tu cuenta, la tarjeta que estabas creando se guarda y vuelves solo a tu búsqueda.\nEl token de Spotify vive solo en la memoria de esta pestaña: al cerrar o recargar hay que volver a conectar. Sin Client ID también funciona: pega el enlace de cualquier canción o playlist, o usa las populares de un clic.",
+      spotifyFaltaId: "Falta el Client ID: para buscar y elegir de tu cuenta, pégalo en el campo «Client ID de Spotify» de aquí abajo (tardas 1 minuto, tienes los pasos en «Cómo conseguir tu Client ID»). Mientras tanto, pegar un enlace o las playlists populares funcionan sin conectar nada.",
+      spotifyPrimeroConectar: "Primero pulsa «Conectar Spotify» e inicia sesión; después podrás buscar y elegir de tu cuenta.",
       spotifyOk: "Música de Spotify lista: viajará dentro del enlace de la tarjeta.", spotifyMal: "Ese enlace no parece de Spotify. Copia el enlace desde «Compartir» en Spotify.",
-      spotifySinConexion: "Para elegir desde tu cuenta hace falta el Client ID de Spotify de la app (está señalado en el código). Mientras tanto: abre tu Spotify, toca «Compartir» y pega aquí el enlace — funciona igual.",
-      spotifyConectado: "Spotify conectado. Elige una de tus playlists o canciones:", spotifyElige: "Elige primero una música de las listas de arriba o pega un enlace.",
+      spotifySinConexion: "Para buscar y elegir desde tu cuenta hace falta el Client ID de Spotify (campo de abajo). Mientras tanto: busca el tema en Spotify, toca «Compartir» y pega aquí el enlace — funciona igual.",
+      spotifyConectado: "Spotify conectado. Busca una canción arriba o elige una de tus playlists y canciones:", spotifyElige: "Busca una canción arriba, o elige una música de las listas o pega un enlace.",
       atras: "← Atrás", siguiente: "Siguiente →", compartirPaso: "Compartir", ejemplo: "Rellenar un ejemplo en 1 clic",
       personalizarMas: "Personalizar más", filtrarPor: "Filtrar por categoría y mes", spotifyAvanzado: "Conectar mi cuenta de Spotify", vozAvanzada: "Voz profesional (opcional)",
       girar: "Girar en 3D", pararGiro: "Parar el giro", sonando: "Suena", melodiaDe: "Melodía",
@@ -1841,17 +1878,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       tourVoz: "Un ramo creado solo para ti. Recorre cada flor despacio: sus pétalos, su luz, su rocío…" },
     en: { modelos: "Ready-made looks, 1 click", modelosAyuda: "Each look brings its flowers, colours, light, effect and music. You can change anything afterwards.",
       melodia: "Built-in melody", efectosExtra: "Extra effects (mix & match)",
-      spotifyTitulo: "Your Spotify music", spotifyAyuda: "Paste the link of a Spotify song, album or playlist and it will play inside the card. No keys, no accounts.",
+      spotifyTitulo: "Your Spotify music", spotifyAyuda: "Search a song above and tap one to pick it, or paste a link. The chosen music travels inside the card link.",
+      spotifyNotaApi: "Searching and picking from your account needs the Spotify API: create a free app in Spotify Developer and paste its Client ID below. Without a Client ID, only pasting a link or the popular picks work.",
+      spotifyBuscar: "Search a song", spotifyBuscarPh: "Song or artist name…", spotifyBuscarBtn: "Search",
+      spotifyEscribe: "Type a song or artist name and press Search.",
+      spotifyBuscando: "Searching Spotify…", spotifySinResultados: "Nothing found on Spotify with that name. Try another title or artist.",
+      spotifyConectarParaBuscar: "To search you need to connect your Spotify: I'll take you to Spotify and bring you straight back to this search.",
+      spotifySesionCaducada: "Your Spotify session expired. Press “Connect Spotify” again.",
+      spotifyErrorRed: "Spotify did not answer. Check your connection and try again.",
+      spotifyErrorCodigo: "Spotify did not accept the connection. Check that the Client ID and the Redirect URI are exact.",
+      spotifyErrorDominio: "Spotify only accepts returning from https://dannymedinacoronel.github.io/WeCelebrate/ — open the app from that address and register that Redirect URI in your Spotify Developer app.",
+      spotifyLinkCorto: "That is a short link (spotify.link): open it in Spotify, tap “Share” and copy the full link.",
+      spotifyElegida: "Chosen music", spotifyAbrir: "Open in Spotify", spotifyQuitar: "Remove",
+      spotifyTusListas: "Your playlists", spotifyTusCanciones: "Your songs", spotifyCancion: "Song", spotifyLista: "Playlist",
+      spotifyPegarTitulo: "Or paste a Spotify link",
       spotifyEnlace: "Spotify link", usarCancion: "Use this music", spotifyCatalogo: "Popular by occasion (1 click)",
       conectarSpotify: "Connect Spotify", elegirMio: "Pick from my Spotify",
-      spotifyIdTitulo: "Spotify Client ID (only for “Pick from my Spotify”)", spotifyIdPh: "Paste your Client ID here…",
+      spotifyIdTitulo: "Spotify Client ID (only to search and pick from your account)", spotifyIdPh: "Paste your Client ID here…",
       spotifyComo: "How to get your Client ID in 1 minute",
-      spotifyPasos: "1. Go to developer.spotify.com/dashboard and log in with your Spotify account.\n2. Click “Create app”, give it a name (e.g. WeCelebrate) and create it.\n3. In “Redirect URI” type this website's address exactly as you open it (for example https://dannymedinacoronel.github.io/WeCelebrate/) and save.\n4. Copy the app's “Client ID” and paste it in the field above.\n5. Press “Connect Spotify”: you will log in and be able to pick your playlists and songs.\nWithout a Client ID it still works: paste any song or playlist link above, or use the one-click popular picks.",
-      spotifyFaltaId: "The Client ID is missing: paste it in the “Spotify Client ID” field below (it takes 1 minute; the steps are under “How to get your Client ID”). Meanwhile, pasting a link or the popular playlists work with no connection at all.",
-      spotifyPrimeroConectar: "First press “Connect Spotify” and log in; then you can pick from your account.",
+      spotifyPasos: "1. Go to developer.spotify.com/dashboard and log in with your Spotify account.\n2. Click “Create app”, give it a name (e.g. WeCelebrate) and create it.\n3. Under “Settings” → “Redirect URIs” type EXACTLY https://dannymedinacoronel.github.io/WeCelebrate/ and click “Add” and “Save”.\n4. Copy the app's “Client ID” and paste it in the field above. The Client ID is not a secret: it is public and only identifies the app.\n5. Press “Connect Spotify”: you will log in, the card you were making is saved, and you come straight back to your search.\nThe Spotify token lives only in this tab's memory: closing or reloading means connecting again. Without a Client ID it still works: paste any song or playlist link, or use the one-click popular picks.",
+      spotifyFaltaId: "The Client ID is missing: to search and pick from your account, paste it in the “Spotify Client ID” field below (it takes 1 minute; the steps are under “How to get your Client ID”). Meanwhile, pasting a link or the popular playlists work with no connection at all.",
+      spotifyPrimeroConectar: "First press “Connect Spotify” and log in; then you can search and pick from your account.",
       spotifyOk: "Spotify music ready: it will travel inside the card link.", spotifyMal: "That link doesn't look like Spotify. Copy the link from “Share” in Spotify.",
-      spotifySinConexion: "Picking from your account needs the app's Spotify Client ID (marked in the code). Meanwhile: open Spotify, tap “Share” and paste the link here — it works the same.",
-      spotifyConectado: "Spotify connected. Pick one of your playlists or songs:", spotifyElige: "First pick music from the lists above or paste a link.",
+      spotifySinConexion: "Searching and picking from your account needs the Spotify Client ID (field below). Meanwhile: find the track in Spotify, tap “Share” and paste the link here — it works the same.",
+      spotifyConectado: "Spotify connected. Search a song above or pick one of your playlists and songs:", spotifyElige: "Search a song above, or pick music from the lists or paste a link.",
       atras: "← Back", siguiente: "Next →", compartirPaso: "Share", ejemplo: "Fill an example in 1 click",
       personalizarMas: "Customise more", filtrarPor: "Filter by category and month", spotifyAvanzado: "Connect my Spotify account", vozAvanzada: "Professional voice (optional)",
       girar: "Spin in 3D", pararGiro: "Stop spinning", sonando: "Playing", melodiaDe: "Melody",
@@ -4310,6 +4360,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("in-evento").placeholder = t("eventoPh"); $("in-lugar").placeholder = t("lugarPh");
       $("in-firmas").placeholder = t("firmasPh"); $("in-canciones").placeholder = t("cancionesPh");
       $("buscar-ocasion").placeholder = t("buscarPh");
+      if ($("in-spotify-buscar")) $("in-spotify-buscar").placeholder = t("spotifyBuscarPh");
       $("in-pregunta").placeholder = t("preguntaDefecto");
       $("lbl-mensaje").textContent = estado.modo === "pregunta" ? t("plan") : t("dedicatoria");
       $("in-mensaje").placeholder = estado.modo === "pregunta" ? t("planPh") : t("dedicatoriaPh");
@@ -4504,11 +4555,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (window.construirFondos) construirFondos();
       refrescar();
     }
-    /* ---------- Spotify ---------- */
-    /* SPOTIFY_CLIENT_ID: si quieres que «Elegir de mi Spotify» lea las playlists y
-       canciones del usuario, crea una app en https://developer.spotify.com/dashboard
-       y pega aquí su Client ID. Sin él, pegar un enlace + el reproductor incrustado
-       funcionan igual, sin claves. */
+    /* ---------- Spotify: API Web con PKCE (sin servidor) ---------- */
+    /* Cómo funciona, sin letra pequeña:
+       - Sin Client ID: solo funciona pegar un enlace + las populares de 1 clic.
+         La música elegida viaja dentro del enlace de la tarjeta (?c=).
+       - Con Client ID: la app conecta con tu cuenta de Spotify (PKCE, sin
+         secreto): puedes BUSCAR canciones, ver tus playlists y tus canciones
+         y elegir una para la tarjeta.
+       - El Client ID NO es un secreto (es público, va en la URL de login);
+         se guarda solo en tu navegador (localStorage) para no pedirlo otra vez.
+         El token de acceso vive SOLO en memoria de esta pestaña (spToken):
+         al cerrar o recargar hay que volver a conectar. Nunca se guarda en
+         el enlace de la tarjeta ni se envía a ningún servidor nuestro.
+       - Redirect URI que hay que registrar en Spotify Developer (exacta):
+         https://dannymedinacoronel.github.io/WeCelebrate/
+       - Para registrarla: developer.spotify.com/dashboard → Create app →
+         Redirect URI = la de arriba → Add → Save → copiar el Client ID. */
+    var SPOTIFY_REDIRECT_URI = "https://dannymedinacoronel.github.io/WeCelebrate/";
     var SPOTIFY_CLIENT_ID = "";
     var SPOTIFY_CATALOGO = [
       { oc: "navidad", titulo: "Christmas Hits · Spotify", sp: { tipo: "playlist", id: "37i9dQZF1DX0Yxoavh5qJV" }, mel: "villancico" },
@@ -4518,12 +4581,85 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       { oc: null, titulo: "Today's Top Hits · Spotify", sp: { tipo: "playlist", id: "37i9dQZF1DXcBWIGoYBM5M" }, mel: "celebracion", n: ["Fiesta", "Party", "Festa", "Fête", "Festa", "Festa"] },
       { oc: null, titulo: "Chill Hits · Spotify", sp: { tipo: "playlist", id: "37i9dQZF1DX4WYpdgoIcn6" }, mel: "piano", n: ["Relax", "Chill", "Relax", "Détente", "Relax", "Relax"] }
     ];
+    var spToken = "", spRefresh = "", spTokenExpira = 0;
+    var spBusquedaTimer = null;
+    /* --- Borrador: al ir a Spotify se sale de la página; la tarjeta que se
+       estaba creando se guarda en sessionStorage (solo este navegador, solo
+       esta pestaña) y se restaura al volver, con la búsqueda pendiente. --- */
+    function spGuardarBorrador(busqueda) {
+      try {
+        var inputs = {};
+        ["in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-fecha", "in-lugar", "in-playlist", "in-apertura", "in-firmas", "in-canciones", "in-spotify-clientid"].forEach(function (id) { var el = $(id); if (el) inputs[id] = el.value; });
+        inputs.pistas = Array.prototype.map.call(document.querySelectorAll(".pista-in"), function (i) { return i.value; });
+        inputs.juego = $("sel-juego") ? $("sel-juego").value : "";
+        sessionStorage.setItem("wec_borrador", JSON.stringify({ estado: estado, inputs: inputs, busqueda: busqueda || "" }));
+      } catch (e) {}
+    }
+    function spRestaurarBorrador() {
+      var q = "";
+      try {
+        var raw = sessionStorage.getItem("wec_borrador"); if (!raw) return "";
+        sessionStorage.removeItem("wec_borrador");
+        var d = JSON.parse(raw); if (!d || !d.estado) return "";
+        estado = sanear(d.estado);
+        var inputs = d.inputs || {};
+        Object.keys(inputs).forEach(function (id) {
+          if (id === "pistas" || id === "juego") return;
+          var el = $(id); if (el) el.value = inputs[id];
+        });
+        if (inputs.juego && $("sel-juego")) $("sel-juego").value = inputs.juego;
+        if (Array.isArray(inputs.pistas)) { var ps = document.querySelectorAll(".pista-in"); for (var i = 0; i < ps.length && i < inputs.pistas.length; i++) ps[i].value = inputs.pistas[i]; }
+        q = d.busqueda || "";
+      } catch (e) {}
+      return q;
+    }
+    function spGuardarBusquedaPendiente(q) { try { sessionStorage.setItem("wec_sp_busqueda", q || ""); } catch (e) {} }
+    function spLeerBusquedaPendiente() { try { var q = sessionStorage.getItem("wec_sp_busqueda") || ""; sessionStorage.removeItem("wec_sp_busqueda"); return q; } catch (e) { return ""; } }
     function parseSpotify(txt) {
       if (!txt) return null;
-      var m = String(txt).match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show)\/([A-Za-z0-9]{10,30})/);
+      txt = String(txt).trim();
+      if (/spotify\.link|spoti\.fi/i.test(txt)) return { corto: true };
+      var m = txt.match(/src="https:\/\/open\.spotify\.com\/embed\/(track|album|playlist|episode|show)\/([A-Za-z0-9]{10,30})/);
       if (m) return { tipo: m[1], id: m[2] };
-      m = String(txt).match(/spotify:(track|album|playlist|episode|show):([A-Za-z0-9]{10,30})/);
+      m = txt.match(/open\.spotify\.com\/(?:embed\/|intl-[a-z-]+\/)?(track|album|playlist|episode|show)\/([A-Za-z0-9]{10,30})/);
+      if (m) return { tipo: m[1], id: m[2] };
+      m = txt.match(/spotify:(track|album|playlist|episode|show):([A-Za-z0-9]{10,30})/);
       return m ? { tipo: m[1], id: m[2] } : null;
+    }
+    function spImg(images) {
+      if (!images || !images.length) return "";
+      var img = images[images.length - 1] || images[0];
+      return img && img.url ? img.url : "";
+    }
+    function spAnadirResultado(caja, r) {
+      if (!caja) return;
+      var b = document.createElement("button"); b.type = "button"; b.className = "sp-resultado";
+      if (r.img) { var im = document.createElement("img"); im.className = "sp-cover"; im.src = r.img; im.alt = ""; im.loading = "lazy"; b.appendChild(im); }
+      else { var v = document.createElement("span"); v.className = "sp-cover sp-cover-vacio"; v.textContent = "♪"; b.appendChild(v); }
+      var tx = document.createElement("span"); tx.className = "sp-res-texto";
+      var ti = document.createElement("span"); ti.className = "sp-res-titulo"; ti.textContent = r.titulo || ""; tx.appendChild(ti);
+      var su = document.createElement("span"); su.className = "sp-res-sub"; su.textContent = (r.tipo === "playlist" ? t("spotifyLista") : t("spotifyCancion")) + (r.sub ? " · " + r.sub : ""); tx.appendChild(su);
+      b.appendChild(tx);
+      b.addEventListener("click", function () { fijarSpotify({ tipo: r.tipo, id: r.id }, r.titulo + (r.sub ? " — " + r.sub : "")); });
+      caja.appendChild(b);
+    }
+    function pintarSpotifyElegida() {
+      var caja = $("spotify-elegida"); if (!caja) return;
+      var sp = estado.spotify;
+      if (!estado.musica || estado.fuente !== "spotify" || !sp) { caja.innerHTML = ""; caja.style.display = "none"; return; }
+      caja.style.display = "";
+      caja.innerHTML = "";
+      var tit = document.createElement("p"); tit.className = "sp-elegida-titulo"; tit.textContent = t("spotifyElegida") + ": " + (sp.titulo || "Spotify"); caja.appendChild(tit);
+      var ifr = document.createElement("iframe"); ifr.title = "Spotify"; ifr.src = spotifyEmbedURL(sp); ifr.height = (sp.tipo === "track" || sp.tipo === "episode") ? 152 : 352; ifr.setAttribute("allow", "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"); ifr.loading = "lazy"; caja.appendChild(ifr);
+      var fila = document.createElement("div"); fila.className = "sp-acciones";
+      var a = document.createElement("a"); a.className = "chip"; a.href = "https://open.spotify.com/" + sp.tipo + "/" + sp.id; a.target = "_blank"; a.rel = "noopener"; a.textContent = t("spotifyAbrir"); fila.appendChild(a);
+      var q = document.createElement("button"); q.type = "button"; q.className = "chip"; q.textContent = t("spotifyQuitar"); q.addEventListener("click", spQuitarSpotify); fila.appendChild(q);
+      caja.appendChild(fila);
+    }
+    function spQuitarSpotify() {
+      estado.spotify = null; estado.fuente = "melodia";
+      var inp = $("in-spotify"); if (inp) inp.value = "";
+      pintarSpotifyElegida(); construirMelodias(); pintarCatalogoSpotify(); refrescar();
     }
     function fijarSpotify(sp, titulo) {
       estado.spotify = { tipo: sp.tipo, id: sp.id, titulo: titulo || "" };
@@ -4534,11 +4670,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     function pintarCatalogoSpotify() {
       var cont = $("spotify-catalogo"); if (!cont) return; cont.innerHTML = "";
-      SPOTIFY_CATALOGO.forEach(function (e) {
+      var lista = SPOTIFY_CATALOGO.slice();
+      lista.sort(function (a, b) { var ao = a.oc === estado.ocasion ? 0 : 1, bo = b.oc === estado.ocasion ? 0 : 1; return ao - bo; });
+      lista.forEach(function (e) {
         var nombre = e.oc && OCAS[e.oc] ? L(OCAS[e.oc].n) : L(e.n);
         var titulo = e.titulo || nombre;
         var activo = (e.sp && estado.fuente === "spotify" && estado.spotify && estado.spotify.id === e.sp.id) || (!e.sp && estado.fuente === "melodia" && estado.melodia === e.mel);
-        var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = nombre;
+        var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = e.sp ? nombre : nombre + " · " + t("melodia");
         b.setAttribute("aria-pressed", activo ? "true" : "false");
         b.addEventListener("click", function () {
           if (e.sp) fijarSpotify(e.sp, titulo);
@@ -4546,19 +4684,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
         cont.appendChild(b);
       });
+      pintarSpotifyElegida();
     }
-    $("btn-spotify-aplicar").addEventListener("click", function () {
-      var sp = parseSpotify($("in-spotify").value);
-      if (!sp) { $("spotify-estado").textContent = t("spotifyMal"); return; }
-      fijarSpotify(sp, "");
-    });
-    /* Conexión con la cuenta (PKCE, sin secreto): el Client ID sale del campo visible
-       de la app (o de la constante). Sin Client ID, los botones lo explican y enfocan
-       el campo: nunca fallan en silencio ni abren pestañas raras. */
-    var spToken = "";
+    /* Client ID: es público (no un secreto) y se recuerda en este navegador
+       para no pedirlo otra vez. Sin él, la búsqueda de la API no puede
+       funcionar: solo queda pegar un enlace. */
+    (function () { try { var cid = localStorage.getItem("wec_sp_cid") || ""; var inp = $("in-spotify-clientid"); if (cid && inp && !inp.value) inp.value = cid; } catch (e) {} })();
     function spClientId() {
       var inp = $("in-spotify-clientid");
       var v = inp ? inp.value.trim() : "";
+      if (v) { try { localStorage.setItem("wec_sp_cid", v); } catch (e) {} }
       return v || SPOTIFY_CLIENT_ID || "";
     }
     function spAvisarFaltaId() {
@@ -4567,51 +4702,146 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var inp = $("in-spotify-clientid"); if (inp) { inp.focus(); inp.scrollIntoView({ behavior: "smooth", block: "center" }); }
     }
     function spBase64url(bytes) { var bin = ""; bytes.forEach(function (b) { bin += String.fromCharCode(b); }); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
-    $("btn-spotify-conectar").addEventListener("click", function () {
+    function spIniciarConexion(busqueda) {
       var cid = spClientId();
-      if (!cid) { spAvisarFaltaId(); return; }
+      if (!cid) { spAvisarFaltaId(); return false; }
+      if (location.href.indexOf(SPOTIFY_REDIRECT_URI) !== 0) { $("spotify-estado").textContent = t("spotifyErrorDominio"); return false; }
+      spGuardarBorrador(busqueda); spGuardarBusquedaPendiente(busqueda);
       var verifier = spBase64url(Array.prototype.slice.call(crypto.getRandomValues(new Uint8Array(48))));
+      try { sessionStorage.setItem("wec_sp_verifier", verifier); sessionStorage.setItem("wec_sp_cid", cid); } catch (e) {}
       window.name = "wec_sp_verifier=" + verifier + ";wec_sp_cid=" + cid;
       crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)).then(function (hash) {
         var challenge = spBase64url(Array.prototype.slice.call(new Uint8Array(hash)));
-        var url = "https://accounts.spotify.com/authorize?client_id=" + encodeURIComponent(cid) + "&response_type=code&redirect_uri=" + encodeURIComponent(location.href.split("?")[0].split("#")[0]) + "&scope=" + encodeURIComponent("playlist-read-private user-library-read user-top-read") + "&code_challenge_method=S256&code_challenge=" + challenge;
+        var url = "https://accounts.spotify.com/authorize?client_id=" + encodeURIComponent(cid) + "&response_type=code&redirect_uri=" + encodeURIComponent(SPOTIFY_REDIRECT_URI) + "&scope=" + encodeURIComponent("playlist-read-private user-library-read user-top-read") + "&code_challenge_method=S256&code_challenge=" + challenge;
         location.href = url;
       });
+      return true;
+    }
+    $("btn-spotify-conectar").addEventListener("click", function () {
+      var q = $("in-spotify-buscar") ? $("in-spotify-buscar").value : "";
+      spIniciarConexion(q);
     });
     function spIntercambiarCodigo(code) {
-      var m = (window.name || "").match(/wec_sp_verifier=([A-Za-z0-9\-_]+)/);
-      var mc = (window.name || "").match(/wec_sp_cid=([A-Za-z0-9]+)/);
-      var cid = (mc ? mc[1] : "") || spClientId();
-      if (!m || !cid) { if (!cid) { var e = $("spotify-estado"); if (e) e.textContent = t("spotifyFaltaId"); } return; }
+      var verifier = "";
+      try { verifier = sessionStorage.getItem("wec_sp_verifier") || ""; } catch (e) {}
+      var m = verifier ? null : (window.name || "").match(/wec_sp_verifier=([A-Za-z0-9\-_]+)/);
+      if (!verifier && m) verifier = m[1];
+      var cid = "";
+      try { cid = sessionStorage.getItem("wec_sp_cid") || ""; } catch (e) {}
+      if (!cid) { var mc = (window.name || "").match(/wec_sp_cid=([A-Za-z0-9]+)/); cid = mc ? mc[1] : spClientId(); }
+      try { sessionStorage.removeItem("wec_sp_verifier"); sessionStorage.removeItem("wec_sp_cid"); } catch (e) {}
       window.name = "";
-      var body = new URLSearchParams({ client_id: cid, grant_type: "authorization_code", code: code, redirect_uri: location.href.split("?")[0].split("#")[0], code_verifier: m[1] });
+      if (!verifier || !cid) { if (!cid) { var e0 = $("spotify-estado"); if (e0) e0.textContent = t("spotifyFaltaId"); } return; }
+      var body = new URLSearchParams({ client_id: cid, grant_type: "authorization_code", code: code, redirect_uri: SPOTIFY_REDIRECT_URI, code_verifier: verifier });
       fetch("https://accounts.spotify.com/api/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body }).then(function (r) { return r.json(); }).then(function (j) {
-        if (j && j.access_token) { spToken = j.access_token; $("spotify-estado").textContent = t("spotifyConectado"); cargarMiSpotify(); }
-      }).catch(function () {});
+        if (j && j.access_token) {
+          spToken = j.access_token; spRefresh = j.refresh_token || "";
+          spTokenExpira = Date.now() + (j.expires_in || 3600) * 1000;
+          $("spotify-estado").textContent = t("spotifyConectado"); cargarMiSpotify();
+          var q = spLeerBusquedaPendiente();
+          if (q) { var inp = $("in-spotify-buscar"); if (inp) inp.value = q; spBuscarSpotify(q); }
+        } else if (j && j.error) {
+          $("spotify-estado").textContent = t("spotifyErrorCodigo") + (j.error_description ? " (" + j.error_description + ")" : "");
+        } else {
+          $("spotify-estado").textContent = t("spotifyErrorCodigo");
+        }
+      }).catch(function () { $("spotify-estado").textContent = t("spotifyErrorRed"); });
       history.replaceState(null, "", location.pathname);
     }
+    /* Token en memoria: si caduca y hay refresh_token (también en memoria),
+       se renueva solo; si no, hay que volver a conectar. */
+    function spAsegurarToken(cb) {
+      if (spToken && Date.now() < spTokenExpira - 60000) { cb(true); return; }
+      if (!spRefresh) { cb(!!spToken); return; }
+      var body = new URLSearchParams({ client_id: spClientId(), grant_type: "refresh_token", refresh_token: spRefresh });
+      fetch("https://accounts.spotify.com/api/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.access_token) { spToken = j.access_token; if (j.refresh_token) spRefresh = j.refresh_token; spTokenExpira = Date.now() + (j.expires_in || 3600) * 1000; cb(true); }
+        else { spToken = ""; spRefresh = ""; cb(false); }
+      }).catch(function () { cb(false); });
+    }
+    function spFetchSpotify(url, cb) {
+      spAsegurarToken(function (ok) {
+        if (!ok) { $("spotify-estado").textContent = t("spotifySesionCaducada"); cb(null); return; }
+        fetch(url, { headers: { Authorization: "Bearer " + spToken } }).then(function (r) {
+          if (r.status === 401) { spToken = ""; spRefresh = ""; $("spotify-estado").textContent = t("spotifySesionCaducada"); cb(null); return null; }
+          if (!r.ok) { $("spotify-estado").textContent = t("spotifyErrorRed"); cb(null); return null; }
+          return r.json();
+        }).then(function (j) { if (j) cb(j); }).catch(function () { $("spotify-estado").textContent = t("spotifyErrorRed"); cb(null); });
+      });
+    }
+    /* --- La búsqueda: una caja, resultados con portada, título y artista --- */
+    function spBuscarSpotify(q) {
+      q = (q || "").trim();
+      var caja = $("spotify-busqueda");
+      if (!q) { $("spotify-estado").textContent = t("spotifyEscribe"); return; }
+      if (q.length < 2) return;
+      if (!spToken) {
+        if (spClientId()) { $("spotify-estado").textContent = t("spotifyConectarParaBuscar"); spIniciarConexion(q); }
+        else { $("spotify-estado").textContent = t("spotifyFaltaId"); spAvisarFaltaId(); }
+        return;
+      }
+      if (caja) caja.innerHTML = "";
+      $("spotify-estado").textContent = t("spotifyBuscando");
+      spFetchSpotify("https://api.spotify.com/v1/search?q=" + encodeURIComponent(q) + "&type=track,playlist&limit=8", function (j) {
+        if (!j) return;
+        var tracks = (j.tracks && j.tracks.items) || [];
+        var pls = (j.playlists && j.playlists.items) || [];
+        if (!tracks.length && !pls.length) { $("spotify-estado").textContent = t("spotifySinResultados"); return; }
+        $("spotify-estado").textContent = "";
+        tracks.forEach(function (it) {
+          if (!it || !it.id) return;
+          spAnadirResultado(caja, { tipo: "track", id: it.id, titulo: it.name || "", sub: (it.artists || []).map(function (a) { return a.name; }).join(", "), img: spImg(it.album && it.album.images) });
+        });
+        pls.forEach(function (it) {
+          if (!it || !it.id) return;
+          spAnadirResultado(caja, { tipo: "playlist", id: it.id, titulo: it.name || "", sub: (it.owner && it.owner.display_name) || "", img: spImg(it.images) });
+        });
+      });
+    }
+    $("btn-spotify-buscar").addEventListener("click", function () { spBuscarSpotify($("in-spotify-buscar").value); });
+    $("in-spotify-buscar").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); spBuscarSpotify(this.value); } });
+    $("in-spotify-buscar").addEventListener("input", function () {
+      var v = this.value;
+      if (spBusquedaTimer) clearTimeout(spBusquedaTimer);
+      if (!spToken || v.trim().length < 2) return;
+      spBusquedaTimer = setTimeout(function () { spBuscarSpotify(v); }, 700);
+    });
     function cargarMiSpotify() {
       if (!spToken) { if (!spClientId()) spAvisarFaltaId(); else $("spotify-estado").textContent = t("spotifyPrimeroConectar"); return; }
-      var caja = $("spotify-resultados"); caja.innerHTML = "";
-      function pintar(items, esPlaylist) {
-        items.forEach(function (it) {
-          if (!it || !it.id) return;
-          var b = document.createElement("button"); b.type = "button"; b.className = "sp-resultado";
-          b.innerHTML = "<span></span><small></small>";
-          b.querySelector("span").textContent = it.name || "";
-          b.querySelector("small").textContent = esPlaylist ? "Playlist" : ((it.artists && it.artists[0] ? it.artists[0].name : "") + "");
-          b.addEventListener("click", function () { fijarSpotify({ tipo: esPlaylist ? "playlist" : "track", id: it.id }, it.name || ""); });
-          caja.appendChild(b);
+      var caja = $("spotify-resultados"); if (!caja) return; caja.innerHTML = "";
+      $("spotify-estado").textContent = t("spotifyBuscando");
+      function seccion(txt) { var h = document.createElement("p"); h.className = "sp-seccion"; h.textContent = txt; caja.appendChild(h); }
+      spFetchSpotify("https://api.spotify.com/v1/me/playlists?limit=10", function (j) {
+        var items = (j && j.items) || [];
+        if (items.length) {
+          seccion(t("spotifyTusListas"));
+          items.forEach(function (it) { if (it && it.id) spAnadirResultado(caja, { tipo: "playlist", id: it.id, titulo: it.name || "", sub: (it.owner && it.owner.display_name) || "", img: spImg(it.images) }); });
+        }
+        spFetchSpotify("https://api.spotify.com/v1/me/top/tracks?limit=10", function (j2) {
+          var tr = (j2 && j2.items) || [];
+          if (tr.length) {
+            seccion(t("spotifyTusCanciones"));
+            tr.forEach(function (it) { if (it && it.id) spAnadirResultado(caja, { tipo: "track", id: it.id, titulo: it.name || "", sub: (it.artists || []).map(function (a) { return a.name; }).join(", "), img: spImg(it.album && it.album.images) }); });
+          }
+          if (!items.length && !tr.length) $("spotify-estado").textContent = t("spotifySinResultados");
+          else $("spotify-estado").textContent = t("spotifyConectado");
         });
-      }
-      fetch("https://api.spotify.com/v1/me/playlists?limit=10", { headers: { Authorization: "Bearer " + spToken } }).then(function (r) { return r.json(); }).then(function (j) { pintar((j && j.items) || [], true); }).catch(function () {});
-      fetch("https://api.spotify.com/v1/me/top/tracks?limit=10", { headers: { Authorization: "Bearer " + spToken } }).then(function (r) { return r.json(); }).then(function (j) { pintar((j && j.items) || [], false); }).catch(function () {});
+      });
     }
     $("btn-spotify-mio").addEventListener("click", function () {
       if (spToken) cargarMiSpotify();
       else if (!spClientId()) spAvisarFaltaId();
       else $("spotify-estado").textContent = t("spotifyPrimeroConectar");
     });
+    $("btn-spotify-aplicar").addEventListener("click", function () {
+      var sp = parseSpotify($("in-spotify").value);
+      if (!sp) { $("spotify-estado").textContent = t("spotifyMal"); return; }
+      if (sp.corto) { $("spotify-estado").textContent = t("spotifyLinkCorto"); return; }
+      fijarSpotify(sp, "");
+    });
+    $("in-spotify").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("btn-spotify-aplicar").click(); } });
+    $("in-spotify-clientid").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); spIniciarConexion($("in-spotify-buscar") ? $("in-spotify-buscar").value : ""); } });
+
     /* ---------- Asistente guiado ---------- */
     var pasoActual = 1;
     var PASOS_META = [
@@ -4856,10 +5086,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       pc.addEventListener("click", function cerrar() { pc.style.cssText = ""; pc.setAttribute("aria-hidden", "true"); pc.removeEventListener("click", cerrar); });
     });
     /* Arranque del estudio */
+    /* Volver de Spotify: la tarjeta que se estaba creando se guardó antes de
+       salir; se restaura aquí, antes de pintar nada, y la búsqueda pendiente
+       queda escrita en la caja para que solo falte el resultado. */
+    var __spBusquedaPendiente = "";
+    try { __spBusquedaPendiente = spRestaurarBorrador(); } catch (e) {}
     $("sel-idioma").value = idioma;
     aplicarIdioma();
     refrescar();
-    (function () { var code = new URLSearchParams(location.search).get("code"); if (code) spIntercambiarCodigo(code); })();
+    if (__spBusquedaPendiente && $("in-spotify-buscar")) $("in-spotify-buscar").value = __spBusquedaPendiente;
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var code = params.get("code"); if (code) spIntercambiarCodigo(code);
+      var err = params.get("error"); if (err && !code) { var e1 = $("spotify-estado"); if (e1) e1.textContent = t("spotifyErrorCodigo") + " (" + err + ")"; }
+    })();
     </script>
 
     <script>
