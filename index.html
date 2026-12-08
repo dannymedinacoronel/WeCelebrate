@@ -484,6 +484,14 @@
       .sp-res-titulo { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .sp-res-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 600; font-size: .85rem; }
       .sp-seccion { font-weight: 800; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; margin: 12px 0 4px; color: var(--muted); }
+      /* Filtros de búsqueda Spotify: Todo / Canciones / Mis playlists */
+      .sp-filtros { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 2px; }
+      .sp-filtro { min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font-weight: 800; font-size: .9rem; cursor: pointer; }
+      .sp-filtro[aria-pressed="true"] { background: #1db954; border-color: #1db954; color: #062b16; }
+      .sp-cabecera { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0 8px; }
+      .sp-cabecera h3 { margin: 0; font-size: 1.05rem; flex: 1; min-width: 140px; }
+      .sp-volver { min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font-weight: 800; cursor: pointer; }
+      .sp-contador { font-size: .88rem; color: var(--muted); font-weight: 700; }
       .sp-elegida { margin-top: 12px; }
       .sp-elegida:empty { display: none; }
       .sp-elegida iframe { width: 100%; border: 0; border-radius: 14px; display: block; }
@@ -928,6 +936,12 @@
               <p class="sp-estado" id="spotify-estado" role="status"></p>
               <div class="sp-resultados" id="spotify-resultados"></div>
               <label class="campo" for="in-spotify-buscar" data-i18n3="spotifyBuscar">Buscar una canción</label>
+              <div class="sp-filtros" id="spotify-filtros" role="group" aria-label="Filtros de búsqueda de Spotify">
+                <button type="button" class="sp-filtro" data-filtro="todo" aria-pressed="true" data-i18n3="spotifyFiltroTodo">Todo</button>
+                <button type="button" class="sp-filtro" data-filtro="track" aria-pressed="false" data-i18n3="spotifyFiltroCanciones">Canciones</button>
+                <button type="button" class="sp-filtro" data-filtro="playlist" aria-pressed="false" data-i18n3="spotifyFiltroListas">Mis playlists</button>
+              </div>
+              <p class="ayuda" style="margin:4px 0 0" data-i18n3="spotifyFiltroAyuda">Con «Canciones» buscas una canción en concreto por nombre o artista. Con «Mis playlists» buscas dentro de tus playlists y, al tocar una, ves sus canciones para elegir una.</p>
               <div class="sp-buscar">
                 <input class="txt" id="in-spotify-buscar" type="search" inputmode="search" autocomplete="off" placeholder="Nombre de la canción o del artista…" />
                 <button type="button" class="btn btn-spotify" id="btn-spotify-buscar" style="min-height:46px; padding:10px 16px;" data-i18n3="spotifyBuscarBtn">Buscar</button>
@@ -1878,6 +1892,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifyLinkCorto: "Ese es un enlace corto (spotify.link): ábrelo en Spotify, toca «Compartir» y copia el enlace completo.",
       spotifyElegida: "Música elegida", spotifyAbrir: "Abrir en Spotify", spotifyQuitar: "Quitar",
       spotifyTusListas: "Tus playlists", spotifyTusCanciones: "Tus canciones", spotifyCancion: "Canción", spotifyLista: "Playlist",
+      spotifyFiltroTodo: "Todo", spotifyFiltroCanciones: "Canciones", spotifyFiltroListas: "Mis playlists",
+      spotifyFiltroAyuda: "Con «Canciones» buscas una canción en concreto por nombre o artista. Con «Mis playlists» buscas dentro de tus playlists y, al tocar una, ves sus canciones para elegir una.",
+      spotifyCancionesSeccion: "Canciones", spotifyListasSeccion: "Playlists", spotifyEnTusListas: "En tus playlists",
+      spotifyVerCanciones: "Ver canciones", spotifyElegirLista: "Usar toda la playlist", spotifyVolverListas: "← Volver",
+      spotifyCanciones: "canciones", spotifyBuscandoEnListas: "Buscando en tus playlists…",
+      spotifySinListas: "No tienes ninguna playlist con ese nombre. Prueba con otra palabra.",
+      spotifyListaVacia: "Esta playlist no tiene canciones.",
+      spotifyError403: "Spotify no te deja entrar con esa cuenta: la app está en modo Desarrollo y solo admite a las cuentas añadidas en Spotify Developer > User Management. Añade esa cuenta ahí o pide la extensión de cuota.",
+      spotifyError429: "Spotify te pide esperar un poco (demasiadas peticiones). Espera unos segundos y vuelve a buscar.",
+      spotifyErrorApi: "Spotify devolvió un error: ",
+      spotifyErrorToken: "Spotify no dio un token válido. Vuelve a conectar.",
+      spotifyAccesoDenegado: "Spotify no dio permiso a esa cuenta (acceso denegado). Si la app está en modo Desarrollo, esa cuenta tiene que estar añadida en Spotify Developer > User Management.", 
       spotifyPegarTitulo: "O pega un enlace de Spotify",
       spotifyEnlace: "Enlace de Spotify", usarCancion: "Usar esta música", spotifyCatalogo: "Populares por ocasión (1 clic)",
       conectarSpotify: "Conectar mi Spotify", elegirMio: "Elegir de mi Spotify",
@@ -1916,6 +1942,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifyLinkCorto: "That is a short link (spotify.link): open it in Spotify, tap “Share” and copy the full link.",
       spotifyElegida: "Chosen music", spotifyAbrir: "Open in Spotify", spotifyQuitar: "Remove",
       spotifyTusListas: "Your playlists", spotifyTusCanciones: "Your songs", spotifyCancion: "Song", spotifyLista: "Playlist",
+      spotifyFiltroTodo: "All", spotifyFiltroCanciones: "Songs", spotifyFiltroListas: "My playlists",
+      spotifyFiltroAyuda: "With “Songs” you search for one specific song by name or artist. With “My playlists” you search inside your playlists and, when you tap one, you see its songs to pick one.",
+      spotifyCancionesSeccion: "Songs", spotifyListasSeccion: "Playlists", spotifyEnTusListas: "In your playlists",
+      spotifyVerCanciones: "See songs", spotifyElegirLista: "Use the whole playlist", spotifyVolverListas: "← Back",
+      spotifyCanciones: "tracks", spotifyBuscandoEnListas: "Searching your playlists…",
+      spotifySinListas: "You have no playlist with that name. Try another word.",
+      spotifyListaVacia: "This playlist has no songs.",
+      spotifyError403: "Spotify won't let that account in: the app is in Development mode and only accepts accounts added in Spotify Developer > User Management. Add that account there or request a quota extension.",
+      spotifyError429: "Spotify asks you to wait a bit (too many requests). Wait a few seconds and search again.",
+      spotifyErrorApi: "Spotify returned an error: ",
+      spotifyErrorToken: "Spotify did not give a valid token. Connect again.",
+      spotifyAccesoDenegado: "Spotify denied access for that account. If the app is in Development mode, that account must be added in Spotify Developer > User Management.", 
       spotifyPegarTitulo: "Or paste a Spotify link",
       spotifyEnlace: "Spotify link", usarCancion: "Use this music", spotifyCatalogo: "Popular by occasion (1 click)",
       conectarSpotify: "Connect Spotify", elegirMio: "Pick from my Spotify",
@@ -4609,6 +4647,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ];
     var spToken = "", spRefresh = "", spTokenExpira = 0;
     var spBusquedaTimer = null;
+    /* Filtros de búsqueda: "todo" | "track" (canciones) | "playlist" (mis playlists).
+       spMisListas guarda TUS playlists (hasta 50, con nº de canciones) para
+       poder buscar dentro de ellas sin llamar a la API en cada tecla.
+       spBusquedaSeq descarta respuestas viejas: si escribes rápido, solo
+       vale la última búsqueda. */
+    var spFiltro = "todo", spMisListas = [], spMisListasCargadas = false, spMisListasError = false;
+    var spBusquedaSeq = 0, spUltimaBusqueda = "", spUltimoFiltro = "todo", spPlaylistAbierta = null;
+    function spNormalizar(txt) { return String(txt || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+    function spSeccion(caja, txt) { var h = document.createElement("p"); h.className = "sp-seccion"; h.textContent = txt; caja.appendChild(h); }
     /* --- Borrador: al ir a Spotify se sale de la página (en móvil, a otra
        pestaña o a la app de Spotify); sessionStorage NO sobrevive a ese
        cambio, así que el borrador se guarda TAMBIÉN en localStorage, con
@@ -4684,10 +4731,74 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       else { var v = document.createElement("span"); v.className = "sp-cover sp-cover-vacio"; v.textContent = "♪"; b.appendChild(v); }
       var tx = document.createElement("span"); tx.className = "sp-res-texto";
       var ti = document.createElement("span"); ti.className = "sp-res-titulo"; ti.textContent = r.titulo || ""; tx.appendChild(ti);
-      var su = document.createElement("span"); su.className = "sp-res-sub"; su.textContent = (r.tipo === "playlist" ? t("spotifyLista") : t("spotifyCancion")) + (r.sub ? " · " + r.sub : ""); tx.appendChild(su);
+      var su = document.createElement("span"); su.className = "sp-res-sub";
+      /* Playlist: se muestra cuántas canciones tiene y que al tocarla se ven.
+         Canción: artista. */
+      var subTxt = (r.tipo === "playlist" ? t("spotifyLista") : t("spotifyCancion")) + (r.sub ? " · " + r.sub : "") + (r.nCanciones != null ? " · " + r.nCanciones + " " + t("spotifyCanciones") : "") + (r.tipo === "playlist" ? " · " + t("spotifyVerCanciones") : "");
+      su.textContent = subTxt; tx.appendChild(su);
       b.appendChild(tx);
-      b.addEventListener("click", function () { if (r.img) { try { (window.__spPortadas = window.__spPortadas || {})[r.id] = r.img; } catch (e) {} } fijarSpotify({ tipo: r.tipo, id: r.id }, r.titulo + (r.sub ? " — " + r.sub : "")); });
+      b.addEventListener("click", function () {
+        if (r.img) { try { (window.__spPortadas = window.__spPortadas || {})[r.id] = r.img; } catch (e) {} }
+        /* Una playlist NO se elige entera al tocarla: se abre y se ven sus
+           canciones para elegir una en concreto. La playlist entera se
+           elige desde dentro, con «Usar toda la playlist». */
+        if (r.tipo === "playlist") spAbrirPlaylist(r);
+        else fijarSpotify({ tipo: r.tipo, id: r.id }, r.titulo + (r.sub ? " — " + r.sub : ""));
+      });
       caja.appendChild(b);
+    }
+    /* Cargar TUS playlists (hasta 50) una sola vez y guardarlas en memoria,
+       para buscar dentro de ellas por nombre sin depender de la API. */
+    function spCargarMisListas(cb) {
+      if (spMisListasCargadas) { cb(spMisListas); return; }
+      spFetchSpotify("https://api.spotify.com/v1/me/playlists?limit=50", function (j) {
+        spMisListasError = !j;
+        var items = (j && j.items) || [];
+        spMisListas = items.filter(function (it) { return it && it.id; }).map(function (it) {
+          return { tipo: "playlist", id: it.id, titulo: it.name || "", sub: (it.owner && it.owner.display_name) || "", img: spImg(it.images), nCanciones: (it.tracks && it.tracks.total != null) ? it.tracks.total : null };
+        });
+        spMisListasCargadas = true;
+        cb(spMisListas);
+      });
+    }
+    /* Abrir una playlist: muestra sus canciones (hasta 50) para elegir una
+       en concreto, con botón para usar la playlist entera y para volver. */
+    function spAbrirPlaylist(r) {
+      var caja = $("spotify-busqueda"); if (!caja) return;
+      spPlaylistAbierta = r;
+      caja.innerHTML = "";
+      $("spotify-estado").textContent = t("spotifyBuscando");
+      var cab = document.createElement("div"); cab.className = "sp-cabecera";
+      var vol = document.createElement("button"); vol.type = "button"; vol.className = "sp-volver"; vol.textContent = t("spotifyVolverListas");
+      vol.addEventListener("click", function () { spPlaylistAbierta = null; if (spUltimaBusqueda) spBuscarSpotify(spUltimaBusqueda); else cargarMiSpotify(); });
+      cab.appendChild(vol);
+      var h = document.createElement("h3"); h.textContent = r.titulo || ""; cab.appendChild(h);
+      var toda = document.createElement("button"); toda.type = "button"; toda.className = "chip"; toda.textContent = t("spotifyElegirLista");
+      toda.addEventListener("click", function () { fijarSpotify({ tipo: "playlist", id: r.id }, r.titulo || ""); });
+      cab.appendChild(toda);
+      caja.appendChild(cab);
+      spFetchSpotify("https://api.spotify.com/v1/playlists/" + encodeURIComponent(r.id) + "/tracks?limit=50&fields=items(track(id,name,artists,album(images))),total", function (j) {
+        if (!j) return;
+        var items = j.items || [];
+        var pistas = items.map(function (x) { return x && x.track; }).filter(function (tr) { return tr && tr.id; });
+        $("spotify-estado").textContent = "";
+        var cnt = document.createElement("p"); cnt.className = "sp-contador"; cnt.textContent = (j.total != null ? j.total : pistas.length) + " " + t("spotifyCanciones"); caja.appendChild(cnt);
+        if (!pistas.length) { $("spotify-estado").textContent = t("spotifyListaVacia"); return; }
+        pistas.forEach(function (tr) {
+          spAnadirResultado(caja, { tipo: "track", id: tr.id, titulo: tr.name || "", sub: (tr.artists || []).map(function (a) { return a.name; }).join(", "), img: spImg(tr.album && tr.album.images) });
+        });
+      });
+    }
+    /* Filtro Todo / Canciones / Mis playlists: cambia el filtro y, si ya hay
+       una búsqueda escrita, la vuelve a lanzar con el nuevo filtro. */
+    function spAplicarFiltro(f) {
+      spFiltro = f;
+      var btns = document.querySelectorAll("#spotify-filtros [data-filtro]");
+      for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-filtro") === f ? "true" : "false");
+      var q = $("in-spotify-buscar") ? $("in-spotify-buscar").value : "";
+      if (q && q.trim().length >= 2) spBuscarSpotify(q);
+      else if (f === "playlist" && spToken) cargarMiSpotify();
+      else if (f === "track" && spToken) cargarMiSpotify();
     }
     function pintarSpotifyElegida() {
       var caja = $("spotify-elegida"); if (!caja) return;
@@ -4819,20 +4930,43 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         else { spToken = ""; spRefresh = ""; cb(false); }
       }).catch(function () { cb(false); });
     }
+    /* Errores YA NO en silencio: cada fallo de la API se muestra en la app
+       con su código HTTP y el mensaje de Spotify. Los casos más comunes:
+       401 = sesión caducada; 403 = la cuenta no está admitida (app en modo
+       Desarrollo: hay que añadirla en Spotify Developer > User Management);
+       429 = demasiadas peticiones, hay que esperar. */
     function spFetchSpotify(url, cb) {
       spAsegurarToken(function (ok) {
         if (!ok) { $("spotify-estado").textContent = t("spotifySesionCaducada"); cb(null); return; }
         fetch(url, { headers: { Authorization: "Bearer " + spToken } }).then(function (r) {
           if (r.status === 401) { spToken = ""; spRefresh = ""; $("spotify-estado").textContent = t("spotifySesionCaducada"); cb(null); return null; }
-          if (!r.ok) { $("spotify-estado").textContent = t("spotifyErrorRed"); cb(null); return null; }
+          if (!r.ok) {
+            return r.json().catch(function () { return null; }).then(function (err) {
+              var msg = (err && err.error && err.error.message) ? err.error.message : "";
+              if (r.status === 403) $("spotify-estado").textContent = t("spotifyError403");
+              else if (r.status === 429) $("spotify-estado").textContent = t("spotifyError429");
+              else $("spotify-estado").textContent = t("spotifyErrorApi") + "HTTP " + r.status + (msg ? " · " + msg : "");
+              cb(null); return null;
+            });
+          }
           return r.json();
         }).then(function (j) { if (j) cb(j); }).catch(function () { $("spotify-estado").textContent = t("spotifyErrorRed"); cb(null); });
       });
     }
-    /* --- La búsqueda: una caja, resultados con portada, título y artista --- */
+    /* --- La búsqueda, con filtros: Todo / Canciones / Mis playlists ---
+       - «Canciones»: busca una canción en concreto por nombre o artista
+         (type=track, 10 resultados, con portada, título y artista).
+       - «Mis playlists»: primero filtra TUS playlists por nombre (en
+         memoria, sin esperar a la API) y además busca playlists en Spotify.
+       - «Todo»: canciones y playlists, en dos secciones separadas.
+       Si no estás conectado, te lleva a conectar y al volver lanza la
+       búsqueda sola (eso ya estaba). Las respuestas viejas se descartan
+       por número de secuencia, para que escribir rápido no mezcle
+       resultados. */
     function spBuscarSpotify(q) {
       q = (q || "").trim();
       var caja = $("spotify-busqueda");
+      spUltimaBusqueda = q; spUltimoFiltro = spFiltro;
       if (!q) { $("spotify-estado").textContent = t("spotifyEscribe"); return; }
       if (q.length < 2) return;
       if (!spToken) {
@@ -4840,24 +4974,58 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         else { $("spotify-estado").textContent = t("spotifyFaltaId"); spAvisarFaltaId(); }
         return;
       }
+      var seq = ++spBusquedaSeq;
+      var btn = $("btn-spotify-buscar"); if (btn) btn.disabled = true;
       if (caja) caja.innerHTML = "";
-      $("spotify-estado").textContent = t("spotifyBuscando");
-      spFetchSpotify("https://api.spotify.com/v1/search?q=" + encodeURIComponent(q) + "&type=track,playlist&limit=8", function (j) {
+      $("spotify-estado").textContent = spFiltro === "playlist" ? t("spotifyBuscandoEnListas") : t("spotifyBuscando");
+      function listo() { var b2 = $("btn-spotify-buscar"); if (b2) b2.disabled = false; }
+      function esVigente() { return seq === spBusquedaSeq; }
+      /* Filtro «Mis playlists»: tus playlists filtradas por nombre + las de Spotify. */
+      if (spFiltro === "playlist") {
+        spCargarMisListas(function (mias) {
+          if (!esVigente()) return;
+          var qn = spNormalizar(q);
+          var miasFiltradas = mias.filter(function (pl) { return spNormalizar(pl.titulo).indexOf(qn) >= 0; });
+          if (miasFiltradas.length) { spSeccion(caja, t("spotifyEnTusListas")); miasFiltradas.forEach(function (pl) { spAnadirResultado(caja, pl); }); }
+          spFetchSpotify("https://api.spotify.com/v1/search?q=" + encodeURIComponent(q) + "&type=playlist&limit=8", function (j) {
+            if (!esVigente()) return;
+            listo();
+            if (!j) return;
+            var pls = ((j.playlists && j.playlists.items) || []).filter(function (it) { return it && it.id; });
+            if (!miasFiltradas.length && !pls.length) { $("spotify-estado").textContent = t("spotifySinListas"); return; }
+            $("spotify-estado").textContent = "";
+            if (pls.length) { spSeccion(caja, t("spotifyListasSeccion")); pls.forEach(function (it) { spAnadirResultado(caja, { tipo: "playlist", id: it.id, titulo: it.name || "", sub: (it.owner && it.owner.display_name) || "", img: spImg(it.images), nCanciones: (it.tracks && it.tracks.total != null) ? it.tracks.total : null }); }); }
+          });
+        });
+        return;
+      }
+      var tipo = spFiltro === "track" ? "track" : "track,playlist";
+      spFetchSpotify("https://api.spotify.com/v1/search?q=" + encodeURIComponent(q) + "&type=" + tipo + "&limit=10", function (j) {
+        if (!esVigente()) return;
+        listo();
         if (!j) return;
         var tracks = (j.tracks && j.tracks.items) || [];
         var pls = (j.playlists && j.playlists.items) || [];
         if (!tracks.length && !pls.length) { $("spotify-estado").textContent = t("spotifySinResultados"); return; }
         $("spotify-estado").textContent = "";
-        tracks.forEach(function (it) {
-          if (!it || !it.id) return;
-          spAnadirResultado(caja, { tipo: "track", id: it.id, titulo: it.name || "", sub: (it.artists || []).map(function (a) { return a.name; }).join(", "), img: spImg(it.album && it.album.images) });
-        });
-        pls.forEach(function (it) {
-          if (!it || !it.id) return;
-          spAnadirResultado(caja, { tipo: "playlist", id: it.id, titulo: it.name || "", sub: (it.owner && it.owner.display_name) || "", img: spImg(it.images) });
-        });
+        if (tracks.length) {
+          spSeccion(caja, t("spotifyCancionesSeccion"));
+          tracks.forEach(function (it) {
+            if (!it || !it.id) return;
+            spAnadirResultado(caja, { tipo: "track", id: it.id, titulo: it.name || "", sub: (it.artists || []).map(function (a) { return a.name; }).join(", "), img: spImg(it.album && it.album.images) });
+          });
+        }
+        if (pls.length) {
+          spSeccion(caja, t("spotifyListasSeccion"));
+          pls.forEach(function (it) {
+            if (!it || !it.id) return;
+            spAnadirResultado(caja, { tipo: "playlist", id: it.id, titulo: it.name || "", sub: (it.owner && it.owner.display_name) || "", img: spImg(it.images), nCanciones: (it.tracks && it.tracks.total != null) ? it.tracks.total : null });
+          });
+        }
       });
     }
+    var __spFiltros = document.querySelectorAll("#spotify-filtros [data-filtro]");
+    for (var __fi = 0; __fi < __spFiltros.length; __fi++) __spFiltros[__fi].addEventListener("click", function () { spAplicarFiltro(this.getAttribute("data-filtro")); });
     $("btn-spotify-buscar").addEventListener("click", function () { spBuscarSpotify($("in-spotify-buscar").value); });
     $("in-spotify-buscar").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); spBuscarSpotify(this.value); } });
     $("in-spotify-buscar").addEventListener("input", function () {
@@ -4870,12 +5038,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!spToken) { if (!spClientId()) spAvisarFaltaId(); else $("spotify-estado").textContent = t("spotifyPrimeroConectar"); return; }
       var caja = $("spotify-resultados"); if (!caja) return; caja.innerHTML = "";
       $("spotify-estado").textContent = t("spotifyBuscando");
-      function seccion(txt) { var h = document.createElement("p"); h.className = "sp-seccion"; h.textContent = txt; caja.appendChild(h); }
-      spFetchSpotify("https://api.spotify.com/v1/me/playlists?limit=10", function (j) {
-        var items = (j && j.items) || [];
-        if (items.length) {
+      function seccion(txt) { spSeccion(caja, txt); }
+      spCargarMisListas(function (mias) {
+        if (spFiltro !== "track" && mias.length) {
           seccion(t("spotifyTusListas"));
-          items.forEach(function (it) { if (it && it.id) spAnadirResultado(caja, { tipo: "playlist", id: it.id, titulo: it.name || "", sub: (it.owner && it.owner.display_name) || "", img: spImg(it.images) }); });
+          mias.forEach(function (pl) { spAnadirResultado(caja, pl); });
+        }
+        if (spFiltro === "playlist") {
+          /* Si la carga falló, spFetchSpotify ya puso el error real (401/403/429):
+             no lo tapes con «sin listas». */
+          if (!spMisListasError) $("spotify-estado").textContent = mias.length ? t("spotifyConectado") : t("spotifySinListas");
+          return;
         }
         spFetchSpotify("https://api.spotify.com/v1/me/top/tracks?limit=10", function (j2) {
           var tr = (j2 && j2.items) || [];
@@ -4883,7 +5056,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             seccion(t("spotifyTusCanciones"));
             tr.forEach(function (it) { if (it && it.id) spAnadirResultado(caja, { tipo: "track", id: it.id, titulo: it.name || "", sub: (it.artists || []).map(function (a) { return a.name; }).join(", "), img: spImg(it.album && it.album.images) }); });
           }
-          if (!items.length && !tr.length) $("spotify-estado").textContent = t("spotifySinResultados");
+          if (!mias.length && !tr.length) $("spotify-estado").textContent = t("spotifySinResultados");
           else $("spotify-estado").textContent = t("spotifyConectado");
         });
       });
@@ -5174,7 +5347,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (__spRetorno.busqueda && $("in-spotify-buscar")) $("in-spotify-buscar").value = __spRetorno.busqueda;
     if (__spCode) spIntercambiarCodigo(__spCode);
     else {
-      if (__spError) { var e1 = $("spotify-estado"); if (e1) e1.textContent = t("spotifyErrorCodigo") + " (" + __spError + ")"; }
+      if (__spError) { var e1 = $("spotify-estado"); if (e1) e1.textContent = (__spError === "access_denied" ? t("spotifyAccesoDenegado") : t("spotifyErrorCodigo") + " (" + __spError + ")"); }
       spLeerBusquedaPendiente();
     }
     </script>
