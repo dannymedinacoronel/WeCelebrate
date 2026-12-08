@@ -628,6 +628,73 @@
       }
     </style>
 
+    <style>
+      /* ===== Rendimiento + legibilidad + portada impactante (2026-12-08) ===== */
+      /* --- Legibilidad: el dorado claro sobre marfil y los grises claros no
+         llegaban al contraste mínimo, y había etiquetas de 0.68-0.78rem. --- */
+      :root { --muted: #57503f; --oro: #7d5f16; --acento: #7d5f16; }
+      @media (prefers-color-scheme: dark) {
+        :root { --muted: #b8ad9c; --oro: #d8b96a; --acento: #d8b96a; }
+      }
+      .marca small { font-size: .82rem; color: var(--oro); }
+      .contador-txt { font-size: .85rem; }
+      .ocasion-btn .of { font-size: .82rem; line-height: 1.4; }
+      .hero-meta span { font-size: .82rem; }
+      .portada-hero::after { font-size: .78rem; }
+      .cuenta .rotulo { font-size: .78rem; opacity: 1; }
+      .barra-amor .rotulo { font-size: .82rem; opacity: 1; }
+      .tut-paso { font-size: .85rem; }
+      .esc-firmas .rotulo { font-size: .8rem; opacity: 1; }
+      .camaras .cam-rotulo { font-size: .88rem; opacity: 1; }
+      .panel .ayuda, .flor-opcion .significado, .qr-box p, .paso-ahora, .sin-resultados,
+      .vacio, .interruptor .txt-int small, .sp-resultado small { font-weight: 500; line-height: 1.55; }
+      .segmentado button, .wpaso, #btn-atras, .elegida button { color: var(--ink); }
+      #btn-atras { font-weight: 700; }
+      /* Texto sobre la escena 3D: sin opacidades que lo apaguen, con sombra. */
+      .esc-para, .esc-de, .preg-nombre, .toca, .pie-crear, .ramo3d .error3d { opacity: 1; }
+      .esc-para, .esc-de, .preg-nombre { text-shadow: 0 2px 12px rgba(0,0,0,.55); }
+      .esc-mensaje { text-shadow: 0 2px 12px rgba(0,0,0,.45); font-weight: 700; }
+      .sobre-carta .carta-saludo { color: #7d5f16; }
+      .camaras .cam-rotulo { color: var(--e-ink); }
+      /* --- Portada impactante: la escena 3D a pantalla completa de fondo,
+         con el título y el botón encima, legibles gracias al velo oscuro.
+         Es la MISMA instancia 3D de la vista previa: no hay un segundo
+         render ni coste extra; en móvil la escena se pausa al escribir. --- */
+      body.portada .topbar { position: relative; z-index: 3; }
+      body.portada .marca { color: #fff8ec; text-shadow: 0 1px 12px rgba(0,0,0,.55); }
+      body.portada .marca small { color: #f4c95d; }
+      body.portada .portada-hero { position: relative; z-index: 3; min-height: calc(100dvh - 110px); justify-content: center; }
+      body.portada .portada-hero h1 { color: #fff8ec; text-shadow: 0 2px 26px rgba(0,0,0,.6); }
+      body.portada .portada-hero h1 em { color: #f4c95d; }
+      body.portada .portada-hero .eyebrow { color: #f4c95d; text-shadow: 0 1px 10px rgba(0,0,0,.5); }
+      body.portada .portada-hero .hero-sub { color: rgba(255,248,236,.95); font-weight: 500; text-shadow: 0 1px 14px rgba(0,0,0,.65); }
+      body.portada .hero-nota { color: rgba(255,248,236,.88); text-shadow: 0 1px 10px rgba(0,0,0,.55); }
+      body.portada .hero-nota b { color: #fff8ec; }
+      body.portada .hero-meta span { color: rgba(255,248,236,.88); text-shadow: 0 1px 10px rgba(0,0,0,.55); }
+      body.portada .hero-meta span b { color: #fff8ec; }
+      body.portada .hero-meta { border-color: rgba(255,248,236,.35); }
+      body.portada .btn-fantasma { border-color: rgba(255,248,236,.8); color: #fff8ec; background: rgba(0,0,0,.3); }
+      body.portada .portada-hero::after { color: rgba(255,248,236,.8); text-shadow: 0 1px 10px rgba(0,0,0,.5); }
+      body.portada .col-preview { position: fixed; inset: 0; z-index: 0; max-width: none; width: 100%; margin: 0; }
+      body.portada .col-preview .panel { padding: 0; border: 0; background: transparent; box-shadow: none; height: 100%; }
+      body.portada .preview-marco { border-radius: 0; border: 0; box-shadow: none; height: 100dvh; }
+      body.portada .preview-marco .escena { min-height: 100dvh; display: flex; }
+      body.portada .preview-marco .escena-contenido { flex: 1; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 0; }
+      body.portada .preview-marco .tarjeta { border: 0 !important; box-shadow: none !important; background: transparent; max-width: none; padding: 0; margin: 0; }
+      body.portada .preview-marco .ramo-wrap { width: min(92vw, 620px); }
+      body.portada .preview-marco .esc-saludo, body.portada .preview-marco .esc-para,
+      body.portada .preview-marco .esc-nombre, body.portada .preview-marco .esc-mensaje,
+      body.portada .preview-marco .esc-de, body.portada .preview-marco .esc-invitacion,
+      body.portada .preview-marco .cam-select-box, body.portada .preview-marco .camaras,
+      body.portada .preview-marco .exp-acciones, body.portada .preview-marco .btn-suave { display: none !important; }
+      body.portada .preview-marco::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+        background: linear-gradient(180deg, rgba(8,6,4,.62) 0%, rgba(8,6,4,.30) 34%, rgba(8,6,4,.16) 55%, rgba(8,6,4,.70) 100%); }
+      @media (min-width: 940px) {
+        body.portada .preview-marco .escena-contenido { justify-content: flex-end; padding-right: 5vw; }
+        body.portada .preview-marco .ramo-wrap { width: min(44vw, 540px); }
+      }
+    </style>
+
     <div class="envoltura" id="estudio">
       <div class="topbar">
         <div class="marca">
@@ -2321,7 +2388,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             else return;
           }
         } catch (e) {}
-        if (intentos < 24) setTimeout(tick, 250);
+        if (intentos < 12) setTimeout(tick, 400);
       })();
     }
     function __cargarRamo3D() {
@@ -2337,6 +2404,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     function __montarMotor3D(THREE) {
       var REDUCIDO = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      /* Rendimiento: en móvil el coste de GPU es el cuello de botella. Se detecta
+         una sola vez y se usa para antialias, pixelRatio, sombras y partículas. */
+      var ES_MOVIL = (typeof window !== "undefined" && window.innerWidth < 640) || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+      var DPR_CAP = ES_MOVIL ? 1.25 : 1.5;
       var instancias = [], fallo = false;
       var cacheGeo = {}, cacheMat = {}, cacheTex = {};
       var reloj = new THREE.Clock();
@@ -2503,8 +2574,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       function matSimple(clave, params) { if (!cacheMat[clave]) cacheMat[clave] = new THREE.MeshStandardMaterial(params); return cacheMat[clave]; }
       function matHoja() { if (!cacheMat.hojaFis) cacheMat.hojaFis = new THREE.MeshPhysicalMaterial({ map: texHoja(), bumpMap: texRelieveHoja(), bumpScale: 0.9, roughness: 0.38, roughnessMap: texRelieveHoja(), clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.7, sheenColor: new THREE.Color("#bfff9e"), envMapIntensity: 0.7, side: THREE.DoubleSide }); return cacheMat.hojaFis; }
       function matTallo() { if (!cacheMat.talloFis) cacheMat.talloFis = new THREE.MeshStandardMaterial({ map: texTallo(), bumpMap: texTallo(), bumpScale: 0.5, roughness: 0.62 }); return cacheMat.talloFis; }
+      function matJarron() { if (!cacheMat.jarron) cacheMat.jarron = new THREE.MeshPhysicalMaterial({ color: 0xd6eef2, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.1, transparent: true, opacity: 0.32, envMapIntensity: 1.2 }); return cacheMat.jarron; }
+      function matAgua() { if (!cacheMat.agua) cacheMat.agua = new THREE.MeshPhysicalMaterial({ color: 0x9fd4d8, roughness: 0.1, transparent: true, opacity: 0.55, envMapIntensity: 0.8 }); return cacheMat.agua; }
+      function matCapullo(clavePaleta) { var k = "cap" + clavePaleta; if (!cacheMat[k]) { var pal = PALETAS3D[clavePaleta] || PALETAS3D.rosa; cacheMat[k] = new THREE.MeshPhysicalMaterial({ color: pal.centro, roughness: 0.35, clearcoat: 0.7, sheen: 0.8, sheenColor: new THREE.Color("#ffffff") }); } return cacheMat[k]; }
       function matRocio() {
-        if (!cacheMat.rocio) cacheMat.rocio = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0, transmission: 1.0, thickness: 1.0, ior: 1.33, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.96, envMapIntensity: 1.6 });
+        /* Sin transmission: el rocío se ve igual de brillante con un transparente
+           barato; con transmission cada gota obligaba a re-renderizar la escena. */
+        if (!cacheMat.rocio) cacheMat.rocio = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.08, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.72, envMapIntensity: 1.2 });
         return cacheMat.rocio;
       }
       function matPapel(hex) { return matSimple("pap" + hex, { color: hex, roughness: 0.88, side: THREE.DoubleSide, envMapIntensity: 0.25 }); }
@@ -2512,7 +2588,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!cacheMat["lz" + hex]) cacheMat["lz" + hex] = new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.38, sheen: 0.8, clearcoat: 0.3, side: THREE.DoubleSide, envMapIntensity: 0.6 });
         return cacheMat["lz" + hex];
       }
+      function geoCache(clave, crear) { if (!cacheGeo[clave]) { var g = crear(); g.userData.cache = true; cacheGeo[clave] = g; } return cacheGeo[clave]; }
       function geoEsfera() { if (!cacheGeo.esf) { var g = new THREE.SphereGeometry(1, 16, 12); g.userData.cache = true; cacheGeo.esf = g; } return cacheGeo.esf; }
+      function geoEsfera32() { return geoCache("esf32", function () { return new THREE.SphereGeometry(1, 32, 24); }); }
+      function geoCapullo() { return geoCache("capullo", function () { return new THREE.SphereGeometry(0.34, 24, 18); }); }
+      function geoRocio() { return geoCache("rocio", function () { return new THREE.SphereGeometry(1, 10, 8); }); }
+      function geoEspina() { return geoCache("espina", function () { return new THREE.ConeGeometry(0.022, 0.09, 6); }); }
+      function geoOcta() { return geoCache("octa", function () { return new THREE.OctahedronGeometry(0.32); }); }
+      function geoTallo(hasta) { return geoCache("tallo" + hasta.toFixed(2), function () { var c = new THREE.CatmullRomCurve3([V3(0, 0, 0), V3(0.06, hasta * 0.4, 0.04), V3(-0.05, hasta * 0.75, -0.03), V3(0, hasta, 0)]); return new THREE.TubeGeometry(c, 12, 0.048, 8); }); }
       function geoCil() { if (!cacheGeo.cil) { var g = new THREE.CylinderGeometry(1, 0.7, 1, 6); g.userData.cache = true; cacheGeo.cil = g; } return cacheGeo.cil; }
       function geometriaPetalo(ancho, alto, copa, rizo, semilla) {
         var clave = "pet" + ancho + "-" + alto + "-" + copa + "-" + rizo + "-" + semilla;
@@ -2563,7 +2646,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         /* Capullo EXACTO de flores-3d.html: radio 0.34, 24x18 segmentos.
            Antes usaba geoEsfera() (radio 1): una bola lisa de 2 unidades que
            tapaba los petalos (radio 0.30-0.58) y por eso solo se veia una bola. */
-        var capullo = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 18), new THREE.MeshPhysicalMaterial({ color: pal.centro, roughness: 0.35, clearcoat: 0.7, sheen: 0.8, sheenColor: new THREE.Color("#ffffff") }));
+        var capullo = new THREE.Mesh(geoCapullo(), matCapullo(clavePaleta));
         capullo.scale.set(1, 0.82, 1); capullo.position.y = 0.42; capullo.castShadow = true; rosa.add(capullo);
         var matEst = matSimple("est", { color: 0xffd76a, roughness: 0.5 }), matPol = matSimple("pol", { color: 0xffb400, roughness: 0.7 });
         for (var i = 0; i < 9; i++) {
@@ -2578,7 +2661,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var p0 = new THREE.Mesh(geometriaPetalo(0.42, 0.55, 0.16, 0.05, j + 1), matInt);
           var a0 = (j / 3) * Math.PI * 2 + 0.5;
           p0.position.set(Math.cos(a0) * 0.16, 0.52, Math.sin(a0) * 0.16);
-          p0.rotation.set(-0.25, -a0 + Math.PI, 0.15); p0.castShadow = true; rosa.add(p0);
+          p0.rotation.set(-0.25, -a0 + Math.PI, 0.15); p0.castShadow = false; rosa.add(p0);
         }
         var capas = [
           { n: 5, radio: 0.30, y: 0.38, ancho: 0.55, alto: 0.72, incl: 0.45, copa: 0.20, rizo: 0.16 },
@@ -2592,16 +2675,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             var p = new THREE.Mesh(geometriaPetalo(capa.ancho * ap, capa.alto, capa.copa, capa.rizo, k * 7 + ci * 3 + 1), matCapa);
             p.position.set(Math.cos(aa) * capa.radio * ap, capa.y, Math.sin(aa) * capa.radio * ap);
             p.rotation.order = "YXZ"; p.rotation.y = -aa + Math.PI / 2; p.rotation.x = -capa.incl * ap; p.rotation.z = Math.sin(aa * 3 + ci) * 0.12;
-            p.castShadow = true; p.receiveShadow = true; rosa.add(p);
+            p.castShadow = false; p.receiveShadow = false; rosa.add(p);
           }
         });
         /* Rocio SOBRE los petalos: 16 gotas por rosa, como en flores-3d.html. */
         for (var d = 0; d < 16; d++) {
-          var gota = new THREE.Mesh(new THREE.SphereGeometry(0.02 + aleat(d * 13 + 1) * 0.026, 12, 10), matRocio());
+          var gota = new THREE.Mesh(geoRocio(), matRocio());
           var ag = aleat(d * 7 + 3) * Math.PI * 2;
           var rg = 0.45 + aleat(d * 3 + 5) * 0.35;
+          var radioGota = 0.02 + aleat(d * 13 + 1) * 0.026;
           gota.position.set(Math.cos(ag) * rg, 0.22 + aleat(d * 5 + 9) * 0.42, Math.sin(ag) * rg);
-          gota.scale.y = 0.55; rosa.add(gota);
+          gota.scale.set(radioGota, radioGota * 0.55, radioGota); rosa.add(gota);
         }
         rosa.scale.setScalar(escala || 1);
         return rosa;
@@ -2613,12 +2697,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       function crearTallo(hasta) {
         var curva = new THREE.CatmullRomCurve3([V3(0, 0, 0), V3(0.06, hasta * 0.4, 0.04), V3(-0.05, hasta * 0.75, -0.03), V3(0, hasta, 0)]);
         var grupo = new THREE.Group();
-        var tallo = new THREE.Mesh(new THREE.TubeGeometry(curva, 12, 0.048, 8), matTallo());
+        var tallo = new THREE.Mesh(geoTallo(hasta), matTallo());
         tallo.castShadow = true; grupo.add(tallo);
         var matEsp = matSimple("espina", { color: 0x4a6b2f, roughness: 0.6 });
         for (var i = 0; i < 3; i++) {
           var f = 0.2 + i * 0.3, pto = curva.getPoint(f);
-          var espina = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.09, 6), matEsp);
+          var espina = new THREE.Mesh(geoEspina(), matEsp);
           espina.position.copy(pto); espina.rotation.z = Math.PI / 2.4 + (i % 2 ? 0.5 : -0.4); espina.rotation.y = i * 1.3;
           grupo.add(espina);
         }
@@ -2677,15 +2761,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
            petalos. El rocio ahora va por rosa dentro de crearRosa(). */
         var env = (typeof ENVOLTORIOS !== "undefined" && ENVOLTORIOS[datos.envoltorio]) ? ENVOLTORIOS[datos.envoltorio] : { relleno: "#cfa96f", trazo: "#a97f42" };
         var lz = (typeof LAZOS !== "undefined" && LAZOS[datos.lazo]) ? LAZOS[datos.lazo] : { base: "#c22633", oscuro: "#8f1622" };
-        var papel = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 0.35, 2.4, 24, 1, true), matPapel(env.relleno));
+        var papel = new THREE.Mesh(geoCache("papel1", function () { return new THREE.CylinderGeometry(1.55, 0.35, 2.4, 24, 1, true); }), matPapel(env.relleno));
         papel.position.y = 1.15; papel.castShadow = true; papel.receiveShadow = true; grupo.add(papel);
-        var papel2 = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 0.33, 2.3, 24, 1, true), matPapel(env.trazo));
+        var papel2 = new THREE.Mesh(geoCache("papel2", function () { return new THREE.CylinderGeometry(1.48, 0.33, 2.3, 24, 1, true); }), matPapel(env.trazo));
         papel2.position.y = 1.18; papel2.rotation.y = 0.7; grupo.add(papel2);
         var lazo = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 10, 24), matLazo(lz.base));
         lazo.position.y = 0.55; lazo.rotation.x = Math.PI / 2; grupo.add(lazo);
-        var jarron = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.65, 1.1, 32), new THREE.MeshPhysicalMaterial({ color: 0xd6eef2, roughness: 0.04, transmission: 1.0, thickness: 1.4, ior: 1.5, clearcoat: 1, transparent: true, opacity: 1, envMapIntensity: 1.4 }));
+        var jarron = new THREE.Mesh(geoCache("jarron", function () { return new THREE.CylinderGeometry(0.85, 0.65, 1.1, 32); }), matJarron());
         jarron.position.y = -0.55; grupo.add(jarron);
-        var agua = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.6, 0.55, 32), new THREE.MeshPhysicalMaterial({ color: 0x9fd4d8, roughness: 0.05, transmission: 0.95, thickness: 0.8, ior: 1.33, transparent: true, opacity: 0.85 }));
+        var agua = new THREE.Mesh(geoCache("agua", function () { return new THREE.CylinderGeometry(0.78, 0.6, 0.55, 32); }), matAgua());
         agua.position.y = -0.75; grupo.add(agua);
         return { grupo: grupo, cabezas: cabezas };
       }
@@ -2725,13 +2809,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var m = new THREE.Mesh(geo, mat);
         m.position.set(x || 0, y || 0, z || 0);
         if (sx !== undefined) m.scale.set(sx, sy === undefined ? sx : sy, sz === undefined ? sx : sz);
-        m.castShadow = true; m.receiveShadow = true; return m;
+        m.castShadow = false; m.receiveShadow = false; return m;
       }
-      function esfera(r, mat, x, y, z, sx, sy, sz) { return malla(new THREE.SphereGeometry(r, 32, 24), mat, x, y, z, sx, sy, sz); }
-      function cilindro(rt, rb, h, mat, x, y, z, seg) { return malla(new THREE.CylinderGeometry(rt, rb, h, seg || 28), mat, x, y, z); }
-      function caja(w, h, d, mat, x, y, z) { return malla(new THREE.BoxGeometry(w, h, d), mat, x, y, z); }
-      function cono(r, h, mat, x, y, z, seg) { return malla(new THREE.ConeGeometry(r, h, seg || 28), mat, x, y, z); }
-      function toro(r, t, mat, x, y, z) { return malla(new THREE.TorusGeometry(r, t, 12, 40), mat, x, y, z); }
+      function esfera(r, mat, x, y, z, sx, sy, sz) { return malla(geoEsfera32(), mat, x, y, z, sx === undefined ? r : r * sx, sy === undefined ? r : r * sy, sz === undefined ? r : r * sz); }
+      function cilindro(rt, rb, h, mat, x, y, z, seg) { var s = seg || 28; return malla(geoCache("cil" + rt + "-" + rb + "-" + h + "-" + s, function () { return new THREE.CylinderGeometry(rt, rb, h, s); }), mat, x, y, z); }
+      function caja(w, h, d, mat, x, y, z) { return malla(geoCache("caja" + w + "-" + h + "-" + d, function () { return new THREE.BoxGeometry(w, h, d); }), mat, x, y, z); }
+      function cono(r, h, mat, x, y, z, seg) { var s = seg || 28; return malla(geoCache("cono" + r + "-" + h + "-" + s, function () { return new THREE.ConeGeometry(r, h, s); }), mat, x, y, z); }
+      function toro(r, t, mat, x, y, z) { return malla(geoCache("toro" + r + "-" + t, function () { return new THREE.TorusGeometry(r, t, 12, 40); }), mat, x, y, z); }
       function matC(clave, color, rug, extra) {
         var p = { color: color, roughness: rug === undefined ? 0.55 : rug };
         if (extra) for (var k in extra) p[k] = extra[k];
@@ -2779,7 +2863,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         s.position.set(x, y, z); s.scale.set(1.8 * (esc || 1), 1.8 * (esc || 1), 1); return s;
       }
       function estrella3D(x, y, z, esc, color) {
-        var o = malla(new THREE.OctahedronGeometry(0.32), matC("estrella-" + (color || "oro"), color || 0xffd76e, 0.2, { emissive: color || 0xffd76e, emissiveIntensity: 0.9 }), x, y, z, esc || 1);
+        var o = malla(geoOcta(), matC("estrella-" + (color || "oro"), color || 0xffd76e, 0.2, { emissive: color || 0xffd76e, emissiveIntensity: 0.9 }), x, y, z, esc || 1);
         return o;
       }
       /* ---------- Escenas exclusivas (cada una: grupo + heroes para camaras) ---------- */
@@ -2883,7 +2967,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var pila = new THREE.Group();
           pila.add(cilindro(0.7, 0.45, 1.2, matC("pila-piedra", 0xd8d2c4, 0.7), 0, 0.6, 0));
           pila.add(cilindro(0.85, 0.85, 0.25, matC("pila-borde", 0xd8d2c4, 0.7), 0, 1.3, 0));
-          pila.add(cilindro(0.75, 0.75, 0.08, matC("pila-agua", 0x7fb8ff, 0.1, { transmission: 0.7, transparent: true, opacity: 0.9 }), 0, 1.42, 0));
+          pila.add(cilindro(0.75, 0.75, 0.08, matC("pila-agua", 0x7fb8ff, 0.1, { transparent: true, opacity: 0.9 }), 0, 1.42, 0));
           heroe(pila, 0, -0.9, 0, 1.1, "rosa");
           var paloma = new THREE.Group();
           paloma.add(esfera(0.4, matC("paloma", 0xffffff, 0.6), 0, 0, 0, 1.2, 0.9, 1));
@@ -2904,7 +2988,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         } else if (tipo === "pesaj") {
           base(-1.1, 0x123c2b);
           var copa = new THREE.Group();
-          copa.add(cilindro(0.4, 0.25, 0.7, matC("copa-vino", 0x9d2246, 0.1, { transmission: 0.6, transparent: true, opacity: 0.9 }), 0, 1.4, 0));
+          copa.add(cilindro(0.4, 0.25, 0.7, matC("copa-vino", 0x9d2246, 0.1, { transparent: true, opacity: 0.9 }), 0, 1.4, 0));
           copa.add(cilindro(0.08, 0.08, 0.8, matC("copa-tallo", 0xf4c95d, 0.2, { metalness: 0.7 }), 0, 0.7, 0));
           heroe(copa, -0.9, -0.9, 0.2, 1.1, "rosa");
           var matza = caja(1.0, 0.08, 0.7, matC("matza", 0xe8d9a8, 0.8), 0.9, -0.2, 0.4); heroe(matza, 0.9, -0.2, 0.4, 1, "rosa");
@@ -2915,7 +2999,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var manzana = esfera(0.65, matC("manzana", 0xc2182e, 0.25, { clearcoat: 0.8 }), -0.9, 0.2, 0.2, 1, 0.95, 1);
           heroe(manzana, -0.9, 0.2, 0.2, 1.1, "rosa");
           var miel = new THREE.Group();
-          miel.add(cilindro(0.45, 0.45, 0.8, matC("miel", 0xe8a83e, 0.2, { transmission: 0.5, transparent: true, opacity: 0.95 }), 0, 0.4, 0));
+          miel.add(cilindro(0.45, 0.45, 0.8, matC("miel", 0xe8a83e, 0.2, { transparent: true, opacity: 0.95 }), 0, 0.4, 0));
           miel.add(cilindro(0.5, 0.5, 0.12, matC("miel-tapa", 0xf4c95d, 0.3, { metalness: 0.6 }), 0, 0.85, 0));
           heroe(miel, 0.9, -0.9, 0.3, 1.1, "rosa");
           var shofar = toro(0.5, 0.14, matC("shofar", 0xe8d9a8, 0.6), 0, 2.2, -0.8); shofar.rotation.x = 0.6; heroe(shofar, 0, 2.2, -0.8, 1, "rosa");
@@ -3014,7 +3098,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           for (var bi = 0; bi < 5; bi++) grupo.add(caja(0.28, 0.2, 0.02, matC("bandera" + bi, [0xff5c6e, 0xf4c95d, 0x7fd4ff, 0x9ef0a0, 0xffffff][bi], 0.6), -1.0 + bi * 0.5, 2.6, 0.8));
         } else if (tipo === "songkran") {
           base(-1.1, 0x123c2b);
-          var aguaD = cilindro(1.6, 1.6, 0.15, matC("agua-song", 0x7fd4ff, 0.1, { transmission: 0.5, transparent: true, opacity: 0.85 }), 0, -0.85, 0, 28); grupo.add(aguaD);
+          var aguaD = cilindro(1.6, 1.6, 0.15, matC("agua-song", 0x7fd4ff, 0.1, { transparent: true, opacity: 0.85 }), 0, -0.85, 0, 28); grupo.add(aguaD);
           var loto2 = new THREE.Group();
           for (var l2i = 0; l2i < 8; l2i++) { var p2 = new THREE.Mesh(geometriaPetalo(0.45, 0.65, 0.18, 0.2, l2i + 1), matPetalo("rosa", 0.4)); var a3 = (l2i / 8) * Math.PI * 2; p2.position.set(Math.cos(a3) * 0.3, 0.15, Math.sin(a3) * 0.3); p2.rotation.set(-0.9, -a3 + Math.PI / 2, 0); loto2.add(p2); }
           heroe(loto2, 0, -0.7, 0, 1.1, "rosa");
@@ -3088,7 +3172,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           relojN.add(caja(0.07, 0.45, 0.06, matC("relojN-ag2", 0x1a1a1a, 0.5), 0.12, 0, 0.12));
           heroe(relojN, 0, 1.2, -0.8, 1.1, "rosa");
           for (var coi = 0; coi < 2; coi++) {
-            var copa = cilindro(0.28, 0.12, 0.9, matC("copa-champ", 0xdff2ff, 0.1, { transmission: 0.6, transparent: true, opacity: 0.9 }), -0.8 + coi * 1.6, -0.4, 0.7);
+            var copa = cilindro(0.28, 0.12, 0.9, matC("copa-champ", 0xdff2ff, 0.1, { transparent: true, opacity: 0.9 }), -0.8 + coi * 1.6, -0.4, 0.7);
             heroe(copa, -0.8 + coi * 1.6, -0.4, 0.7, 1, "rosa");
           }
         } else if (tipo === "halloween") {
@@ -3281,15 +3365,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           extras.push(function (dt, t) { arr.forEach(function (sp) { sp.position.y += 0.16 * dt; var cyc = (sp.position.y - sp.userData.y0) / 2.2; if (cyc > 1) { sp.position.y = sp.userData.y0; cyc = 0; } var e2 = sp.userData.base * (1 + cyc * 1.6); sp.scale.set(e2, e2, 1); sp.material.opacity = 0.13 * (1 - cyc) + 0.02; sp.position.x += Math.sin(t * 0.5 + sp.userData.f) * 0.002; }); });
           return arr;
         }
+        function matGlobo(hex) { var k = "globo" + hex; if (!cacheMat[k]) cacheMat[k] = new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.15, envMapIntensity: 0.9 }); return cacheMat[k]; }
         function globos(n) {
           var cols = [0xff5c8a, 0xf4c95d, 0x7fd4ff, 0x9ef0a0, 0xc3aef0];
           var arr = [];
           for (var i = 0; i < n; i++) {
             var g = new THREE.Group();
-            var mat = new THREE.MeshPhysicalMaterial({ color: cols[i % cols.length], roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.15, envMapIntensity: 0.9 });
-            var cuerpo = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 18), mat); cuerpo.scale.set(1, 1.2, 1); cuerpo.castShadow = true; g.add(cuerpo);
-            var nudo = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.14, 8), mat); nudo.position.y = -0.45; nudo.rotation.x = Math.PI; g.add(nudo);
-            var hilo = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.9, 4), new THREE.MeshBasicMaterial({ color: 0xdddddd })); hilo.position.y = -0.95; g.add(hilo);
+            var colG = cols[i % cols.length];
+            var mat = matGlobo(colG);
+            var cuerpo = new THREE.Mesh(geoEsfera32(), mat); cuerpo.scale.set(0.34, 0.41, 0.34); g.add(cuerpo);
+            var nudo = new THREE.Mesh(geoCache("conoNudo", function () { return new THREE.ConeGeometry(0.07, 0.14, 8); }), mat); nudo.position.y = -0.45; nudo.rotation.x = Math.PI; g.add(nudo);
+            var hilo = new THREE.Mesh(geoCache("hiloGlobo", function () { return new THREE.CylinderGeometry(0.006, 0.006, 0.9, 4); }), matSimple("hiloGlobo", { color: 0xdddddd })); hilo.position.y = -0.95; g.add(hilo);
             g.position.set((aleat(i + 3) - 0.5) * 7, 1.5 + aleat(i + 40) * 4, (aleat(i + 80) - 0.5) * 4);
             g.userData = { f: aleat(i + 11) * 6.28, y0: g.position.y };
             grupo.add(g); arr.push(g);
@@ -3491,7 +3577,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         inst.scene.remove(inst.anim.grupo);
         inst.anim.grupo.traverse(function (n) {
           if (n.geometry && !n.geometry.userData.cache) n.geometry.dispose();
-          if (n.material && n.material.map !== texSuave() && n.material.dispose && !n.material.userData) { /* materiales de sprites: se comparten por textura, no se liberan aquí */ }
+          /* Los sprites y puntos crean un material propio por elemento en cada
+             reconstrucción; si no se liberan, se acumulan programas en la GPU. */
+          if ((n.isSprite || n.isPoints || n.isInstancedMesh) && n.material && n.material.dispose) { try { n.material.dispose(); } catch (e) {} }
         });
         inst.anim = null;
       }
@@ -3519,14 +3607,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var foco = document.createElement("div"); foco.className = "foco";
         var carg = document.createElement("div"); carg.className = "cargando3d"; carg.textContent = "Cargando el ramo 3D…";
         var renderer;
-        try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+        try { renderer = new THREE.WebGLRenderer({ antialias: !ES_MOVIL, alpha: true, powerPreference: "low-power" }); }
         catch (e) { fallo = true; return null; }
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_CAP));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        /* Sombras: apagadas en móvil y con mapa de 512 en PC. El pase de sombras
+           PCFSoft a 1024 con cientos de emisores era uno de los costes mayores. */
+        renderer.shadowMap.enabled = !ES_MOVIL;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
         cont.appendChild(renderer.domElement); cont.appendChild(foco); cont.appendChild(carg);
         wrap.innerHTML = ""; wrap.appendChild(cont);
         var scene = new THREE.Scene();
@@ -3536,7 +3626,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         camera.position.set(0, 3.4, 9.5);
         scene.add(new THREE.HemisphereLight(0xfff3e0, 0x33402e, 0.5));
         var clave = new THREE.DirectionalLight(0xffe0ae, 3.6); clave.position.set(4, 7, 5);
-        clave.castShadow = true; clave.shadow.mapSize.set(1024, 1024);
+        clave.castShadow = !ES_MOVIL; clave.shadow.mapSize.set(512, 512);
         clave.shadow.camera.left = -6; clave.shadow.camera.right = 6; clave.shadow.camera.top = 7; clave.shadow.camera.bottom = -4;
         clave.shadow.radius = 4; clave.shadow.bias = -0.0004; scene.add(clave);
         var borde = new THREE.DirectionalLight(0xf4c95d, 2.1); borde.position.set(-5, 4, -6); scene.add(borde);
@@ -3730,7 +3820,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             inst.bokeh.rotation.y = t * 0.02;
           }
         }
-        if (inst.anim && inst.anim.actualizar && !REDUCIDO) inst.anim.actualizar(dt, t);
+        if (inst.anim && inst.anim.actualizar && !REDUCIDO) {
+          inst._animN = (inst._animN || 0) + 1;
+          if (!ES_MOVIL || inst._animN % 2 === 1) inst.anim.actualizar(ES_MOVIL ? dt * 2 : dt, t);
+        }
         var distCam = inst.camera.position.distanceTo(cam.tgt);
         var nieblaObj = THREE.MathUtils.clamp(THREE.MathUtils.mapLinear(distCam, 2, 10, 0.042, 0.014), 0.012, 0.045);
         inst.scene.fog.density += (nieblaObj - inst.scene.fog.density) * 0.03;
@@ -3746,6 +3839,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (dtEMA > 0.045 && !window.__calidadBaja3D) {
           window.__calidadBaja3D = true;
           instancias.forEach(function (ins) { try { ins.renderer.setPixelRatio(1); } catch (e) {} });
+        }
+        /* 2º nivel: si sigue por debajo de ~16 fps, se quitan las sombras
+           (apagar la luz que proyecta evita el pase de sombras entero). */
+        if (dtEMA > 0.06 && !window.__calidadBaja2) {
+          window.__calidadBaja2 = true;
+          instancias.forEach(function (ins) { try { if (ins.claveLuz) ins.claveLuz.castShadow = false; } catch (e) {} });
         }
         if (document.hidden || window.__pausa3D) return;
         var t = reloj.elapsedTime;
@@ -4564,8 +4663,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       pintarWizard();
       var base = location.href.split("?")[0].split("#")[0];
       enlaceActual = base + "?c=" + codificar(estado);
-      dibujarQR($("qr"), enlaceActual, 168);
+      programarQR(enlaceActual);
       $("qr-box").hidden = !$("qr").dataset.ok;
+    }
+    /* El QR se regeneraba en cada tecla al escribir: qrcode() + canvas de 640 px
+       en cada input congelaba la escritura. Ahora solo se redibuja 350 ms
+       después de dejar de escribir, y solo si el enlace cambió. */
+    var __qrTimer = null, __qrUltimo = "";
+    function programarQR(texto) {
+      if (texto === __qrUltimo) return;
+      __qrUltimo = texto;
+      if (__qrTimer) clearTimeout(__qrTimer);
+      __qrTimer = setTimeout(function () {
+        __qrTimer = null;
+        try { dibujarQR($("qr"), texto, 168); var q = $("qr"); if (q) $("qr-box").hidden = !q.dataset.ok; } catch (e) {}
+      }, 350);
     }
     function dibujarQR(canvas, texto, tamCss) {
       if (!canvas || typeof qrcode === "undefined") { if (canvas) canvas.dataset.ok = ""; return; }
