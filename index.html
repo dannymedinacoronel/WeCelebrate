@@ -359,7 +359,20 @@
       #btn-atras:disabled { opacity: .35; }
       .wpaso { min-width: 0; flex: 1 1 0; padding: 9px 2px; font-size: .78rem; }
       .wpaso span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      #camaras-preview { display: none !important; }
+      /* Cámaras en la vista previa: antes estaban ocultas con display:none,
+         así que los botones no existían y solo quedaba el desplegable, y el
+         desplegable no reflejaba los cambios de los botones de otras vistas. */
+      #camaras-preview { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; margin: 10px 6px 0; padding-bottom: 2px; }
+      #camaras-preview::-webkit-scrollbar { display: none; }
+      #camaras-preview .chip { flex: 0 0 auto; min-height: 48px; }
+      #camaras-preview .cam-rotulo { flex: 0 0 auto; align-self: center; }
+      .panel h2 .num.num-largo { width: auto; min-width: 28px; padding: 0 7px; border-radius: 999px; font-size: .8rem; }
+      /* Aviso discreto de borrador restaurado */
+      .banner-borrador { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--card); border: 1.5px solid var(--oro); border-radius: 16px; padding: 12px 14px; margin: 0 0 14px; box-shadow: 0 8px 24px rgba(33,29,23,.12); }
+      .banner-borrador[hidden] { display: none; }
+      .banner-borrador .bb-texto { flex: 1 1 220px; font-weight: 600; font-size: .95rem; color: var(--ink); }
+      .banner-borrador .btn { min-height: 48px; }
+      .banner-borrador .chip { min-height: 48px; }
       .cam-select-box { display: flex; align-items: center; gap: 10px; margin: 10px 6px 0; font-weight: 700; font-size: .9rem; }
       .cam-select-box select { flex: 1; min-width: 0; min-height: 48px; font-size: 1rem; }
       .mas-personalizar { margin-top: 14px; }
@@ -619,7 +632,7 @@
         .col-preview .panel { padding: 10px; margin-bottom: 10px; }
         .col-preview .ramo3d { aspect-ratio: 16 / 10; max-height: 250px; }
         .col-preview #t-previa { font-size: 1.15rem; }
-        .col-preview .camaras .chip { min-height: 44px; }
+        .col-preview .camaras .chip { min-height: 48px; }
         .wizard-pasos { margin: 0 -4px; padding: 0 4px 2px; }
         .catalogo { max-height: 260px; }
       }
@@ -712,7 +725,7 @@
       /* ---------- Cámaras de cine ---------- */
       .camaras { margin-top: 10px; align-items: center; }
       .camaras .cam-rotulo { font-weight: 800; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; opacity: .85; margin-right: 2px; }
-      .camaras .chip { min-height: 38px; padding: 7px 13px; font-size: .85rem; background: rgba(0,0,0,.28); border-color: rgba(255,248,236,.4); color: #fff8ec; }
+      .camaras .chip { min-height: 48px; padding: 10px 14px; font-size: .85rem; background: rgba(0,0,0,.28); border-color: rgba(255,248,236,.4); color: #fff8ec; }
       .camaras .chip[aria-pressed="true"] { background: var(--e-accent, #eec25e); border-color: var(--e-accent, #eec25e); color: #2a1c05; }
       .camaras-claro .chip { background: var(--card); border-color: var(--line); color: var(--ink); }
       .camaras-claro .chip[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
@@ -976,6 +989,12 @@
         <p class="paso-ahora" id="paso-ahora" aria-live="polite"></p>
       </nav>
 
+      <div id="banner-borrador" class="banner-borrador" hidden>
+        <span class="bb-texto" data-i18n="borradorSeguir">Seguimos donde lo dejaste: tu tarjeta está guardada en este navegador.</span>
+        <button type="button" class="btn btn-primario" id="btn-borrador-seguir" data-i18n="borradorBtnSeguir">Seguir</button>
+        <button type="button" class="chip" id="btn-borrador-nuevo" data-i18n="borradorBtnNuevo">Empezar de nuevo</button>
+      </div>
+
       <div class="layout">
         <div class="col-form">
           <section class="panel tab-panel" id="panel-tipo" data-paso="1" aria-labelledby="t-tipo">
@@ -1077,7 +1096,7 @@
           </section>
 
           <section class="panel tab-panel" id="panel-ramo" data-paso="2" aria-labelledby="t-ramo">
-            <h2 id="t-ramo"><span class="num">2</span><span data-i18n="sec2">El ramo</span></h2>
+            <h2 id="t-ramo"><span class="num num-largo">2.1</span><span data-i18n="sec2">El ramo</span></h2>
             <p class="ayuda" data-i18n="sec2ayuda">Toca un color y «Añadir» para poner flores en el ramo, hasta 12. Cada flor dice algo: fíjate en su significado.</p>
             <div style="margin-bottom:6px;">
               <button type="button" class="chip" id="btn-ramo-sugerido"></button>
@@ -1102,7 +1121,7 @@
 
           <details class="grupo mas-personalizar tab-panel" id="mas-personalizar" data-paso="2"><summary data-i18n3="personalizarMas">Personalizar más</summary>
           <section class="panel tab-panel" id="panel-presentacion" data-paso="2" aria-labelledby="t-presentacion">
-            <h2 id="t-presentacion"><span class="num">2</span><span data-i18n="sec3">Presentación</span></h2>
+            <h2 id="t-presentacion"><span class="num num-largo">2.2</span><span data-i18n="sec3">Presentación</span></h2>
             <label class="campo" data-i18n3="modelos">Modelos listos en 1 clic</label>
             <p class="ayuda" data-i18n3="modelosAyuda">Cada modelo trae sus flores, colores, luz, efecto y música. Después puedes cambiar lo que quieras.</p>
             <div class="modelos" id="modelos" role="group"></div>
@@ -1115,9 +1134,10 @@
             <div class="rejilla-opciones" id="marcos" role="group"></div>
             </details>
           </section>
+          </details>
 
           <section class="panel tab-panel" id="panel-escena-visual" data-paso="2" aria-labelledby="t-visual">
-            <h2 id="t-visual"><span class="num">2</span><span>Fondo y efectos</span></h2>
+            <h2 id="t-visual"><span class="num num-largo">2.3</span><span>Fondo y efectos</span></h2>
             <p class="ayuda">El fondo y los efectos de la escena 3D. Se ven en vivo en la vista previa.</p>
             <label class="campo" data-i18n3="fondo">Fondo de la escena</label>
             <div class="rejilla-opciones" id="fondos" role="group"></div>
@@ -1126,7 +1146,6 @@
             <label class="campo" data-i18n3="efectosExtra">Efectos extra (se pueden combinar)</label>
             <div class="chips" id="efectos-extra" role="group"></div>
           </section>
-          </details>
 
           <section class="panel tab-panel" id="panel-ambiente" data-paso="4" aria-labelledby="t-ambiente">
             <h2 id="t-ambiente"><span class="num">4</span><span>Música y voz</span></h2>
@@ -1515,7 +1534,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       toca: "Toca el sello para abrir tu tarjeta", verDeNuevo: "Ver de nuevo", teHaGustado: "¿Te ha gustado?", creaTuya: "Crea tu propia tarjeta gratis", cerrar: "Cerrar",
       si: "¡Sí!", no: "No", haDichoSi: "¡Ha dicho que SÍ!", barraAmor: "Barra de amor",
       compartirTexto: "Te he preparado una tarjeta especial con WeCelebrate. Ábrela aquí: ",
-      confHola: "¡Hola! Confirmo mi asistencia", confGracias: "¡Gracias por la invitación!", firmadoPor: "Con cariño, firman", vestimenta: "Código de vestimenta (opcional)", vestimentaPh: "Ej.: Elegante, informal, de blanco…", agenda: "Programa del evento (opcional)", agendaAyuda: "Una línea por momento, con la hora al principio. Ej.: 19:00 Bienvenida · 20:00 Cena · 22:00 Fiesta.", agendaPh: "19:00 Bienvenida\n20:00 Cena\n22:00 Fiesta", foto: "Foto de la invitación (opcional)", fotoAyuda: "Pega el enlace de una foto (una imagen pública). Se verá grande en la invitación, encima del programa.", rsvpTitulo: "¿Vienes a la fiesta?", rsvpSi: "¡Sí, voy!", rsvpNo: "No puedo", rsvpQuizas: "Quizás", rsvpGracias: "¡Gracias! Tu respuesta está guardada.", rsvpAcompanantes: "Acompañantes", anadirCalendario: "Añadir al calendario", comoLlegar: "Cómo llegar", invRapida: "Invitación en 1 minuto", invRapidaAyuda: "Lo esencial, nada más: elige la ocasión, pon fecha, lugar y a quién va. El ramo, la música y los detalles ya vienen puestos; puedes afinarlos después.", invRapidaBtn: "Crear mi invitación →", invRapidaNota: "Te llevará al paso final con la vista previa lista: compártela por WhatsApp en 1 clic.", fechaManana: "Mañana", fechaSabado: "Este sábado", fechaViernes: "Próximo viernes", programa: "Programa", dressCode: "Vestimenta", rsvpEnviar: "Enviar mi respuesta por WhatsApp", rsvpMiRespuesta: "Mi respuesta a tu invitación",
+      confHola: "¡Hola! Confirmo mi asistencia", confGracias: "¡Gracias por la invitación!", firmadoPor: "Con cariño, firman", vestimenta: "Código de vestimenta (opcional)", vestimentaPh: "Ej.: Elegante, informal, de blanco…", agenda: "Programa del evento (opcional)", agendaAyuda: "Una línea por momento, con la hora al principio. Ej.: 19:00 Bienvenida · 20:00 Cena · 22:00 Fiesta.", agendaPh: "19:00 Bienvenida\n20:00 Cena\n22:00 Fiesta", foto: "Foto de la invitación (opcional)", fotoAyuda: "Pega el enlace de una foto (una imagen pública). Se verá grande en la invitación, encima del programa.", rsvpTitulo: "¿Vienes a la fiesta?", rsvpSi: "¡Sí, voy!", rsvpNo: "No puedo", rsvpQuizas: "Quizás", rsvpGracias: "¡Gracias! Tu respuesta está guardada.", rsvpAcompanantes: "Acompañantes", anadirCalendario: "Añadir al calendario", comoLlegar: "Cómo llegar", invRapida: "Invitación en 1 minuto", invRapidaAyuda: "Lo esencial, nada más: elige la ocasión, pon fecha, lugar y a quién va. El ramo, la música y los detalles ya vienen puestos; puedes afinarlos después.", invRapidaBtn: "Crear mi invitación →", invRapidaNota: "Te llevará al paso final con la vista previa lista: compártela por WhatsApp en 1 clic.", fechaManana: "Mañana", fechaSabado: "Este sábado", fechaViernes: "Próximo viernes", programa: "Programa", dressCode: "Vestimenta", rsvpEnviar: "Enviar mi respuesta por WhatsApp", rsvpMiRespuesta: "Mi respuesta a tu invitación", borradorSeguir: "Seguimos donde lo dejaste: tu tarjeta está guardada en este navegador.", borradorBtnSeguir: "Seguir", borradorBtnNuevo: "Empezar de nuevo", borradorNuevoConfirmar: "¿Borrar tu tarjeta guardada y empezar de cero?",
       verMapa: "Ver en el mapa", escucharLista: "Escuchar la lista", sugerirCancion: "Sugerir una canción", sugerirTxt: "Te sugiero esta canción para la fiesta: ",
       avisarSi: "¡He dicho que SÍ a tu pregunta! ", seAbreEl: "Esta tarjeta se abre el", aunNo: "Aún no se puede abrir. Faltan",
       frasesNo: ["¿Seguro?", "¿De verdad?", "Piénsalo otra vez…", "Mira que me pongo triste", "Te preparo tu plato favorito…", "¿Ni por un ramo de flores?", "El botón bueno es el otro", "Última oportunidad de decir que sí…"] },
@@ -1545,7 +1564,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       toca: "Tap the seal to open your card", verDeNuevo: "Watch again", teHaGustado: "Did you like it?", creaTuya: "Create your own free card", cerrar: "Close",
       si: "Yes!", no: "No", haDichoSi: "They said YES!", barraAmor: "Love meter",
       compartirTexto: "I made you a special card with WeCelebrate. Open it here: ",
-      confHola: "Hi! I confirm my attendance", confGracias: "Thanks for the invitation!", vestimenta: "Dress code (optional)", vestimentaPh: "E.g.: Smart, casual, all white…", agenda: "Event schedule (optional)", agendaAyuda: "One line per moment, starting with the time. E.g.: 7 pm Welcome · 8 pm Dinner · 10 pm Party.", agendaPh: "7 pm Welcome\n8 pm Dinner\n10 pm Party", foto: "Invitation photo (optional)", fotoAyuda: "Paste the link of a photo (a public image). It will show large on the invitation, above the schedule.", rsvpTitulo: "Are you coming?", rsvpSi: "Yes, I'm coming!", rsvpNo: "I can't", rsvpQuizas: "Maybe", rsvpGracias: "Thank you! Your answer is saved.", rsvpAcompanantes: "Guests", anadirCalendario: "Add to calendar", comoLlegar: "How to get there", invRapida: "Invitation in 1 minute", invRapidaAyuda: "Just the essentials: pick the occasion, set date, place and who it is for. Bouquet, music and details are already set; you can fine-tune them later.", invRapidaBtn: "Create my invitation →", invRapidaNota: "It takes you to the final step with the preview ready: share it on WhatsApp in 1 tap.", fechaManana: "Tomorrow", fechaSabado: "This Saturday", fechaViernes: "Next Friday", programa: "Schedule", dressCode: "Dress code", rsvpEnviar: "Send my answer on WhatsApp", rsvpMiRespuesta: "My answer to your invitation", firmadoPor: "With love, signed by",
+      confHola: "Hi! I confirm my attendance", confGracias: "Thanks for the invitation!", vestimenta: "Dress code (optional)", vestimentaPh: "E.g.: Smart, casual, all white…", agenda: "Event schedule (optional)", agendaAyuda: "One line per moment, starting with the time. E.g.: 7 pm Welcome · 8 pm Dinner · 10 pm Party.", agendaPh: "7 pm Welcome\n8 pm Dinner\n10 pm Party", foto: "Invitation photo (optional)", fotoAyuda: "Paste the link of a photo (a public image). It will show large on the invitation, above the schedule.", rsvpTitulo: "Are you coming?", rsvpSi: "Yes, I'm coming!", rsvpNo: "I can't", rsvpQuizas: "Maybe", rsvpGracias: "Thank you! Your answer is saved.", rsvpAcompanantes: "Guests", anadirCalendario: "Add to calendar", comoLlegar: "How to get there", invRapida: "Invitation in 1 minute", invRapidaAyuda: "Just the essentials: pick the occasion, set date, place and who it is for. Bouquet, music and details are already set; you can fine-tune them later.", invRapidaBtn: "Create my invitation →", invRapidaNota: "It takes you to the final step with the preview ready: share it on WhatsApp in 1 tap.", fechaManana: "Tomorrow", fechaSabado: "This Saturday", fechaViernes: "Next Friday", programa: "Schedule", dressCode: "Dress code", rsvpEnviar: "Send my answer on WhatsApp", rsvpMiRespuesta: "My answer to your invitation", borradorSeguir: "Picking up where you left off: your card is saved in this browser.", borradorBtnSeguir: "Continue", borradorBtnNuevo: "Start over", borradorNuevoConfirmar: "Delete your saved card and start from scratch?", firmadoPor: "With love, signed by",
       verMapa: "See on the map", escucharLista: "Listen to the playlist", sugerirCancion: "Suggest a song", sugerirTxt: "I suggest this song for the party: ",
       avisarSi: "I said YES to your question! ", seAbreEl: "This card opens on", aunNo: "It can't be opened yet. Time left:",
       frasesNo: ["Are you sure?", "Really?", "Think again…", "You'll make me sad", "I'll cook your favourite dish…", "Not even for a bouquet?", "The good button is the other one", "Last chance to say yes…"] },
@@ -4310,6 +4329,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var id = inst.wrap.closest("#experiencia") ? "camaras-exp" : (inst.wrap.closest("#escaparate") ? "camaras-show" : "camaras-preview");
         var cont = document.getElementById(id); if (!cont) return;
         Array.prototype.forEach.call(cont.querySelectorAll("[data-cam]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-cam") === clave ? "true" : "false"); });
+        /* El desplegable de la vista previa refleja la cámara activa: antes
+           quedaba desincronizado cuando se tocaba un botón. */
+        var sc = document.getElementById("sel-camara"); if (sc && id === "camaras-preview") sc.value = clave;
       }
       function destinoCamara(inst, clave) {
         var c = { pos: V3(0, 3.4, 9.5), tgt: V3(0, 2.1, 0) };
@@ -4640,6 +4662,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             var raiz = document.getElementById(par[1]);
             if (!raiz || !window.Ramo3D) return;
             if (def[0] === "tour") Ramo3D.cineEn(raiz); else Ramo3D.fijarCamaraEn(raiz, def[0]);
+            var sc2 = document.getElementById("sel-camara"); if (sc2) sc2.value = def[0];
           });
           cont.appendChild(b);
         });
@@ -5750,6 +5773,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       pasoActual = Math.max(1, Math.min(6, n));
       reanudar3D();
       pintarWizard();
+      programarAutoGuardado();
       var dest = PASOS_META[pasoActual - 1].destino;
       var el = dest ? $(dest) : document.querySelector(".col-preview");
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -5910,7 +5934,98 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var base = location.href.split("?")[0].split("#")[0];
       enlaceActual = base + "?c=" + codificar(estado);
       programarQR(enlaceActual);
+      programarAutoGuardado();
       $("qr-box").hidden = !$("qr").dataset.ok;
+    }
+    /* ---------- Borrador automático: seguir donde estabas ----------
+       Antes solo se guardaba un borrador al ir a Spotify (y solo 1 h, y
+       sin varios campos). Ahora cada cambio se guarda solo, 300 ms
+       después de dejar de escribir, en localStorage + sessionStorage,
+       con el paso, el idioma y TODOS los campos. Al recargar, cerrar el
+       navegador, cambiar de pestaña o perder la conexión, al volver se
+       restaura el borrador y se vuelve al mismo paso.
+       El borrador es SOLO local: nunca viaja en el enlace ?c= y nunca
+       se restaura al abrir una tarjeta recibida. Al compartir por
+       WhatsApp se marca como completado y ya no se restaura. La clave
+       de ElevenLabs NO se guarda nunca (es un secreto). */
+    var BORRADOR_AUTO_CLAVE = "wec_borrador_auto";
+    var BORRADOR_AUTO_MAX_MS = 30 * 24 * 60 * 60 * 1000;
+    var __autoTimer = null, __borradorCompletado = false;
+    function esTarjetaRecibida() { try { return !!new URLSearchParams(location.search).get("c"); } catch (e) { return false; } }
+    var BORRADOR_AUTO_INPUTS = ["in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-fecha", "in-lugar", "in-vestimenta", "in-agenda", "in-foto", "in-playlist", "in-apertura", "in-firmas", "in-canciones", "in-memoria", "in-spotify", "in-spotify-buscar", "in-spotify-clientid", "buscar-ocasion", "q-evento", "q-fecha", "q-lugar", "q-para"];
+    function guardarBorradorAuto() {
+      try {
+        if (esTarjetaRecibida()) return;
+        var est = document.getElementById("estudio");
+        if (est && est.style.display === "none") return;
+        if (typeof recolectar === "function") recolectar();
+        var inputs = {};
+        BORRADOR_AUTO_INPUTS.forEach(function (id) { var el = $(id); if (el) inputs[id] = el.value; });
+        inputs.pistas = Array.prototype.map.call(document.querySelectorAll(".pista-in"), function (i) { return i.value; });
+        inputs.juego = $("sel-juego") ? $("sel-juego").value : "";
+        inputs.filtroMes = $("filtro-mes") ? $("filtro-mes").value : "0";
+        var datos = { v: 2, guardado: Date.now(), completado: __borradorCompletado, estado: estado, inputs: inputs, paso: (typeof pasoActual === "number" && pasoActual >= 1 && pasoActual <= 6) ? pasoActual : 1, idioma: idioma };
+        var txt = JSON.stringify(datos);
+        try { localStorage.setItem(BORRADOR_AUTO_CLAVE, txt); } catch (e) {}
+        try { sessionStorage.setItem(BORRADOR_AUTO_CLAVE, txt); } catch (e) {}
+      } catch (e) {}
+    }
+    function programarAutoGuardado() { if (__autoTimer) clearTimeout(__autoTimer); __autoTimer = setTimeout(guardarBorradorAuto, 300); }
+    function leerBorradorAuto() {
+      var raw = "";
+      try { raw = localStorage.getItem(BORRADOR_AUTO_CLAVE) || sessionStorage.getItem(BORRADOR_AUTO_CLAVE) || ""; } catch (e) {}
+      if (!raw) return null;
+      try { var d = JSON.parse(raw); if (!d || typeof d !== "object" || !d.estado) return null; if (d.completado) return null; if (d.guardado && Date.now() - d.guardado > BORRADOR_AUTO_MAX_MS) return null; return d; } catch (e) { return null; }
+    }
+    function limpiarBorradorAuto() { try { localStorage.removeItem(BORRADOR_AUTO_CLAVE); } catch (e) {} try { sessionStorage.removeItem(BORRADOR_AUTO_CLAVE); } catch (e) {} }
+    function borradorTieneContenido(d) {
+      if (!d || !d.estado) return false;
+      var e = d.estado, nDef = 8;
+      try { nDef = preset("rojo").length; } catch (err) {}
+      var inp = d.inputs || {};
+      return !!(d.paso > 1 || e.para || e.mensaje || e.de || e.evento || e.fecha || e.lugar || e.ocasion !== "navidad" || e.modo !== "felicitacion" || (e.flores && e.flores.length !== nDef) || inp["in-spotify-buscar"] || inp["q-evento"] || inp["q-lugar"] || inp["q-para"]);
+    }
+    function aplicarBorradorAuto(d) {
+      try {
+        if (d.idioma && LANGS.indexOf(d.idioma) >= 0) idioma = d.idioma;
+        estado = sanear(d.estado);
+        var inputs = d.inputs || {};
+        Object.keys(inputs).forEach(function (id) {
+          if (id === "pistas" || id === "juego" || id === "filtroMes") return;
+          var el = $(id); if (el) el.value = inputs[id];
+        });
+        if (inputs.juego && $("sel-juego")) $("sel-juego").value = inputs.juego;
+        if (Array.isArray(inputs.pistas)) { var ps = document.querySelectorAll(".pista-in"); for (var i = 0; i < ps.length && i < inputs.pistas.length; i++) ps[i].value = inputs.pistas[i]; }
+        if (inputs.filtroMes && $("filtro-mes")) { $("filtro-mes").value = inputs.filtroMes; filtroMes = parseInt(inputs.filtroMes, 10) || 0; }
+        /* Sincronizar interruptores, modo y paneles con el estado restaurado:
+           antes solo se restauraba el estado y los interruptores quedaban
+           en su posición por defecto aunque el estado dijera otra cosa. */
+        var swM = $("sw-musica"); if (swM) swM.setAttribute("aria-checked", estado.musica ? "true" : "false");
+        var swC = $("sw-cadena"); if (swC) { swC.setAttribute("aria-checked", estado.cadena ? "true" : "false"); $("campos-cadena").hidden = !estado.cadena; }
+        $("campos-pistas").hidden = estado.juego !== "tesoro";
+        $("campos-invitacion").hidden = estado.modo !== "invitacion";
+        $("campos-pregunta").hidden = estado.modo !== "pregunta";
+        $("modo-felicitacion").setAttribute("aria-pressed", estado.modo === "felicitacion" ? "true" : "false");
+        $("modo-invitacion").setAttribute("aria-pressed", estado.modo === "invitacion" ? "true" : "false");
+        $("modo-pregunta").setAttribute("aria-pressed", estado.modo === "pregunta" ? "true" : "false");
+        var qr = $("panel-invitacion-rapida"); if (qr) qr.hidden = estado.modo !== "invitacion";
+        if (estado.modo === "invitacion") construirInvRapida();
+        return (d.paso >= 1 && d.paso <= 6) ? d.paso : 1;
+      } catch (e) { return 1; }
+    }
+    function resetearEstudio() {
+      limpiarBorradorAuto();
+      __borradorCompletado = false;
+      estado = sanear({ idioma: idioma, modo: "felicitacion", ocasion: "navidad", flores: preset("rojo"), envoltorio: "kraft", lazo: "rojo", marco: "dorado", efecto: "nieve", musica: true });
+      BORRADOR_AUTO_INPUTS.forEach(function (id) { var el = $(id); if (el) el.value = ""; });
+      document.querySelectorAll(".pista-in").forEach(function (i) { i.value = ""; });
+      if ($("sel-juego")) $("sel-juego").value = "ninguno";
+      filtroQ = ""; filtroCat = "todas"; filtroMes = 0;
+      fijarModo("felicitacion");
+      elegirOcasion("navidad");
+      irAPaso(1);
+      var bb = $("banner-borrador"); if (bb) bb.hidden = true;
+      refrescar();
     }
     /* El QR se regeneraba en cada tecla al escribir: qrcode() + canvas de 640 px
        en cada input congelaba la escritura. Ahora solo se redibuja 350 ms
@@ -5958,7 +6073,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $("sw-musica").addEventListener("click", function () { estado.musica = !estado.musica; this.setAttribute("aria-checked", estado.musica ? "true" : "false"); refrescar(); });
     $("sw-cadena").addEventListener("click", function () { estado.cadena = !estado.cadena; this.setAttribute("aria-checked", estado.cadena ? "true" : "false"); $("campos-cadena").hidden = !estado.cadena; refrescar(); });
     $("sel-idioma").addEventListener("change", function () { idioma = this.value; aplicarIdioma(); refrescar(); });
-    $("btn-whatsapp").addEventListener("click", function () { window.open("https://wa.me/?text=" + encodeURIComponent(t("compartirTexto") + enlaceActual), "_blank", "noopener"); });
+    $("btn-whatsapp").addEventListener("click", function () { __borradorCompletado = true; guardarBorradorAuto(); window.open("https://wa.me/?text=" + encodeURIComponent(t("compartirTexto") + enlaceActual), "_blank", "noopener"); });
     $("btn-imprimir").addEventListener("click", function () {
       var pc = $("print-card");
       $("pc-saludo").textContent = L(OCAS[estado.ocasion].s);
@@ -5969,6 +6084,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       pc.setAttribute("aria-hidden", "false");
       pc.addEventListener("click", function cerrar() { pc.style.cssText = ""; pc.setAttribute("aria-hidden", "true"); pc.removeEventListener("click", cerrar); });
     });
+    /* Guardar también al cambiar de pestaña, bloquear el móvil o cerrar:
+       pagehide/visibilitychange disparan antes de que se pierda el estado. */
+    document.addEventListener("visibilitychange", function () { if (document.hidden) guardarBorradorAuto(); });
+    window.addEventListener("pagehide", guardarBorradorAuto);
     /* Arranque del estudio */
     /* Volver de Spotify: antes el borrador solo vivía en sessionStorage
        (se pierde al cambiar de pestaña/app en móvil) y el arranque nunca
@@ -6006,6 +6125,27 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var __q0 = $("in-spotify-buscar") ? $("in-spotify-buscar").value : "";
       if (__q0 && __q0.trim().length >= 2) spBuscarSpotify(__q0);
     }
+    /* ---------- Borrador automático al arrancar ----------
+       Si hay un borrador con contenido y no se viene de Spotify (que ya
+       restauró el suyo) ni se abre una tarjeta recibida (?c=), se restaura
+       y se vuelve al mismo paso, con un aviso discreto para seguir o
+       empezar de nuevo. Sin contenido, no se muestra nada. */
+    (function () {
+      var bSeguir = $("btn-borrador-seguir"), bNuevo = $("btn-borrador-nuevo"), bb = $("banner-borrador");
+      if (bSeguir) bSeguir.addEventListener("click", function () { if (bb) bb.hidden = true; });
+      if (bNuevo) bNuevo.addEventListener("click", function () { if (window.confirm(t("borradorNuevoConfirmar"))) resetearEstudio(); });
+      if (__esVueltaSpotify || esTarjetaRecibida()) return;
+      try {
+        var bd = leerBorradorAuto();
+        if (!bd || !borradorTieneContenido(bd)) return;
+        var pasoBd = aplicarBorradorAuto(bd);
+        window.__borradorRestaurado = true;
+        document.body.classList.remove("portada");
+        aplicarIdioma(); refrescar();
+        irAPaso(pasoBd);
+        if (bb) bb.hidden = false;
+      } catch (e) {}
+    })();
     </script>
 
     <script>
@@ -6501,7 +6641,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var completo = msg.dataset.completo || "";
       msg.textContent = "";
       if (!completo) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { msg.textContent = completo; return; }
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { msg.textContent = completo; return; }
       msg.classList.add("cursor-tipeo");
       var i = 0;
       tipeoActivo = setInterval(function () {
@@ -6649,7 +6789,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     "use strict";
     /* ============ Inclinación 3D: la tarjeta sigue el dedo o el ratón ============ */
     (function () {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       function inclinar(zona, tarjeta) {
         if (!zona || !tarjeta) return;
         var objetivoX = 0, objetivoY = 0, actualX = 0, actualY = 0, raf = null;
@@ -6896,6 +7036,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       window.addEventListener("load", function () {
         setTimeout(function () {
           if (tutVisto) return;
+          /* No auto-abrir el tutorial si se acaba de restaurar un borrador:
+             su primer paso llama a irAPaso(1) y devolvería al usuario al
+             paso 1 aunque estuviera en el 3, 4 o 5. */
+          if (window.__borradorRestaurado) return;
           var c = null;
           try { c = new URLSearchParams(location.search).get("c"); } catch (e) { c = null; }
           var est = $("estudio");
