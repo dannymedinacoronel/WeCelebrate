@@ -6,7 +6,8 @@ Estudio global y multilingüe para crear tarjetas que viajan enteras dentro de u
 - **48 celebraciones** de todas las religiones y culturas, con plantilla, colores y efecto propios.
 - **6 idiomas:** español, inglés, catalán, francés, portugués e italiano, con detección automática.
 - **Modos:** felicitación, invitación (fecha, lugar, cuenta atrás, playlist, confirmar por WhatsApp) y pregunta Sí/No estilo BeMyV (el No huye, el Sí crece).
-- **Novedades:** mini-juego del tesoro para revelar, sorpresa en cadena por días, cartas «Ábrelo cuando…», respuesta con canción / mensaje / audio de 10 s, y QR real con tarjeta imprimible.
+- **7 mini-juegos para revelar la tarjeta:** búsqueda del tesoro en regalos, rasca y descubre, memoria de flores, explota los globos, puzle de la tarjeta, atrapa los corazones y pregunta secreta.
+- **Novedades:** sorpresa en cadena por días, cartas «Ábrelo cuando…», respuesta con canción / mensaje / audio de 10 s, y QR real con tarjeta imprimible.
 
 ## Verla en vivo (GitHub Pages)
 

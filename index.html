@@ -955,6 +955,153 @@
       }
     </style>
 
+    <style>
+      /* =================== Capa de diseño 2026: más elegante y moderna =================== */
+      :root {
+        --acento-1: #e2475f; --acento-2: #f2a65a; --grad-acento: linear-gradient(135deg, var(--acento-1), var(--acento-2));
+        --vidrio: color-mix(in srgb, var(--card) 78%, transparent);
+        --sombra-suave: 0 1px 1px rgba(27,23,18,.04), 0 8px 24px -8px rgba(27,23,18,.12), 0 28px 56px -24px rgba(27,23,18,.16);
+        --borde-fino: rgba(27,23,18,.08);
+      }
+      @media (prefers-color-scheme: dark) { :root { --borde-fino: rgba(240,234,223,.09); --sombra-suave: 0 1px 1px rgba(0,0,0,.3), 0 12px 32px -10px rgba(0,0,0,.55); } }
+      body:not(.portada) {
+        background:
+          radial-gradient(1100px 600px at 100% -10%, color-mix(in srgb, var(--acento-2) 16%, transparent), transparent 60%),
+          radial-gradient(900px 520px at -10% 20%, color-mix(in srgb, var(--acento-1) 10%, transparent), transparent 60%),
+          var(--bg);
+      }
+      ::selection { background: color-mix(in srgb, var(--acento-1) 30%, transparent); }
+
+      /* Marca con degradado */
+      .marca .flor-marca { color: var(--acento-1); filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--acento-1) 40%, transparent)); }
+      .intro h1 em { background: var(--grad-acento); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+
+      /* Paneles de vidrio */
+      .panel, .wizard {
+        background: var(--vidrio); border: 1px solid var(--borde-fino); box-shadow: var(--sombra-suave);
+        backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+      }
+      .panel { border-radius: 26px; }
+      .panel h2 { letter-spacing: -.02em; }
+      .panel h2 .num { background: var(--grad-acento) !important; color: #fff !important; box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--acento-1) 55%, transparent); }
+
+      /* Pasos del asistente */
+      .wpaso { border: 1px solid var(--borde-fino) !important; background: color-mix(in srgb, var(--card) 70%, transparent) !important; }
+      .wpaso[aria-current="step"], .wpaso.activo, .wpaso[aria-selected="true"] {
+        background: var(--ink) !important; color: var(--bg) !important; border-color: transparent !important;
+        box-shadow: 0 8px 18px -8px rgba(27,23,18,.6);
+      }
+      .wpaso.activo .n { background: var(--grad-acento) !important; color: #fff !important; }
+      .wizard-barra { height: 6px !important; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, transparent) !important; overflow: hidden; }
+      .wizard-barra .relleno { background: var(--grad-acento) !important; border-radius: 999px; transition: width .5s cubic-bezier(.2,.8,.2,1); }
+
+      /* Botones */
+      .btn-primario:not(body.portada .btn-primario) {
+        background: linear-gradient(180deg, color-mix(in srgb, var(--btn) 88%, #fff), var(--btn)) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 10px 24px -10px rgba(27,23,18,.55) !important;
+      }
+      #btn-siguiente { background: var(--grad-acento) !important; color: #fff !important; box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--acento-1) 70%, transparent) !important; }
+      .wizard-nav { background: var(--vidrio) !important; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--borde-fino) !important; box-shadow: 0 18px 40px -16px rgba(27,23,18,.35) !important; }
+      @media (hover: hover) {
+        .btn:hover { transform: translateY(-1px); }
+        .chip:hover { border-color: color-mix(in srgb, var(--acento-1) 55%, var(--line)); }
+        .ocasion-btn:hover { border-color: var(--acento-1) !important; box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--acento-1) 70%, transparent); }
+      }
+      .chip { border-color: var(--borde-fino); background: color-mix(in srgb, var(--card) 80%, transparent); }
+
+      /* Catálogo de ocasiones */
+      .ocasion-btn { border: 1px solid var(--borde-fino) !important; background: color-mix(in srgb, var(--card) 85%, transparent) !important; border-radius: 16px !important; }
+      .ocasion-btn[aria-pressed="true"] { background: var(--ink) !important; color: var(--bg) !important; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--acento-1); }
+
+      /* Campos */
+      .txt, select.txt, textarea.txt { border-radius: 14px !important; border: 1px solid var(--borde-fino) !important; background: color-mix(in srgb, var(--card) 92%, transparent) !important; transition: border-color .2s, box-shadow .2s; }
+      .txt:focus, select.txt:focus, textarea.txt:focus { outline: none; border-color: var(--acento-1) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--acento-1) 18%, transparent) !important; }
+      .juego-desc { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--acento-2) 12%, transparent); font-weight: 600; }
+      .juego-desc:empty { display: none; }
+
+      /* Vista previa: sin desplegable duplicado de cámaras (ya están los botones) */
+      .col-preview .cam-select-box { display: none !important; }
+      .preview-marco { box-shadow: 0 2px 4px rgba(27,23,18,.06), 0 40px 70px -30px rgba(27,23,18,.45) !important; }
+
+      /* Portada: sin marco claro alrededor del fondo 3D */
+      body.portada .col-preview > .panel { padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; margin: 0 !important; }
+      body.portada .hero-meta em { font-style: normal; }
+      .hero-meta em { font-style: normal; }
+      body.portada .hero-meta { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); background: rgba(8,6,4,.18); border-radius: 16px; border: 1px solid rgba(255,248,236,.18) !important; overflow: hidden; }
+      body.portada .hero-meta span { padding: 12px 16px; }
+      body.portada .btn-primario { background: var(--grad-acento) !important; color: #fff !important; box-shadow: 0 14px 34px -10px rgba(226,71,95,.65) !important; }
+      body.portada .btn-fantasma { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); background: rgba(255,248,236,.08) !important; }
+      body.portada .portada-hero h1 em { background: linear-gradient(120deg, #ffd27a, #f59b7a 60%, #ff7d9a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      body.portada .idioma-box svg { color: #fff8ec; opacity: .85; }
+      @media (max-width: 560px) { .hero-meta { width: 100%; display: grid !important; grid-template-columns: repeat(2, 1fr) !important; } .hero-meta span:nth-child(3) { border-left: 0 !important; padding-left: 16px; } .hero-meta span:nth-child(n+3) { border-top: 1px solid rgba(255,248,236,.18); } }
+
+      /* =================== Mini-juegos =================== */
+      .juego-area.ja-tesoro, .juego-area.ja-memoria, .juego-area.ja-puzzle, .juego-area.ja-rasca, .juego-area.ja-adivina { height: auto; }
+      #juego-vista .preg-texto { animation: jgEntra .5s both; }
+      @keyframes jgEntra { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+      .juego-area.ja-tesoro { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: min(86vw, 360px) !important; margin-top: 16px !important; }
+      .jg-regalo { position: relative; aspect-ratio: 1; border: 1px solid rgba(255,255,255,.16); border-radius: 20px; background: rgba(255,255,255,.07); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); padding: 10px; display: grid; place-items: center; animation: jgEntra .45s both; transition: transform .2s, background .3s; }
+      .jg-regalo svg { width: 80%; height: auto; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3)); }
+      .jg-regalo:not(.abierto):hover { transform: translateY(-3px) rotate(-2deg); }
+      .jg-regalo:not(.abierto) { animation: jgEntra .45s both, jgBaila 2.8s 1s ease-in-out infinite; }
+      @keyframes jgBaila { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-5deg); } 95% { transform: rotate(5deg); } }
+      .jg-tapa { transform-origin: 32px 22px; transition: transform .5s cubic-bezier(.3,1.6,.5,1), opacity .5s; }
+      .jg-regalo.abierto .jg-tapa { transform: translate(14px,-26px) rotate(28deg); opacity: 0; }
+      .jg-regalo.abierto svg { opacity: .35; transition: opacity .5s .2s; }
+      .jg-dentro { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.6rem; color: var(--e-accent, #eec25e); z-index: 2; transform: scale(0); transition: transform .45s .15s cubic-bezier(.3,1.7,.5,1); pointer-events: none; }
+      .jg-regalo.abierto .jg-dentro { transform: scale(1); }
+      .jg-regalo.premio { background: color-mix(in srgb, var(--e-accent, #eec25e) 22%, transparent); border-color: var(--e-accent, #eec25e); }
+      .jg-regalo.premio .jg-dentro svg { width: 64%; height: auto; }
+
+      .jg-rasca { position: relative; width: min(84vw, 340px); height: 230px; margin: 18px auto 0; border-radius: 24px; overflow: hidden; box-shadow: 0 24px 50px -18px rgba(0,0,0,.7); }
+      .jg-rasca-fondo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(160deg, #fff8ec, #f6e6cf); color: #2a1c12; }
+      .jg-rasca-flor svg { width: 96px; height: auto; }
+      .jg-rasca-para { font-family: "Fraunces", Georgia, serif; font-size: 1.7rem; font-weight: 700; margin: 2px 0 0; letter-spacing: -.02em; }
+      .jg-rasca-de { margin: 0; font-weight: 600; opacity: .7; }
+      .jg-rasca canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; transition: opacity .6s; }
+      .jg-rasca canvas.fuera { opacity: 0; }
+
+      .juego-area.ja-memoria { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: min(90vw, 400px) !important; margin-top: 16px !important; perspective: 900px; }
+      .jg-carta { position: relative; aspect-ratio: 3 / 4; border: 0; padding: 0; background: transparent; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3,1.3,.5,1); animation: jgEntra .4s both; min-height: 0; }
+      .jg-carta.girada { transform: rotateY(180deg); }
+      .jg-cara { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; }
+      .jg-dorso { background: linear-gradient(140deg, color-mix(in srgb, var(--e-accent, #eec25e) 85%, #000), var(--e-accent, #eec25e)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), 0 8px 18px -8px rgba(0,0,0,.6); }
+      .jg-dorso::after { content: "✦"; color: rgba(255,255,255,.85); font-size: 1.3rem; }
+      .jg-frente { background: #fff8ec; transform: rotateY(180deg); box-shadow: 0 8px 18px -8px rgba(0,0,0,.6); }
+      .jg-frente svg { width: 78%; height: auto; }
+      .jg-carta.ok .jg-frente { box-shadow: 0 0 0 3px var(--e-accent, #eec25e), 0 0 22px var(--e-accent, #eec25e); }
+
+      .juego-area.ja-globos, .juego-area.ja-atrapa { height: min(62vh, 480px) !important; width: min(94vw, 460px) !important; overflow: hidden; border-radius: 24px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); touch-action: manipulation; }
+      .jg-flota { position: absolute; left: 0; top: 0; width: 62px; height: 90px; border: 0; background: transparent; padding: 0; min-height: 0; will-change: transform; }
+      .jg-flota.jg-atrapa { width: 56px; height: 56px; }
+      .jg-flota svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); transition: transform .25s, opacity .25s; }
+      .jg-flota.pum svg { transform: scale(1.7); opacity: 0; }
+
+      .jg-puzle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: min(84vw, 330px); aspect-ratio: 1; margin: 16px auto 0; padding: 4px; border-radius: 22px; background: rgba(255,255,255,.12); box-shadow: 0 24px 50px -18px rgba(0,0,0,.7); transition: gap .5s, padding .5s; }
+      .jg-pieza { border: 0; padding: 0; min-height: 0; border-radius: 10px; background-size: 300% 300%; transition: transform .2s, box-shadow .2s, border-radius .5s; }
+      .jg-pieza.sel { transform: scale(.9); box-shadow: 0 0 0 3px var(--e-accent, #eec25e); }
+      .jg-puzle.completo { gap: 0; padding: 0; }
+      .jg-puzle.completo .jg-pieza { border-radius: 0; }
+
+      .jg-adivina { width: min(88vw, 380px); margin: 14px auto 0; padding: 22px 18px; border-radius: 24px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 10px; }
+      .jg-preg { font-family: "Fraunces", Georgia, serif; font-size: 1.4rem; font-weight: 600; margin: 0 0 4px; }
+      .jg-resp { min-height: 52px; border-radius: 14px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.92); color: #211d17; padding: 12px 14px; font-size: 1.05rem; text-align: center; }
+      .jg-btn { min-height: 52px; border-radius: 999px; border: 0; font-weight: 800; background: var(--e-accent, #eec25e); color: #2a1c05; }
+      .jg-btn-sec { background: transparent; color: inherit; border: 1px solid rgba(255,255,255,.35); }
+      .jg-btn-sec[hidden] { display: none; }
+      .jg-aviso { min-height: 1.4em; margin: 0; font-weight: 700; }
+      .jg-adivina.mal { animation: jgNo .4s; }
+      .jg-adivina.ok { box-shadow: 0 0 0 3px var(--e-accent, #eec25e); }
+      @keyframes jgNo { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+
+      .jg-chispa { position: absolute; width: 7px; height: 7px; border-radius: 2px; pointer-events: none; z-index: 5; animation: jgChispa .7s ease-out forwards; }
+      @keyframes jgChispa { to { transform: translate(var(--dx), var(--dy)) rotate(220deg); opacity: 0; } }
+      .juego-area.jg-ganado { animation: jgGana .8s ease; }
+      @keyframes jgGana { 40% { transform: scale(1.04); } }
+      .jg-saltar { display: block; margin: 18px auto 0; min-height: 44px; padding: 8px 18px; border-radius: 999px; background: transparent; color: inherit; border: 1px solid rgba(255,255,255,.3); opacity: .8; font-weight: 700; }
+      .jg-saltar[hidden] { display: none; }
+      @media (prefers-reduced-motion: reduce) { .jg-regalo, .jg-carta, .jg-chispa { animation: none !important; } }
+    </style>
     <div class="envoltura" id="estudio">
       <div class="topbar">
         <div class="marca">
@@ -988,7 +1135,7 @@
           <button type="button" class="btn btn-fantasma" id="btn-ver-hero" data-i18n="heroVer">Ver cómo queda</button>
         </div>
         <p class="hero-nota" data-i18n-html="heroNota">49 celebraciones · <b>Escena 3D real</b> · Gratis, sin registro</p>
-        <div class="hero-meta" aria-label="WeCelebrate en cifras"><span><b>49</b>Celebraciones</span><span><b>3D</b>Escena real</span><span><b>0 €</b>Sin registro</span></div>
+        <div class="hero-meta" aria-label="WeCelebrate"><span><b>49</b><em data-i18n="heroM1">Celebraciones</em></span><span><b>3D</b><em data-i18n="heroM2">Escena real</em></span><span><b>7</b><em data-i18n="heroM4">Mini-juegos</em></span><span><b>0 €</b><em data-i18n="heroM3">Sin registro</em></span></div>
         <noscript><p style="color:var(--muted); margin-top:14px;">Activa JavaScript para crear tu tarjeta.</p></noscript>
       </section>
 
@@ -1233,7 +1380,21 @@
             <select class="txt" id="sel-juego">
               <option value="ninguno"></option>
               <option value="tesoro"></option>
+              <option value="rasca"></option>
+              <option value="memoria"></option>
+              <option value="globos"></option>
+              <option value="puzzle"></option>
+              <option value="atrapa"></option>
+              <option value="adivina"></option>
             </select>
+            <p class="ayuda juego-desc" id="juego-desc"></p>
+            <div id="campos-adivina" hidden>
+              <label class="campo" for="in-adivina-p" data-i18n2="adivinaP">Pregunta secreta</label>
+              <input class="txt" id="in-adivina-p" type="text" maxlength="120" />
+              <label class="campo" for="in-adivina-r" data-i18n2="adivinaR">Respuesta correcta</label>
+              <input class="txt" id="in-adivina-r" type="text" maxlength="60" />
+              <p class="ayuda" style="margin-top:6px" data-i18n2="adivinaAyuda"></p>
+            </div>
             <div id="campos-pistas" hidden>
               <label class="campo" data-i18n2="pistas">Pistas del tesoro (una por flor escondida)</label>
               <input class="txt pista-in" type="text" maxlength="90" />
@@ -1254,7 +1415,7 @@
             <div id="lista-cartas"></div>
             <button type="button" class="chip" id="btn-anadir-carta" data-i18n2="anadirCarta">+ Añadir carta</button>
 
-            <details class="grupo"><summary>Canciones para elegir (modo invitación)</summary>
+            <details class="grupo"><summary data-i18n2="canciones">Canciones para elegir (modo invitación)</summary>
             <label class="campo" for="in-canciones" data-i18n2="canciones">Canciones para elegir (modo invitación)</label>
             <textarea class="txt" id="in-canciones" maxlength="300" rows="2"></textarea>
             <p class="ayuda" style="margin-top:6px" data-i18n2="cancionesAyuda">Una por línea, hasta 5. Quien reciba la invitación podrá votar su favorita y responderte por WhatsApp.</p>
@@ -2257,6 +2418,57 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     <script>
     "use strict";
+    /* ===== Juegos nuevos + textos que faltaban por traducir (6 idiomas) ===== */
+    var T4 = {
+    es: { gGanado: "¡Conseguido! Aquí está tu tarjeta…", juegoTesoro: "Búsqueda del tesoro: 3 flores escondidas en regalos", juegoRasca: "Rasca y descubre", juegoMemoria: "Memoria de flores (parejas)", juegoGlobos: "Explota los globos", juegoPuzzle: "Puzle de la tarjeta", juegoAdivina: "Pregunta secreta para abrir", juegoAtrapa: "Atrapa los corazones",
+      dTesoro: "Toca los regalos: 3 esconden una flor y tus pistas.", dRasca: "Rasca la tarjeta con el dedo para descubrir quién te felicita.", dMemoria: "Dale la vuelta a las cartas y encuentra las 6 parejas de flores.", dGlobos: "Explota 8 globos antes de que se escapen volando.", dPuzzle: "Intercambia las piezas hasta recomponer la imagen.", dAdivina: "Solo se abre si responde bien a una pregunta que solo vosotros sabéis.", dAtrapa: "Atrapa 10 corazones que caen del cielo.", dNinguno: "La tarjeta se abre directamente al tocar el sello.",
+      gTesoroT: "Abre los regalos", gRascaT: "Rasca para descubrir tu sorpresa", gRascaP: "Pasa el dedo por la tarjeta dorada", gMemoriaT: "Encuentra las parejas", gMemoriaP: "Toca dos cartas para darles la vuelta", gGlobosT: "¡Explota los globos!", gGlobosP: "Tócalos antes de que se escapen", gPuzzleT: "Ordena el puzle", gPuzzleP: "Toca dos piezas para intercambiarlas", gAdivinaT: "Responde para abrir tu tarjeta", gAtrapaT: "¡Atrapa los corazones!", gAtrapaP: "Tócalos antes de que lleguen al suelo",
+      gParejas: "parejas", gMovs: "movimientos", gGlobos: "globos", gCorazones: "corazones", gComprobar: "Comprobar", gRespuestaPh: "Tu respuesta…", gFallo: "¡Casi! Prueba otra vez", gPista: "Pista: empieza por «{l}» y tiene {n} letras", gAbrirIgual: "Abrir igualmente", gBien: "¡Correcto!", gSaltar: "Saltar juego", gVacio: "Vacío… ¡sigue buscando!",
+      adivinaP: "Pregunta secreta", adivinaPPh: "¿Dónde nos conocimos?", adivinaR: "Respuesta correcta", adivinaRPh: "En la playa", adivinaAyuda: "No importan mayúsculas ni tildes. Tras 3 fallos se da una pista.",
+      heroM1: "Celebraciones", heroM2: "Escena real", heroM3: "Sin registro", heroM4: "Mini-juegos" },
+    en: { gGanado: "You did it! Here is your card…", juegoTesoro: "Treasure hunt: 3 flowers hidden in gifts", juegoRasca: "Scratch to reveal", juegoMemoria: "Flower memory (pairs)", juegoGlobos: "Pop the balloons", juegoPuzzle: "Card puzzle", juegoAdivina: "Secret question to open", juegoAtrapa: "Catch the hearts",
+      dTesoro: "Tap the gifts: 3 hide a flower and your clues.", dRasca: "Scratch the card with a finger to reveal who's celebrating them.", dMemoria: "Flip the cards and find the 6 pairs of flowers.", dGlobos: "Pop 8 balloons before they float away.", dPuzzle: "Swap the pieces until the picture is complete.", dAdivina: "It only opens with the right answer to a question only you two know.", dAtrapa: "Catch 10 hearts falling from the sky.", dNinguno: "The card opens straight away when the seal is tapped.",
+      gTesoroT: "Open the gifts", gRascaT: "Scratch to reveal your surprise", gRascaP: "Swipe your finger over the golden card", gMemoriaT: "Find the pairs", gMemoriaP: "Tap two cards to flip them", gGlobosT: "Pop the balloons!", gGlobosP: "Tap them before they escape", gPuzzleT: "Solve the puzzle", gPuzzleP: "Tap two pieces to swap them", gAdivinaT: "Answer to open your card", gAtrapaT: "Catch the hearts!", gAtrapaP: "Tap them before they hit the ground",
+      gParejas: "pairs", gMovs: "moves", gGlobos: "balloons", gCorazones: "hearts", gComprobar: "Check", gRespuestaPh: "Your answer…", gFallo: "So close! Try again", gPista: "Hint: it starts with “{l}” and has {n} letters", gAbrirIgual: "Open anyway", gBien: "Correct!", gSaltar: "Skip game", gVacio: "Empty… keep looking!",
+      adivinaP: "Secret question", adivinaPPh: "Where did we first meet?", adivinaR: "Correct answer", adivinaRPh: "At the beach", adivinaAyuda: "Capitals and accents don't matter. After 3 misses a hint appears.",
+      heroM1: "Celebrations", heroM2: "Real scene", heroM3: "No sign-up", heroM4: "Mini-games" },
+    ca: { gGanado: "Aconseguit! Aquí tens la teva targeta…", juegoTesoro: "Cerca del tresor: 3 flors amagades en regals", juegoRasca: "Rasca i descobreix", juegoMemoria: "Memòria de flors (parelles)", juegoGlobos: "Rebenta els globus", juegoPuzzle: "Trencaclosques de la targeta", juegoAdivina: "Pregunta secreta per obrir", juegoAtrapa: "Atrapa els cors",
+      dTesoro: "Toca els regals: 3 amaguen una flor i les teves pistes.", dRasca: "Rasca la targeta amb el dit per descobrir qui la felicita.", dMemoria: "Gira les cartes i troba les 6 parelles de flors.", dGlobos: "Rebenta 8 globus abans que s'escapin volant.", dPuzzle: "Intercanvia les peces fins a refer la imatge.", dAdivina: "Només s'obre si respon bé una pregunta que només sabeu vosaltres.", dAtrapa: "Atrapa 10 cors que cauen del cel.", dNinguno: "La targeta s'obre directament en tocar el segell.",
+      gTesoroT: "Obre els regals", gRascaT: "Rasca per descobrir la sorpresa", gRascaP: "Passa el dit per la targeta daurada", gMemoriaT: "Troba les parelles", gMemoriaP: "Toca dues cartes per girar-les", gGlobosT: "Rebenta els globus!", gGlobosP: "Toca'ls abans que s'escapin", gPuzzleT: "Ordena el trencaclosques", gPuzzleP: "Toca dues peces per intercanviar-les", gAdivinaT: "Respon per obrir la targeta", gAtrapaT: "Atrapa els cors!", gAtrapaP: "Toca'ls abans que arribin a terra",
+      gParejas: "parelles", gMovs: "moviments", gGlobos: "globus", gCorazones: "cors", gComprobar: "Comprova", gRespuestaPh: "La teva resposta…", gFallo: "Gairebé! Torna-ho a provar", gPista: "Pista: comença per «{l}» i té {n} lletres", gAbrirIgual: "Obre igualment", gBien: "Correcte!", gSaltar: "Salta el joc", gVacio: "Buit… continua buscant!",
+      adivinaP: "Pregunta secreta", adivinaPPh: "On ens vam conèixer?", adivinaR: "Resposta correcta", adivinaRPh: "A la platja", adivinaAyuda: "No importen majúscules ni accents. Després de 3 errors es dona una pista.",
+      heroM1: "Celebracions", heroM2: "Escena real", heroM3: "Sense registre", heroM4: "Minijocs" },
+    fr: { gGanado: "Réussi ! Voici votre carte…", juegoTesoro: "Chasse au trésor : 3 fleurs cachées dans des cadeaux", juegoRasca: "Grattez pour découvrir", juegoMemoria: "Memory de fleurs (paires)", juegoGlobos: "Éclatez les ballons", juegoPuzzle: "Puzzle de la carte", juegoAdivina: "Question secrète pour ouvrir", juegoAtrapa: "Attrapez les cœurs",
+      dTesoro: "Touchez les cadeaux : 3 cachent une fleur et vos indices.", dRasca: "Grattez la carte du doigt pour découvrir qui la fête.", dMemoria: "Retournez les cartes et trouvez les 6 paires de fleurs.", dGlobos: "Éclatez 8 ballons avant qu'ils s'envolent.", dPuzzle: "Échangez les pièces jusqu'à reformer l'image.", dAdivina: "Elle ne s'ouvre qu'avec la bonne réponse à une question que vous seuls connaissez.", dAtrapa: "Attrapez 10 cœurs qui tombent du ciel.", dNinguno: "La carte s'ouvre directement en touchant le sceau.",
+      gTesoroT: "Ouvrez les cadeaux", gRascaT: "Grattez pour découvrir la surprise", gRascaP: "Passez le doigt sur la carte dorée", gMemoriaT: "Trouvez les paires", gMemoriaP: "Touchez deux cartes pour les retourner", gGlobosT: "Éclatez les ballons !", gGlobosP: "Touchez-les avant qu'ils s'échappent", gPuzzleT: "Remettez le puzzle en ordre", gPuzzleP: "Touchez deux pièces pour les échanger", gAdivinaT: "Répondez pour ouvrir la carte", gAtrapaT: "Attrapez les cœurs !", gAtrapaP: "Touchez-les avant qu'ils touchent le sol",
+      gParejas: "paires", gMovs: "coups", gGlobos: "ballons", gCorazones: "cœurs", gComprobar: "Vérifier", gRespuestaPh: "Votre réponse…", gFallo: "Presque ! Réessayez", gPista: "Indice : commence par « {l} » et a {n} lettres", gAbrirIgual: "Ouvrir quand même", gBien: "Correct !", gSaltar: "Passer le jeu", gVacio: "Vide… continuez à chercher !",
+      adivinaP: "Question secrète", adivinaPPh: "Où nous sommes-nous rencontrés ?", adivinaR: "Bonne réponse", adivinaRPh: "À la plage", adivinaAyuda: "Majuscules et accents ne comptent pas. Après 3 erreurs, un indice apparaît.",
+      heroM1: "Célébrations", heroM2: "Scène réelle", heroM3: "Sans inscription", heroM4: "Mini-jeux" },
+    pt: { gGanado: "Conseguiste! Aqui está o teu cartão…", juegoTesoro: "Caça ao tesouro: 3 flores escondidas em presentes", juegoRasca: "Raspa e descobre", juegoMemoria: "Memória de flores (pares)", juegoGlobos: "Rebenta os balões", juegoPuzzle: "Puzzle do cartão", juegoAdivina: "Pergunta secreta para abrir", juegoAtrapa: "Apanha os corações",
+      dTesoro: "Toca nos presentes: 3 escondem uma flor e as tuas pistas.", dRasca: "Raspa o cartão com o dedo para descobrir quem te felicita.", dMemoria: "Vira as cartas e encontra os 6 pares de flores.", dGlobos: "Rebenta 8 balões antes que fujam a voar.", dPuzzle: "Troca as peças até recompor a imagem.", dAdivina: "Só abre com a resposta certa a uma pergunta que só vocês sabem.", dAtrapa: "Apanha 10 corações que caem do céu.", dNinguno: "O cartão abre diretamente ao tocar no selo.",
+      gTesoroT: "Abre os presentes", gRascaT: "Raspa para descobrir a surpresa", gRascaP: "Passa o dedo pelo cartão dourado", gMemoriaT: "Encontra os pares", gMemoriaP: "Toca em duas cartas para as virar", gGlobosT: "Rebenta os balões!", gGlobosP: "Toca-lhes antes que fujam", gPuzzleT: "Ordena o puzzle", gPuzzleP: "Toca em duas peças para as trocar", gAdivinaT: "Responde para abrir o cartão", gAtrapaT: "Apanha os corações!", gAtrapaP: "Toca-lhes antes que cheguem ao chão",
+      gParejas: "pares", gMovs: "jogadas", gGlobos: "balões", gCorazones: "corações", gComprobar: "Verificar", gRespuestaPh: "A tua resposta…", gFallo: "Quase! Tenta outra vez", gPista: "Pista: começa por «{l}» e tem {n} letras", gAbrirIgual: "Abrir mesmo assim", gBien: "Certo!", gSaltar: "Saltar jogo", gVacio: "Vazio… continua a procurar!",
+      adivinaP: "Pergunta secreta", adivinaPPh: "Onde nos conhecemos?", adivinaR: "Resposta certa", adivinaRPh: "Na praia", adivinaAyuda: "Maiúsculas e acentos não contam. Após 3 erros aparece uma pista.",
+      heroM1: "Celebrações", heroM2: "Cena real", heroM3: "Sem registo", heroM4: "Minijogos" },
+    it: { gGanado: "Ce l'hai fatta! Ecco il tuo biglietto…", juegoTesoro: "Caccia al tesoro: 3 fiori nascosti nei regali", juegoRasca: "Gratta e scopri", juegoMemoria: "Memory di fiori (coppie)", juegoGlobos: "Scoppia i palloncini", juegoPuzzle: "Puzzle del biglietto", juegoAdivina: "Domanda segreta per aprire", juegoAtrapa: "Acchiappa i cuori",
+      dTesoro: "Tocca i regali: 3 nascondono un fiore e i tuoi indizi.", dRasca: "Gratta il biglietto col dito per scoprire chi lo festeggia.", dMemoria: "Gira le carte e trova le 6 coppie di fiori.", dGlobos: "Scoppia 8 palloncini prima che volino via.", dPuzzle: "Scambia i pezzi fino a ricomporre l'immagine.", dAdivina: "Si apre solo con la risposta giusta a una domanda che sapete solo voi.", dAtrapa: "Acchiappa 10 cuori che cadono dal cielo.", dNinguno: "Il biglietto si apre subito toccando il sigillo.",
+      gTesoroT: "Apri i regali", gRascaT: "Gratta per scoprire la sorpresa", gRascaP: "Passa il dito sul biglietto dorato", gMemoriaT: "Trova le coppie", gMemoriaP: "Tocca due carte per girarle", gGlobosT: "Scoppia i palloncini!", gGlobosP: "Toccali prima che scappino", gPuzzleT: "Riordina il puzzle", gPuzzleP: "Tocca due pezzi per scambiarli", gAdivinaT: "Rispondi per aprire il biglietto", gAtrapaT: "Acchiappa i cuori!", gAtrapaP: "Toccali prima che tocchino terra",
+      gParejas: "coppie", gMovs: "mosse", gGlobos: "palloncini", gCorazones: "cuori", gComprobar: "Verifica", gRespuestaPh: "La tua risposta…", gFallo: "Quasi! Riprova", gPista: "Indizio: inizia con «{l}» e ha {n} lettere", gAbrirIgual: "Apri comunque", gBien: "Esatto!", gSaltar: "Salta il gioco", gVacio: "Vuoto… continua a cercare!",
+      adivinaP: "Domanda segreta", adivinaPPh: "Dove ci siamo conosciuti?", adivinaR: "Risposta giusta", adivinaRPh: "Al mare", adivinaAyuda: "Maiuscole e accenti non contano. Dopo 3 errori appare un indizio.",
+      heroM1: "Celebrazioni", heroM2: "Scena reale", heroM3: "Senza registrazione", heroM4: "Minigiochi" }
+    };
+    LANGS.forEach(function (lg) { Object.assign(T[lg], T4[lg]); });
+    function actCamposJuego() {
+      var sj = document.getElementById("sel-juego"); if (!sj) return;
+      var v = sj.value || "ninguno";
+      var cp = document.getElementById("campos-pistas"); if (cp) cp.hidden = v !== "tesoro";
+      var ca = document.getElementById("campos-adivina"); if (ca) ca.hidden = v !== "adivina";
+      var de = document.getElementById("juego-desc"); if (de) de.textContent = t("d" + v.charAt(0).toUpperCase() + v.slice(1));
+    }
+    var JUEGOS = ["ninguno", "tesoro", "rasca", "memoria", "globos", "puzzle", "atrapa", "adivina"];
+    </script>
+    <script>
+    "use strict";
     /* ================= Flores ================= */
     var PALETA = {
       "rojo": { base: "#e0344c", oscuro: "#ae1f33", claro: "#f4828f" }, "rosa": { base: "#f48fb1", oscuro: "#dd648c", claro: "#fbc9da" },
@@ -2462,7 +2674,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         playlist: /^https?:\/\//i.test(d.playlist || "") ? String(d.playlist).slice(0, 200) : "",
         apertura: String(d.apertura || "").slice(0, 25),
         firmas: (Array.isArray(d.firmas) ? d.firmas : []).map(function (x) { return String(x).slice(0, 30); }).filter(Boolean).slice(0, 8),
-        juego: d.juego === "tesoro" ? "tesoro" : "ninguno",
+        juego: (typeof JUEGOS !== "undefined" && JUEGOS.indexOf(d.juego) >= 0) ? d.juego : (d.juego === "tesoro" ? "tesoro" : "ninguno"),
+        adivina: { p: String((d.adivina && d.adivina.p) || "").slice(0, 120), r: String((d.adivina && d.adivina.r) || "").slice(0, 60) },
         pistas: (Array.isArray(d.pistas) ? d.pistas : []).map(function (x) { return String(x).slice(0, 90); }).slice(0, 3),
         cadena: !!d.cadena,
         pasos: (Array.isArray(d.pasos) ? d.pasos : []).slice(0, 5).map(function (p) { return { fecha: String((p && p.fecha) || "").slice(0, 25), tipo: ["flor", "pista", "mensaje", "tarjeta"].indexOf(p && p.tipo) >= 0 ? p.tipo : "mensaje", texto: String((p && p.texto) || "").slice(0, 200) }; }),
@@ -4861,7 +5074,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("lbl-mensaje").textContent = estado.modo === "pregunta" ? t("plan") : t("dedicatoria");
       $("in-mensaje").placeholder = estado.modo === "pregunta" ? t("planPh") : t("dedicatoriaPh");
       var selJ = $("sel-juego");
-      selJ.options[0].textContent = t("juegoNinguno"); selJ.options[1].textContent = t("juegoTesoro");
+      Array.prototype.forEach.call(selJ.options, function (o) { o.textContent = t("juego" + o.value.charAt(0).toUpperCase() + o.value.slice(1)); });
+      if ($("in-adivina-p")) { $("in-adivina-p").placeholder = t("adivinaPPh"); $("in-adivina-r").placeholder = t("adivinaRPh"); }
+      actCamposJuego();
       $("btn-cerrar-exp").setAttribute("aria-label", t("cerrar"));
       construirFiltros(); construirCatalogo(); construirPaleta(); construirPresentacion(); construirEfectos(); construirPlantillas(); pintarPasos(); pintarCartasEditor();
       construirExtras(); construirMelodias(); construirModelos(); construirWizard(); pintarCatalogoSpotify();
@@ -5120,7 +5335,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       try {
         if (typeof recolectar === "function") recolectar();
         var inputs = {};
-        ["in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-fecha", "in-lugar", "in-playlist", "in-apertura", "in-firmas", "in-canciones", "in-memoria", "in-spotify", "in-spotify-clientid"].forEach(function (id) { var el = $(id); if (el) inputs[id] = el.value; });
+        ["in-adivina-p", "in-adivina-r", "in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-fecha", "in-lugar", "in-playlist", "in-apertura", "in-firmas", "in-canciones", "in-memoria", "in-spotify", "in-spotify-clientid"].forEach(function (id) { var el = $(id); if (el) inputs[id] = el.value; });
         inputs.pistas = Array.prototype.map.call(document.querySelectorAll(".pista-in"), function (i) { return i.value; });
         inputs.juego = $("sel-juego") ? $("sel-juego").value : "";
         var datos = { v: 1, guardado: Date.now(), estado: estado, inputs: inputs, paso: (typeof pasoActual === "number" && pasoActual >= 1 && pasoActual <= 6) ? pasoActual : 4, busqueda: busqueda || "", idioma: idioma };
@@ -5933,7 +6148,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       estado.canciones = $("in-canciones").value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 5);
       estado.juego = $("sel-juego").value;
       estado.pistas = Array.prototype.map.call(document.querySelectorAll(".pista-in"), function (i) { return i.value; });
-      $("campos-pistas").hidden = estado.juego !== "tesoro";
+      estado.adivina = { p: $("in-adivina-p") ? $("in-adivina-p").value : "", r: $("in-adivina-r") ? $("in-adivina-r").value : "" };
+      actCamposJuego();
       $("cuenta-mensaje").textContent = estado.mensaje.length;
     }
     var enlaceActual = "";
@@ -5969,7 +6185,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var BORRADOR_AUTO_MAX_MS = 30 * 24 * 60 * 60 * 1000;
     var __autoTimer = null, __borradorCompletado = false;
     function esTarjetaRecibida() { try { return !!new URLSearchParams(location.search).get("c"); } catch (e) { return false; } }
-    var BORRADOR_AUTO_INPUTS = ["in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-fecha", "in-lugar", "in-vestimenta", "in-agenda", "in-foto", "in-playlist", "in-apertura", "in-firmas", "in-canciones", "in-memoria", "in-spotify", "in-spotify-buscar", "in-spotify-clientid", "buscar-ocasion", "q-evento", "q-fecha", "q-lugar", "q-para"];
+    var BORRADOR_AUTO_INPUTS = ["in-adivina-p", "in-adivina-r", "in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-fecha", "in-lugar", "in-vestimenta", "in-agenda", "in-foto", "in-playlist", "in-apertura", "in-firmas", "in-canciones", "in-memoria", "in-spotify", "in-spotify-buscar", "in-spotify-clientid", "buscar-ocasion", "q-evento", "q-fecha", "q-lugar", "q-para"];
     function guardarBorradorAuto() {
       try {
         if (esTarjetaRecibida()) return;
@@ -6019,7 +6235,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
            en su posición por defecto aunque el estado dijera otra cosa. */
         var swM = $("sw-musica"); if (swM) swM.setAttribute("aria-checked", estado.musica ? "true" : "false");
         var swC = $("sw-cadena"); if (swC) { swC.setAttribute("aria-checked", estado.cadena ? "true" : "false"); $("campos-cadena").hidden = !estado.cadena; }
-        $("campos-pistas").hidden = estado.juego !== "tesoro";
+        actCamposJuego();
         $("campos-invitacion").hidden = estado.modo !== "invitacion";
         $("campos-pregunta").hidden = estado.modo !== "pregunta";
         $("modo-felicitacion").setAttribute("aria-pressed", estado.modo === "felicitacion" ? "true" : "false");
@@ -6037,6 +6253,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       BORRADOR_AUTO_INPUTS.forEach(function (id) { var el = $(id); if (el) el.value = ""; });
       document.querySelectorAll(".pista-in").forEach(function (i) { i.value = ""; });
       if ($("sel-juego")) $("sel-juego").value = "ninguno";
+      ["in-adivina-p", "in-adivina-r"].forEach(function (id) { if ($(id)) $(id).value = ""; });
       filtroQ = ""; filtroCat = "todas"; filtroMes = 0;
       fijarModo("felicitacion");
       elegirOcasion("navidad");
@@ -6073,7 +6290,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       } catch (e) { canvas.dataset.ok = ""; }
     }
     /* Listeners generales */
-    ["in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-fecha", "in-lugar", "in-vestimenta", "in-agenda", "in-foto", "in-playlist", "in-apertura", "in-firmas", "in-canciones"].forEach(function (id) {
+    ["in-adivina-p", "in-adivina-r", "in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-fecha", "in-lugar", "in-vestimenta", "in-agenda", "in-foto", "in-playlist", "in-apertura", "in-firmas", "in-canciones"].forEach(function (id) {
       $(id).addEventListener("input", refrescar); $(id).addEventListener("change", refrescar);
     });
     document.querySelectorAll(".pista-in").forEach(function (i) { i.addEventListener("input", refrescar); });
@@ -6489,7 +6706,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     function rutaNormal() {
       if (datosExp.modo === "pregunta") mostrarPregunta();
-      else if (datosExp.juego === "tesoro") mostrarJuego();
+      else if (datosExp.juego && datosExp.juego !== "ninguno" && !(datosExp.juego === "adivina" && !datosExp.adivina.r.trim())) mostrarJuego();
       else mostrarEscena(false);
     }
     /* --- Cadena --- */
@@ -6533,33 +6750,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("btn-paso-volver").textContent = t("volver");
     }
     $("btn-paso-volver").addEventListener("click", function () { FX.parar(); mostrarCadena(); });
-    /* --- Juego del tesoro --- */
-    function mostrarJuego() {
-      mostrarVista("juego-vista");
-      $("juego-titulo").textContent = t("encuentra");
-      var area = $("juego-area"); area.innerHTML = "";
-      var posiciones = [[8, 12], [64, 4], [38, 48], [78, 58], [14, 66], [52, 78]].sort(function () { return Math.random() - 0.5; }).slice(0, 3);
-      var encontradas = 0;
-      function actPista() {
-        $("juego-pista").textContent = (datosExp.pistas[encontradas] || t("juegoPistaDefecto"));
-        $("juego-progreso").textContent = encontradas + " / 3 · " + t("encontradas");
-      }
-      actPista();
-      posiciones.forEach(function (pos) {
-        var f = datosExp.flores[Math.floor(Math.random() * Math.max(datosExp.flores.length, 1))] || { tipo: "rosa", color: "rojo" };
-        var b = document.createElement("button"); b.type = "button"; b.className = "juego-flor";
-        b.style.left = pos[0] + "%"; b.style.top = pos[1] + "%";
-        b.innerHTML = cabezaSVG(f.tipo, f.color);
-        b.setAttribute("aria-label", t("encuentra"));
-        b.addEventListener("click", function () {
-          if (b.classList.contains("encontrada")) return;
-          b.classList.add("encontrada"); encontradas++; actPista();
-          if (encontradas >= 3) { $("juego-pista").textContent = t("juegoHecho"); despues(1100, function () { mostrarEscena(false); }); }
-        });
-        area.appendChild(b);
-      });
-      FX.arrancar(datosExp.efecto, datosExp.efectoExtra);
-    }
     /* --- Pregunta Sí/No --- */
     var intentosNo = 0;
     function mostrarPregunta() {
@@ -6802,6 +6992,266 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     })();
     </script>
 
+    <script>
+    "use strict";
+    /* ================= Mini-juegos para revelar la tarjeta =================
+       Todos pintan dentro de #juego-area y al ganar llaman a ganarJuego(),
+       que lanza confeti y abre la escena. Los bucles se paran solos si la
+       vista del juego deja de estar visible. */
+    (function () {
+      var saltarTimer = null;
+      function juegoVivo() { return !exp.hidden && !$("juego-vista").hidden; }
+      function flores6() {
+        var res = [], usados = {};
+        (datosExp.flores || []).forEach(function (f) { var k = f.tipo + "|" + f.color; if (!usados[k] && res.length < 6) { usados[k] = 1; res.push({ tipo: f.tipo, color: f.color }); } });
+        var tipos = Object.keys(TIPOS_FLOR), ronda = 0;
+        while (res.length < 6 && ronda < 6) {
+          tipos.forEach(function (tp) { var c = TIPOS_FLOR[tp].colores[ronda]; if (!c || res.length >= 6) return; var k = tp + "|" + c; if (!usados[k]) { usados[k] = 1; res.push({ tipo: tp, color: c }); } });
+          ronda++;
+        }
+        return res;
+      }
+      function barajar(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+      function florUna() { var fl = datosExp.flores; return (fl && fl.length) ? fl[Math.floor(Math.random() * fl.length)] : { tipo: "rosa", color: "rojo" }; }
+      function cabecera(tit, pista, prog) { $("juego-titulo").textContent = tit; $("juego-pista").textContent = pista || ""; $("juego-progreso").textContent = prog || ""; }
+      function progreso(tx) { $("juego-progreso").textContent = tx; }
+      function vibrar(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+      function confeti(x, y) {
+        var capa = $("juego-area"), cols = ["#eec25e", "#f48fb1", "#e0344c", "#8e6cc8", "#7fd3a8", "#fff"];
+        for (var i = 0; i < 14; i++) {
+          var p = document.createElement("i"); p.className = "jg-chispa";
+          var ang = Math.random() * Math.PI * 2, d = 30 + Math.random() * 50;
+          p.style.left = x + "px"; p.style.top = y + "px"; p.style.background = cols[i % cols.length];
+          p.style.setProperty("--dx", Math.cos(ang) * d + "px"); p.style.setProperty("--dy", Math.sin(ang) * d + "px");
+          capa.appendChild(p); (function (el) { setTimeout(function () { el.remove(); }, 700); })(p);
+        }
+      }
+      function puntoEn(el) { var a = $("juego-area").getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left - a.left + r.width / 2, r.top - a.top + r.height / 2]; }
+      function ganarJuego(texto) {
+        if (saltarTimer) { clearTimeout(saltarTimer); saltarTimer = null; }
+        var sb = $("juego-saltar"); if (sb) sb.hidden = true;
+        $("juego-pista").textContent = texto || (datosExp.juego === "tesoro" ? t("juegoHecho") : t("gGanado"));
+        $("juego-area").classList.add("jg-ganado");
+        vibrar([30, 40, 60]);
+        var a = $("juego-area"); confeti(a.clientWidth / 2, a.clientHeight / 2);
+        despues(1300, function () { mostrarEscena(false); });
+      }
+
+      /* --- 1. Tesoro: 9 regalos, 3 esconden flor --- */
+      function tesoro() {
+        cabecera(t("gTesoroT"), datosExp.pistas[0] || t("dTesoro"), "0 / 3 · " + t("encontradas"));
+        var area = $("juego-area"), premios = barajar([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 3), hallados = 0;
+        var tonos = [["#e0344c", "#eec25e"], ["#2f7d5b", "#f4e4b8"], ["#3d5aa8", "#f48fb1"], ["#8e6cc8", "#ffd76e"], ["#f68b2c", "#fff"], ["#1d6f7a", "#fb7f67"]];
+        for (var i = 0; i < 9; i++) (function (i) {
+          var c = tonos[i % tonos.length], b = document.createElement("button");
+          b.type = "button"; b.className = "jg-regalo"; b.style.animationDelay = (i * 60) + "ms";
+          b.setAttribute("aria-label", t("gTesoroT") + " " + (i + 1));
+          b.innerHTML = '<span class="jg-dentro"></span><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="26" width="48" height="32" rx="4" fill="' + c[0] + '"/><rect x="28" y="26" width="8" height="32" fill="' + c[1] + '"/><g class="jg-tapa"><rect x="4" y="16" width="56" height="12" rx="3" fill="' + c[0] + '" style="filter:brightness(1.12)"/><rect x="28" y="16" width="8" height="12" fill="' + c[1] + '"/><path d="M32 16c-6-10-16-8-14-2 1 3 8 3 14 2Zm0 0c6-10 16-8 14-2-1 3-8 3-14 2Z" fill="' + c[1] + '"/></g></svg>';
+          b.addEventListener("click", function () {
+            if (b.classList.contains("abierto")) return;
+            b.classList.add("abierto");
+            var dentro = b.querySelector(".jg-dentro");
+            if (premios.indexOf(i) >= 0) {
+              var f = florUna(); dentro.innerHTML = cabezaSVG(f.tipo, f.color); b.classList.add("premio");
+              hallados++; vibrar(25); var p = puntoEn(b); confeti(p[0], p[1]);
+              progreso(hallados + " / 3 · " + t("encontradas"));
+              if (hallados >= 3) { area.querySelectorAll(".jg-regalo").forEach(function (x) { x.disabled = true; }); ganarJuego(); }
+              else $("juego-pista").textContent = datosExp.pistas[hallados] || t("juegoPistaDefecto");
+            } else { dentro.textContent = "✦"; $("juego-pista").textContent = t("gVacio"); }
+          });
+          area.appendChild(b);
+        })(i);
+      }
+
+      /* --- 2. Rasca y descubre --- */
+      function rasca() {
+        cabecera(t("gRascaT"), t("gRascaP"), "0%");
+        var area = $("juego-area"), f = florUna();
+        var carta = document.createElement("div"); carta.className = "jg-rasca";
+        carta.innerHTML = '<div class="jg-rasca-fondo"><div class="jg-rasca-flor">' + florSueltaSVG(f.tipo, f.color, 110) + '</div><p class="jg-rasca-para"></p><p class="jg-rasca-de"></p></div><canvas aria-hidden="true"></canvas>';
+        carta.querySelector(".jg-rasca-para").textContent = (datosExp.para || t("paraTi"));
+        carta.querySelector(".jg-rasca-de").textContent = datosExp.de ? t("deParteDe") + " " + datosExp.de : L(OCAS[datosExp.ocasion].s);
+        area.appendChild(carta);
+        var cv = carta.querySelector("canvas"), dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var W = carta.clientWidth, H = carta.clientHeight;
+        cv.width = W * dpr; cv.height = H * dpr;
+        var cx = cv.getContext("2d", { willReadFrequently: true }); cx.scale(dpr, dpr);
+        var g = cx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, "#b8892c"); g.addColorStop(.35, "#f3d68a"); g.addColorStop(.6, "#c99a3a"); g.addColorStop(1, "#f7e2a4");
+        cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+        for (var k = 0; k < 260; k++) { cx.fillStyle = "rgba(255,255,255," + (Math.random() * .25) + ")"; cx.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+        cx.fillStyle = "rgba(70,45,5,.5)"; cx.font = "700 30px Georgia, serif"; cx.textAlign = "center";
+        cx.fillText("✦   ✦   ✦", W / 2, H / 2 + 10);
+        cx.globalCompositeOperation = "destination-out"; cx.lineCap = "round"; cx.lineJoin = "round"; cx.lineWidth = 42;
+        var ant = null, hecho = false, cuenta = 0;
+        function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+        function medir() {
+          var d = cx.getImageData(0, 0, cv.width, cv.height).data, vacio = 0, n = 0;
+          for (var i = 3; i < d.length; i += 4 * 37) { n++; if (d[i] < 40) vacio++; }
+          var pct = Math.round(vacio / n * 100); progreso(Math.min(pct, 100) + "%");
+          if (pct >= 55 && !hecho) { hecho = true; cv.classList.add("fuera"); ganarJuego(); }
+        }
+        cv.addEventListener("pointerdown", function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) {} ant = pos(e); cx.beginPath(); cx.arc(ant[0], ant[1], 21, 0, 7); cx.fill(); });
+        cv.addEventListener("pointermove", function (e) {
+          if (!ant || hecho) return; var p = pos(e);
+          cx.beginPath(); cx.moveTo(ant[0], ant[1]); cx.lineTo(p[0], p[1]); cx.stroke(); ant = p;
+          if (++cuenta % 6 === 0) medir();
+        });
+        ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { cv.addEventListener(ev, function () { if (ant) { ant = null; medir(); } }); });
+      }
+
+      /* --- 3. Memoria --- */
+      function memoria() {
+        var fl = flores6(), cartas = barajar(fl.concat(fl).map(function (f, i) { return { f: f, id: i % 6 }; }));
+        var parejas = 0, movs = 0, abiertas = [], bloqueo = false;
+        cabecera(t("gMemoriaT"), t("gMemoriaP"), "0 / 6 · " + t("gParejas"));
+        var area = $("juego-area");
+        cartas.forEach(function (c, i) {
+          var b = document.createElement("button"); b.type = "button"; b.className = "jg-carta"; b.style.animationDelay = (i * 40) + "ms";
+          b.setAttribute("aria-label", t("gMemoriaP"));
+          b.innerHTML = '<span class="jg-cara jg-dorso"></span><span class="jg-cara jg-frente">' + cabezaSVG(c.f.tipo, c.f.color) + '</span>';
+          b.addEventListener("click", function () {
+            if (bloqueo || b.classList.contains("girada")) return;
+            b.classList.add("girada"); abiertas.push({ b: b, c: c });
+            if (abiertas.length < 2) return;
+            movs++; var a1 = abiertas[0], a2 = abiertas[1]; abiertas = [];
+            if (a1.c.id === a2.c.id) {
+              parejas++; a1.b.classList.add("ok"); a2.b.classList.add("ok"); vibrar(20);
+              var p = puntoEn(a2.b); confeti(p[0], p[1]);
+              progreso(parejas + " / 6 · " + t("gParejas") + " · " + movs + " " + t("gMovs"));
+              if (parejas >= 6) ganarJuego();
+            } else {
+              bloqueo = true; progreso(parejas + " / 6 · " + t("gParejas") + " · " + movs + " " + t("gMovs"));
+              setTimeout(function () { a1.b.classList.remove("girada"); a2.b.classList.remove("girada"); bloqueo = false; }, 750);
+            }
+          });
+          area.appendChild(b);
+        });
+      }
+
+      /* --- 4 y 7. Globos que suben / corazones que caen --- */
+      function flotantes(modo) {
+        var meta = modo === "globos" ? 8 : 10, hechos = 0, area = $("juego-area"), objs = [], ult = performance.now();
+        var etiqueta = modo === "globos" ? t("gGlobos") : t("gCorazones");
+        cabecera(modo === "globos" ? t("gGlobosT") : t("gAtrapaT"), modo === "globos" ? t("gGlobosP") : t("gAtrapaP"), "0 / " + meta + " · " + etiqueta);
+        var cols = ["#e0344c", "#f48fb1", "#eec25e", "#8e6cc8", "#4aa3df", "#fb7f67", "#7fd3a8"];
+        function svg(col) {
+          if (modo === "globos") return '<svg viewBox="0 0 50 80" aria-hidden="true"><path d="M25 52 C10 50 2 36 2 24 2 10 12 2 25 2s23 8 23 22c0 12-8 26-23 28Z" fill="' + col + '"/><ellipse cx="17" cy="16" rx="5" ry="8" fill="#fff" opacity=".35"/><path d="M22 52h6l-3 5Z" fill="' + col + '"/><path d="M25 57c-4 7 4 12 0 22" stroke="rgba(255,255,255,.7)" stroke-width="1.4" fill="none"/></svg>';
+          return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.6-4.9-10.1-9.3C.4 8.5 2.4 4.5 6.1 4.5c2.2 0 3.7 1.2 5.9 3.4 2.2-2.2 3.7-3.4 5.9-3.4 3.7 0 5.7 4 4.2 7.2C19.6 16.1 12 21 12 21Z" fill="' + col + '"/><ellipse cx="7.5" cy="9" rx="2" ry="2.8" fill="#fff" opacity=".35"/></svg>';
+        }
+        function colocar(o, inicial) {
+          var W = area.clientWidth, H = area.clientHeight;
+          o.x = 8 + Math.random() * (W - 70); o.fase = Math.random() * 6;
+          o.v = (modo === "globos" ? 55 : 70) + Math.random() * 45 + hechos * 4;
+          if (modo === "globos") o.y = inicial ? H * .35 + Math.random() * H * .75 : H + 10; else o.y = inicial ? Math.random() * H * .5 - 60 : -70;
+          var col = cols[Math.floor(Math.random() * cols.length)]; o.el.innerHTML = svg(col); o.el.className = "jg-flota jg-" + modo; o.vivo = true;
+        }
+        for (var i = 0; i < 5; i++) (function () {
+          var o = { el: document.createElement("button") }; o.el.type = "button"; o.el.setAttribute("aria-label", etiqueta);
+          o.el.addEventListener("pointerdown", function (e) {
+            e.preventDefault(); if (!o.vivo || hechos >= meta) return;
+            o.vivo = false; hechos++; o.el.classList.add("pum"); vibrar(18);
+            var p = puntoEn(o.el); confeti(p[0], p[1]);
+            progreso(hechos + " / " + meta + " · " + etiqueta);
+            if (hechos >= meta) { objs.forEach(function (x) { x.vivo = false; x.el.classList.add("pum"); }); ganarJuego(); return; }
+            setTimeout(function () { if (juegoVivo()) colocar(o, false); }, 380);
+          });
+          area.appendChild(o.el); colocar(o, true); objs.push(o);
+        })();
+        function bucle(ahora) {
+          if (!juegoVivo() || hechos >= meta) return;
+          var dt = Math.min((ahora - ult) / 1000, .05); ult = ahora;
+          var H = area.clientHeight;
+          objs.forEach(function (o) {
+            if (!o.vivo) return;
+            o.fase += dt * 2; o.y += (modo === "globos" ? -1 : 1) * o.v * dt;
+            if ((modo === "globos" && o.y < -90) || (modo !== "globos" && o.y > H + 10)) colocar(o, false);
+            o.el.style.transform = "translate(" + (o.x + Math.sin(o.fase) * 12).toFixed(1) + "px," + o.y.toFixed(1) + "px) rotate(" + (Math.sin(o.fase) * 8).toFixed(1) + "deg)";
+          });
+          requestAnimationFrame(bucle);
+        }
+        requestAnimationFrame(bucle);
+      }
+
+      /* --- 5. Puzle 3×3: tocar dos piezas para intercambiarlas --- */
+      function puzzle() {
+        cabecera(t("gPuzzleT"), t("gPuzzleP"), "0 " + t("gMovs"));
+        var f = florUna(), pal = PALETA[f.color] || PALETA.rojo, nombre = (datosExp.para || t("paraTi")).slice(0, 18);
+        var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+        var img = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><radialGradient id="g" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="' + pal.claro + '"/><stop offset=".6" stop-color="' + pal.base + '"/><stop offset="1" stop-color="' + pal.oscuro + '"/></radialGradient></defs><rect width="300" height="300" fill="url(#g)"/>' +
+          '<g opacity=".25" fill="#fff"><circle cx="40" cy="50" r="18"/><circle cx="265" cy="70" r="26"/><circle cx="250" cy="250" r="14"/><circle cx="50" cy="240" r="22"/></g>' +
+          '<g transform="translate(150 128) scale(1.9)">' + florSueltaSVG(f.tipo, f.color, 100).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + '</g>' +
+          '<text x="150" y="268" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="30" fill="#fff" stroke="rgba(0,0,0,.25)" stroke-width="1">' + esc(nombre) + '</text></svg>';
+        var url = "url(\"data:image/svg+xml;charset=utf-8," + encodeURIComponent(img) + "\")";
+        var orden = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+        do { barajar(orden); } while (orden.every(function (v, i) { return v === i; }) || orden.filter(function (v, i) { return v === i; }).length > 2);
+        var area = $("juego-area"), tablero = document.createElement("div"); tablero.className = "jg-puzle"; area.appendChild(tablero);
+        var sel = -1, movs = 0;
+        function pintar() {
+          tablero.innerHTML = "";
+          orden.forEach(function (pieza, pos) {
+            var b = document.createElement("button"); b.type = "button"; b.className = "jg-pieza" + (pos === sel ? " sel" : "") + (pieza === pos ? " bien" : "");
+            b.style.backgroundImage = url; b.style.backgroundPosition = (pieza % 3) * 50 + "% " + Math.floor(pieza / 3) * 50 + "%";
+            b.setAttribute("aria-label", (pos + 1) + "");
+            b.addEventListener("click", function () {
+              if (sel < 0) { sel = pos; pintar(); return; }
+              if (sel !== pos) { var x = orden[sel]; orden[sel] = orden[pos]; orden[pos] = x; movs++; vibrar(12); }
+              sel = -1; pintar(); progreso(movs + " " + t("gMovs"));
+              if (orden.every(function (v, i) { return v === i; })) { tablero.classList.add("completo"); tablero.querySelectorAll("button").forEach(function (x) { x.disabled = true; }); ganarJuego(); }
+            });
+            tablero.appendChild(b);
+          });
+        }
+        pintar();
+      }
+
+      /* --- 6. Pregunta secreta --- */
+      function normalizar(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim(); }
+      function adivina() {
+        var ad = datosExp.adivina || { p: "", r: "" };
+        if (!normalizar(ad.r)) { mostrarEscena(false); return; }
+        cabecera(t("gAdivinaT"), "", "");
+        var area = $("juego-area"), fallos = 0;
+        var caja = document.createElement("form"); caja.className = "jg-adivina"; caja.setAttribute("autocomplete", "off");
+        caja.innerHTML = '<p class="jg-preg"></p><input class="jg-resp" type="text" maxlength="60" enterkeyhint="done" /><button type="submit" class="jg-btn"></button><p class="jg-aviso" aria-live="polite"></p><button type="button" class="jg-btn jg-btn-sec" hidden></button>';
+        caja.querySelector(".jg-preg").textContent = ad.p || t("adivinaPPh");
+        var inp = caja.querySelector(".jg-resp"); inp.placeholder = t("gRespuestaPh"); inp.setAttribute("aria-label", t("gRespuestaPh"));
+        caja.querySelector(".jg-btn").textContent = t("gComprobar");
+        var igual = caja.querySelector(".jg-btn-sec"); igual.textContent = t("gAbrirIgual");
+        igual.addEventListener("click", function () { ganarJuego(); });
+        caja.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var r = normalizar(ad.r), v = normalizar(inp.value); if (!v) return;
+          if (v === r || (r.length > 4 && v.indexOf(r) >= 0) || (r.replace(/ /g, "") === v.replace(/ /g, ""))) {
+            caja.querySelector(".jg-aviso").textContent = t("gBien"); inp.disabled = true; caja.classList.add("ok"); ganarJuego(t("gBien") + " " + t("gGanado"));
+            return;
+          }
+          fallos++; caja.classList.remove("mal"); void caja.offsetWidth; caja.classList.add("mal"); vibrar([40, 30, 40]);
+          var aviso = t("gFallo");
+          if (fallos >= 3) aviso = t("gPista").replace("{l}", ad.r.trim().charAt(0).toUpperCase()).replace("{n}", ad.r.trim().replace(/\s/g, "").length);
+          caja.querySelector(".jg-aviso").textContent = aviso;
+          if (fallos >= 5) igual.hidden = false;
+          inp.select();
+        });
+        area.appendChild(caja);
+        setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 400);
+      }
+
+      var MOTORES = { tesoro: tesoro, rasca: rasca, memoria: memoria, globos: function () { flotantes("globos"); }, atrapa: function () { flotantes("atrapa"); }, puzzle: puzzle, adivina: adivina };
+      window.mostrarJuego = function () {
+        mostrarVista("juego-vista");
+        var area = $("juego-area"); area.innerHTML = ""; area.className = "juego-area ja-" + datosExp.juego;
+        var motor = MOTORES[datosExp.juego] || tesoro;
+        var sb = $("juego-saltar");
+        if (!sb) { sb = document.createElement("button"); sb.type = "button"; sb.id = "juego-saltar"; sb.className = "jg-saltar"; $("juego-vista").appendChild(sb); sb.addEventListener("click", function () { if (saltarTimer) clearTimeout(saltarTimer); sb.hidden = true; mostrarEscena(false); }); }
+        sb.textContent = t("gSaltar"); sb.hidden = true;
+        if (saltarTimer) clearTimeout(saltarTimer);
+        if (datosExp.juego !== "adivina") saltarTimer = setTimeout(function () { if (juegoVivo()) sb.hidden = false; }, 35000);
+        motor();
+        FX.arrancar(datosExp.efecto, datosExp.efectoExtra);
+      };
+    })();
+    </script>
     <script>
     "use strict";
     /* ============ Inclinación 3D: la tarjeta sigue el dedo o el ratón ============ */
