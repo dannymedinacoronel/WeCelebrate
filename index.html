@@ -895,8 +895,14 @@
             </div>
             <div class="spotify-box">
               <p class="sp-titulo"><svg width="22" height="22" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1db954"/><path d="M7 9.6c3.2-.9 6.6-.5 9.4 1M7.3 12.6c2.7-.7 5.5-.3 7.9 1M7.6 15.4c2.2-.5 4.4-.2 6.3.9" stroke="#062b16" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><span data-i18n3="spotifyTitulo">Tu música de Spotify</span></p>
-              <p class="ayuda" style="margin:0" data-i18n3="spotifyAyuda">Busca una canción arriba y toca una para elegirla, o pega un enlace. La música elegida viaja dentro del enlace de la tarjeta.</p>
-              <p class="ayuda" style="margin:6px 0 0" data-i18n3="spotifyNotaApi">Buscar y elegir de tu cuenta necesita la API de Spotify: crea una app gratis en Spotify Developer y pega su Client ID abajo. Sin Client ID, solo funciona pegar un enlace o las populares.</p>
+              <p class="ayuda" style="margin:0" data-i18n3="spotifyAyuda">Pulsa «Conectar mi Spotify», entra con tu cuenta y busca la canción. También puedes pegar un enlace. La música elegida viaja dentro del enlace de la tarjeta.</p>
+              <p class="ayuda" style="margin:6px 0 0" data-i18n3="spotifyNotaApi">No tienes que configurar nada: la conexión ya viene lista. Solo entra con tu cuenta de Spotify y busca.</p>
+              <div class="sp-acciones" style="margin:10px 0 4px">
+                <button type="button" class="btn btn-spotify" id="btn-spotify-conectar" style="min-height:46px; padding:10px 16px;" data-i18n3="conectarSpotify">Conectar mi Spotify</button>
+                <button type="button" class="btn btn-fantasma" id="btn-spotify-mio" style="min-height:46px; padding:10px 16px;" data-i18n3="elegirMio">Elegir de mi Spotify</button>
+              </div>
+              <p class="sp-estado" id="spotify-estado" role="status"></p>
+              <div class="sp-resultados" id="spotify-resultados"></div>
               <label class="campo" for="in-spotify-buscar" data-i18n3="spotifyBuscar">Buscar una canción</label>
               <div class="sp-buscar">
                 <input class="txt" id="in-spotify-buscar" type="search" inputmode="search" autocomplete="off" placeholder="Nombre de la canción o del artista…" />
@@ -914,19 +920,10 @@
               </details>
               <label class="campo" data-i18n3="spotifyCatalogo">Populares por ocasión (1 clic)</label>
               <div class="chips" id="spotify-catalogo" role="group"></div>
-              <details class="grupo"><summary data-i18n3="spotifyAvanzado">Conectar mi cuenta de Spotify</summary>
-              <label class="campo" for="in-spotify-clientid" data-i18n3="spotifyIdTitulo">Client ID de Spotify (solo para «Elegir de mi Spotify»)</label>
+              <details class="grupo"><summary data-i18n3="spotifyAvanzado">Opción avanzada: Client ID de Spotify</summary>
+              <p class="ayuda" style="margin:0 0 8px">La conexión ya viene lista con el Client ID de WeCelebrate. Solo cambia este campo si quieres usar tu propia app de Spotify Developer.</p>
+              <label class="campo" for="in-spotify-clientid" data-i18n3="spotifyIdTitulo">Client ID de Spotify (opcional, ya viene puesto)</label>
               <input class="txt" id="in-spotify-clientid" type="text" autocomplete="off" spellcheck="false" placeholder="Client ID…" />
-              <details class="sp-ayuda-detalles" id="sp-ayuda">
-                <summary data-i18n3="spotifyComo">Cómo conseguir tu Client ID en 1 minuto</summary>
-                <p data-i18n3="spotifyPasos"></p>
-              </details>
-              <div class="sp-acciones">
-                <button type="button" class="btn btn-spotify" id="btn-spotify-conectar" style="min-height:46px; padding:10px 16px;" data-i18n3="conectarSpotify">Conectar Spotify</button>
-                <button type="button" class="btn btn-fantasma" id="btn-spotify-mio" style="min-height:46px; padding:10px 16px;" data-i18n3="elegirMio">Elegir de mi Spotify</button>
-              </div>
-              <div class="sp-resultados" id="spotify-resultados"></div>
-              <p class="sp-estado" id="spotify-estado" role="status"></p>
               </details>
             </div>
             <label class="campo" data-i18n3="narracion">Narración con voz</label>
@@ -1842,8 +1839,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var T3 = {
     es: { modelos: "Modelos listos en 1 clic", modelosAyuda: "Cada modelo trae sus flores, colores, luz, efecto y música. Después puedes cambiar lo que quieras.",
       melodia: "Melodía incluida", efectosExtra: "Efectos extra (se pueden combinar)",
-      spotifyTitulo: "Tu música de Spotify", spotifyAyuda: "Busca una canción arriba y toca una para elegirla, o pega un enlace. La música elegida viaja dentro del enlace de la tarjeta.",
-      spotifyNotaApi: "Buscar y elegir de tu cuenta necesita la API de Spotify: crea una app gratis en Spotify Developer y pega su Client ID abajo. Sin Client ID, solo funciona pegar un enlace o las populares.",
+      spotifyTitulo: "Tu música de Spotify", spotifyAyuda: "Pulsa «Conectar mi Spotify», entra con tu cuenta y busca la canción. También puedes pegar un enlace. La música elegida viaja dentro del enlace de la tarjeta.",
+      spotifyNotaApi: "No tienes que configurar nada: la conexión ya viene lista. Solo pulsa «Conectar mi Spotify», entra con tu cuenta y busca la canción.",
       spotifyBuscar: "Buscar una canción", spotifyBuscarPh: "Nombre de la canción o del artista…", spotifyBuscarBtn: "Buscar",
       spotifyEscribe: "Escribe el nombre de una canción o de un artista y pulsa Buscar.",
       spotifyBuscando: "Buscando en Spotify…", spotifySinResultados: "No encontré nada con ese nombre en Spotify. Prueba con otro título o artista.",
@@ -1857,17 +1854,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifyTusListas: "Tus playlists", spotifyTusCanciones: "Tus canciones", spotifyCancion: "Canción", spotifyLista: "Playlist",
       spotifyPegarTitulo: "O pega un enlace de Spotify",
       spotifyEnlace: "Enlace de Spotify", usarCancion: "Usar esta música", spotifyCatalogo: "Populares por ocasión (1 clic)",
-      conectarSpotify: "Conectar Spotify", elegirMio: "Elegir de mi Spotify",
-      spotifyIdTitulo: "Client ID de Spotify (solo para buscar y elegir de tu cuenta)", spotifyIdPh: "Pega aquí tu Client ID…",
-      spotifyComo: "Cómo conseguir tu Client ID en 1 minuto",
-      spotifyPasos: "1. Entra en developer.spotify.com/dashboard e inicia sesión con tu cuenta de Spotify.\n2. Pulsa «Create app», ponle un nombre (p. ej. WeCelebrate) y crea la app.\n3. En «Settings» → «Redirect URIs» escribe EXACTAMENTE https://dannymedinacoronel.github.io/WeCelebrate/ y pulsa «Add» y «Save».\n4. Copia el «Client ID» de la app y pégalo en el campo de arriba. El Client ID no es un secreto: es público y solo sirve para identificar la app.\n5. Pulsa «Conectar Spotify»: entrarás en tu cuenta, la tarjeta que estabas creando se guarda y vuelves solo a tu búsqueda.\nEl token de Spotify vive solo en la memoria de esta pestaña: al cerrar o recargar hay que volver a conectar. Sin Client ID también funciona: pega el enlace de cualquier canción o playlist, o usa las populares de un clic.",
-      spotifyFaltaId: "Falta el Client ID: para buscar y elegir de tu cuenta, pégalo en el campo «Client ID de Spotify» de aquí abajo (tardas 1 minuto, tienes los pasos en «Cómo conseguir tu Client ID»). Mientras tanto, pegar un enlace o las playlists populares funcionan sin conectar nada.",
+      conectarSpotify: "Conectar mi Spotify", elegirMio: "Elegir de mi Spotify",
+      spotifyIdTitulo: "Client ID de Spotify (opcional, ya viene puesto)", spotifyIdPh: "Client ID de Spotify…",
+      spotifyComo: "La conexión ya viene lista",
+      spotifyPasos: "La conexión ya viene lista con el Client ID de WeCelebrate: no necesitas crear ninguna app en Spotify Developer.",
+      spotifyFaltaId: "No se pudo conectar con Spotify. Vuelve a intentarlo pulsando «Conectar mi Spotify». Mientras tanto, pegar un enlace o las playlists populares funcionan sin conectar nada.",
       spotifyPrimeroConectar: "Primero pulsa «Conectar Spotify» e inicia sesión; después podrás buscar y elegir de tu cuenta.",
       spotifyOk: "Música de Spotify lista: viajará dentro del enlace de la tarjeta.", spotifyMal: "Ese enlace no parece de Spotify. Copia el enlace desde «Compartir» en Spotify.",
-      spotifySinConexion: "Para buscar y elegir desde tu cuenta hace falta el Client ID de Spotify (campo de abajo). Mientras tanto: busca el tema en Spotify, toca «Compartir» y pega aquí el enlace — funciona igual.",
+      spotifySinConexion: "Para buscar desde tu cuenta, pulsa «Conectar mi Spotify» e inicia sesión. Mientras tanto: busca el tema en Spotify, toca «Compartir» y pega aquí el enlace — funciona igual.",
       spotifyConectado: "Spotify conectado. Busca una canción arriba o elige una de tus playlists y canciones:", spotifyElige: "Busca una canción arriba, o elige una música de las listas o pega un enlace.",
       atras: "← Atrás", siguiente: "Siguiente →", compartirPaso: "Compartir", ejemplo: "Rellenar un ejemplo en 1 clic",
-      personalizarMas: "Personalizar más", filtrarPor: "Filtrar por categoría y mes", spotifyAvanzado: "Conectar mi cuenta de Spotify", vozAvanzada: "Voz profesional (opcional)",
+      personalizarMas: "Personalizar más", filtrarPor: "Filtrar por categoría y mes", spotifyAvanzado: "Opción avanzada: Client ID de Spotify", vozAvanzada: "Voz profesional (opcional)",
       girar: "Girar en 3D", pararGiro: "Parar el giro", sonando: "Suena", melodiaDe: "Melodía",
       fondo: "Fondo de la escena", fondoAuto: "Automático", camaras: "Cámaras",
       camGeneral: "General", camRosa: "Macro flor", camLateral: "Lateral", camCenital: "Desde arriba", camOrbita: "Órbita lenta", camTour: "Recorrido cine",
@@ -1878,8 +1875,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       tourVoz: "Un ramo creado solo para ti. Recorre cada flor despacio: sus pétalos, su luz, su rocío…" },
     en: { modelos: "Ready-made looks, 1 click", modelosAyuda: "Each look brings its flowers, colours, light, effect and music. You can change anything afterwards.",
       melodia: "Built-in melody", efectosExtra: "Extra effects (mix & match)",
-      spotifyTitulo: "Your Spotify music", spotifyAyuda: "Search a song above and tap one to pick it, or paste a link. The chosen music travels inside the card link.",
-      spotifyNotaApi: "Searching and picking from your account needs the Spotify API: create a free app in Spotify Developer and paste its Client ID below. Without a Client ID, only pasting a link or the popular picks work.",
+      spotifyTitulo: "Your Spotify music", spotifyAyuda: "Press “Connect Spotify”, log in with your account and search for the song. You can also paste a link. The chosen music travels inside the card link.",
+      spotifyNotaApi: "Nothing to set up: the connection is ready. Just press “Connect Spotify”, log in with your account and search for the song.",
       spotifyBuscar: "Search a song", spotifyBuscarPh: "Song or artist name…", spotifyBuscarBtn: "Search",
       spotifyEscribe: "Type a song or artist name and press Search.",
       spotifyBuscando: "Searching Spotify…", spotifySinResultados: "Nothing found on Spotify with that name. Try another title or artist.",
@@ -1894,16 +1891,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifyPegarTitulo: "Or paste a Spotify link",
       spotifyEnlace: "Spotify link", usarCancion: "Use this music", spotifyCatalogo: "Popular by occasion (1 click)",
       conectarSpotify: "Connect Spotify", elegirMio: "Pick from my Spotify",
-      spotifyIdTitulo: "Spotify Client ID (only to search and pick from your account)", spotifyIdPh: "Paste your Client ID here…",
-      spotifyComo: "How to get your Client ID in 1 minute",
-      spotifyPasos: "1. Go to developer.spotify.com/dashboard and log in with your Spotify account.\n2. Click “Create app”, give it a name (e.g. WeCelebrate) and create it.\n3. Under “Settings” → “Redirect URIs” type EXACTLY https://dannymedinacoronel.github.io/WeCelebrate/ and click “Add” and “Save”.\n4. Copy the app's “Client ID” and paste it in the field above. The Client ID is not a secret: it is public and only identifies the app.\n5. Press “Connect Spotify”: you will log in, the card you were making is saved, and you come straight back to your search.\nThe Spotify token lives only in this tab's memory: closing or reloading means connecting again. Without a Client ID it still works: paste any song or playlist link, or use the one-click popular picks.",
-      spotifyFaltaId: "The Client ID is missing: to search and pick from your account, paste it in the “Spotify Client ID” field below (it takes 1 minute; the steps are under “How to get your Client ID”). Meanwhile, pasting a link or the popular playlists work with no connection at all.",
+      spotifyIdTitulo: "Spotify Client ID (optional, already filled in)", spotifyIdPh: "Spotify Client ID…",
+      spotifyComo: "The connection is already ready",
+      spotifyPasos: "The connection is already ready with the WeCelebrate Client ID: you do not need to create any app in Spotify Developer.",
+      spotifyFaltaId: "Spotify could not be connected. Try again by pressing “Connect Spotify”. Meanwhile, pasting a link or the popular playlists work with no connection at all.",
       spotifyPrimeroConectar: "First press “Connect Spotify” and log in; then you can search and pick from your account.",
       spotifyOk: "Spotify music ready: it will travel inside the card link.", spotifyMal: "That link doesn't look like Spotify. Copy the link from “Share” in Spotify.",
-      spotifySinConexion: "Searching and picking from your account needs the Spotify Client ID (field below). Meanwhile: find the track in Spotify, tap “Share” and paste the link here — it works the same.",
+      spotifySinConexion: "To search from your account, press “Connect Spotify” and log in. Meanwhile: find the track in Spotify, tap “Share” and paste the link here — it works the same.",
       spotifyConectado: "Spotify connected. Search a song above or pick one of your playlists and songs:", spotifyElige: "Search a song above, or pick music from the lists or paste a link.",
       atras: "← Back", siguiente: "Next →", compartirPaso: "Share", ejemplo: "Fill an example in 1 click",
-      personalizarMas: "Customise more", filtrarPor: "Filter by category and month", spotifyAvanzado: "Connect my Spotify account", vozAvanzada: "Professional voice (optional)",
+      personalizarMas: "Customise more", filtrarPor: "Filter by category and month", spotifyAvanzado: "Advanced option: Spotify Client ID", vozAvanzada: "Professional voice (optional)",
       girar: "Spin in 3D", pararGiro: "Stop spinning", sonando: "Playing", melodiaDe: "Melody",
       fondo: "Scene background", fondoAuto: "Automatic", camaras: "Cameras",
       camGeneral: "Wide", camRosa: "Flower macro", camLateral: "Side", camCenital: "From above", camOrbita: "Slow orbit", camTour: "Cinematic tour",
@@ -4557,22 +4554,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     /* ---------- Spotify: API Web con PKCE (sin servidor) ---------- */
     /* Cómo funciona, sin letra pequeña:
-       - Sin Client ID: solo funciona pegar un enlace + las populares de 1 clic.
-         La música elegida viaja dentro del enlace de la tarjeta (?c=).
-       - Con Client ID: la app conecta con tu cuenta de Spotify (PKCE, sin
-         secreto): puedes BUSCAR canciones, ver tus playlists y tus canciones
-         y elegir una para la tarjeta.
-       - El Client ID NO es un secreto (es público, va en la URL de login);
-         se guarda solo en tu navegador (localStorage) para no pedirlo otra vez.
-         El token de acceso vive SOLO en memoria de esta pestaña (spToken):
-         al cerrar o recargar hay que volver a conectar. Nunca se guarda en
-         el enlace de la tarjeta ni se envía a ningún servidor nuestro.
-       - Redirect URI que hay que registrar en Spotify Developer (exacta):
-         https://dannymedinacoronel.github.io/WeCelebrate/
-       - Para registrarla: developer.spotify.com/dashboard → Create app →
-         Redirect URI = la de arriba → Add → Save → copiar el Client ID. */
+       - El Client ID de WeCelebrate viene INCRUSTADO abajo (SPOTIFY_CLIENT_ID):
+         es público por diseño de Spotify, NO es un secreto, y sirve para que
+         CUALQUIER cliente pueda conectar SU cuenta sin configurar nada.
+         El cliente solo pulsa «Conectar mi Spotify», entra con su cuenta y
+         busca la canción. El campo de Client ID queda solo como opción
+         avanzada, por si alguien quiere usar su propia app de Spotify.
+       - Flujo PKCE, SIN client secret: no hay ningún secret en esta app, ni
+         guardado ni enviado. El token de acceso vive SOLO en memoria de esta
+         pestaña (spToken): al cerrar o recargar hay que volver a conectar.
+         Nunca se guarda en el enlace de la tarjeta ni se envía a ningún
+         servidor nuestro. La música elegida viaja en el enlace (?c=).
+       - Sin conectar, también funciona: pegar un enlace + las populares.
+       - Redirect URI registrada en la app de Spotify de WeCelebrate (exacta):
+         https://dannymedinacoronel.github.io/WeCelebrate/ */
     var SPOTIFY_REDIRECT_URI = "https://dannymedinacoronel.github.io/WeCelebrate/";
-    var SPOTIFY_CLIENT_ID = "";
+    var SPOTIFY_CLIENT_ID = "8be29d46d28a4a4cbc7dd82a1c74480d";
     var SPOTIFY_CATALOGO = [
       { oc: "navidad", titulo: "Christmas Hits · Spotify", sp: { tipo: "playlist", id: "37i9dQZF1DX0Yxoavh5qJV" }, mel: "villancico" },
       { oc: "sanvalentin", titulo: "", sp: null, mel: "romantica" },
@@ -4689,7 +4686,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     /* Client ID: es público (no un secreto) y se recuerda en este navegador
        para no pedirlo otra vez. Sin él, la búsqueda de la API no puede
        funcionar: solo queda pegar un enlace. */
-    (function () { try { var cid = localStorage.getItem("wec_sp_cid") || ""; var inp = $("in-spotify-clientid"); if (cid && inp && !inp.value) inp.value = cid; } catch (e) {} })();
+    (function () { try { var cid = localStorage.getItem("wec_sp_cid") || SPOTIFY_CLIENT_ID; var inp = $("in-spotify-clientid"); if (cid && inp && !inp.value) inp.value = cid; } catch (e) {} })();
     function spClientId() {
       var inp = $("in-spotify-clientid");
       var v = inp ? inp.value.trim() : "";
@@ -4697,9 +4694,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return v || SPOTIFY_CLIENT_ID || "";
     }
     function spAvisarFaltaId() {
-      $("spotify-estado").textContent = t("spotifyFaltaId");
-      var det = $("sp-ayuda"); if (det) det.open = true;
-      var inp = $("in-spotify-clientid"); if (inp) { inp.focus(); inp.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      /* Con el Client ID incrustado esto casi nunca ocurre: no se abre ninguna
+         ayuda de Developer, solo se muestra el mensaje y se reintenta. */
+      var e0 = $("spotify-estado"); if (e0) e0.textContent = t("spotifyFaltaId");
     }
     function spBase64url(bytes) { var bin = ""; bytes.forEach(function (b) { bin += String.fromCharCode(b); }); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
     function spIniciarConexion(busqueda) {
