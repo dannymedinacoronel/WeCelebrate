@@ -296,6 +296,30 @@
       #sel-idioma { border-color: var(--line); font-weight: 600; }
       :focus-visible { outline-color: var(--oro); }
 
+
+      /* ---------- Más fácil, estilo Apple: una acción por pantalla ---------- */
+      .paso-ahora { margin: 10px 2px 0; font-size: .82rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+      .wizard-nav { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px; margin: 14px 0 18px; box-shadow: 0 12px 30px rgba(33,29,23,.16); }
+      .wizard-nav .btn { min-height: 54px; font-size: 1.05rem; }
+      #btn-siguiente { flex: 2 1 auto; }
+      #btn-atras { flex: 0 0 auto; min-width: 96px; border: 0; background: transparent; color: var(--muted); box-shadow: none; }
+      #btn-atras:disabled { opacity: .35; }
+      .wpaso { min-width: 0; flex: 1 1 0; padding: 9px 2px; font-size: .78rem; }
+      .wpaso span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #camaras-preview { display: none !important; }
+      .cam-select-box { display: flex; align-items: center; gap: 10px; margin: 10px 6px 0; font-weight: 700; font-size: .9rem; }
+      .cam-select-box select { flex: 1; min-width: 0; min-height: 48px; font-size: 1rem; }
+      .mas-personalizar { margin-top: 14px; }
+      .mas-personalizar > summary { font-size: 1rem; }
+      .mas-personalizar .tab-panel { margin-top: 12px; }
+      .grupo-filtros { margin-top: 12px; }
+      @media (max-width: 640px) {
+        .panel { padding: 20px 16px 18px; }
+        .panel h2 { font-size: 1.2rem; }
+        .wizard-nav { bottom: calc(8px + env(safe-area-inset-bottom)); }
+        .col-preview .ramo3d { max-height: 280px; }
+      }
+
       /* ---------- Portada estilo Apple ---------- */
       .portada-hero { display: none; }
       body.portada .portada-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(28px, 6vh, 64px) 16px 4px; max-width: 780px; margin: 0 auto; }
@@ -551,6 +575,7 @@
       <nav class="wizard" id="wizard" aria-label="Pasos">
         <div class="wizard-pasos" id="wizard-pasos"></div>
         <div class="wizard-barra"><div class="relleno" id="wizard-relleno"></div></div>
+        <p class="paso-ahora" id="paso-ahora" aria-live="polite"></p>
       </nav>
 
       <div class="layout">
@@ -616,11 +641,13 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
               <input id="buscar-ocasion" type="search" autocomplete="off" />
             </div>
+            <details class="grupo grupo-filtros"><summary data-i18n3="filtrarPor">Filtrar por categoría y mes</summary>
             <div class="chips" id="filtro-cat" role="group" aria-label="Categorías"></div>
             <div class="filtros-mes">
               <label for="filtro-mes" data-i18n="mes">Mes</label>
               <select id="filtro-mes"></select>
             </div>
+            </details>
             <div class="catalogo" id="catalogo"></div>
             <p class="sin-resultados" id="sin-resultados" hidden data-i18n="sinResultados">Ninguna celebración coincide. Prueba con otra búsqueda.</p>
           </section>
@@ -649,6 +676,7 @@
             </div>
           </section>
 
+          <details class="grupo mas-personalizar tab-panel" id="mas-personalizar" data-paso="2"><summary data-i18n3="personalizarMas">Personalizar más</summary>
           <section class="panel tab-panel" id="panel-presentacion" data-paso="2" aria-labelledby="t-presentacion">
             <h2 id="t-presentacion"><span class="num">2</span><span data-i18n="sec3">Presentación</span></h2>
             <label class="campo" data-i18n3="modelos">Modelos listos en 1 clic</label>
@@ -674,6 +702,7 @@
             <label class="campo" data-i18n3="efectosExtra">Efectos extra (se pueden combinar)</label>
             <div class="chips" id="efectos-extra" role="group"></div>
           </section>
+          </details>
 
           <section class="panel tab-panel" id="panel-ambiente" data-paso="4" aria-labelledby="t-ambiente">
             <h2 id="t-ambiente"><span class="num">4</span><span>Música y voz</span></h2>
@@ -697,6 +726,7 @@
               </div>
               <label class="campo" data-i18n3="spotifyCatalogo">Populares por ocasión (1 clic)</label>
               <div class="chips" id="spotify-catalogo" role="group"></div>
+              <details class="grupo"><summary data-i18n3="spotifyAvanzado">Conectar mi cuenta de Spotify</summary>
               <label class="campo" for="in-spotify-clientid" data-i18n3="spotifyIdTitulo">Client ID de Spotify (solo para «Elegir de mi Spotify»)</label>
               <input class="txt" id="in-spotify-clientid" type="text" autocomplete="off" spellcheck="false" placeholder="Client ID…" />
               <details class="sp-ayuda-detalles" id="sp-ayuda">
@@ -709,16 +739,19 @@
               </div>
               <div class="sp-resultados" id="spotify-resultados"></div>
               <p class="sp-estado" id="spotify-estado" role="status"></p>
+              </details>
             </div>
             <label class="campo" data-i18n3="narracion">Narración con voz</label>
             <p class="ayuda" style="margin:0 0 8px" data-i18n3="narracionAyuda">Si eliges una voz, la tarjeta leerá la dedicatoria en voz alta al abrirse, en el idioma de la tarjeta, acompañando el recorrido por el ramo.</p>
             <div class="chips" id="voces" role="group"></div>
+            <details class="grupo"><summary data-i18n3="vozAvanzada">Voz profesional (opcional)</summary>
             <label class="campo" for="in-eleven" data-i18n3="claveEL">Clave de ElevenLabs (opcional)</label>
             <input class="txt" id="in-eleven" type="password" autocomplete="off" placeholder="sk_…" />
             <p class="ayuda" style="margin-top:6px" data-i18n3="claveELAyuda">Con una clave de ElevenLabs la voz será profesional y emocionante. Pégala aquí: se usa solo desde tu navegador, no se guarda ni viaja en el enlace. Sin clave, la tarjeta usa la voz del navegador de quien la abre.</p>
             <div style="margin-top:8px;">
               <button type="button" class="chip" id="btn-narrar-test" data-i18n3="escucharDedicatoria">Escuchar la dedicatoria</button>
             </div>
+            </details>
           </section>
 
           <section class="panel tab-panel" id="panel-sorpresas" data-paso="5" aria-labelledby="t-sorpresas">
@@ -816,6 +849,7 @@
               <button type="button" class="chip" id="btn-show" style="width:100%; font-weight:800; border-color:var(--verde); color:var(--verde-osc);">Ver el ramo 3D en grande</button>
             </div>
             <div class="chips camaras camaras-claro" id="camaras-preview" role="group" aria-label="Cámaras"></div>
+            <label class="cam-select-box"><span data-i18n3="camaras">Cámaras</span><select class="txt cam-select" id="sel-camara" aria-label="Cámaras"></select></label>
             <div class="acciones">
               <button type="button" class="btn btn-primario btn-ver" id="btn-ver">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m2 7 10 6L22 7"/></svg>
@@ -1632,6 +1666,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifySinConexion: "Para elegir desde tu cuenta hace falta el Client ID de Spotify de la app (está señalado en el código). Mientras tanto: abre tu Spotify, toca «Compartir» y pega aquí el enlace — funciona igual.",
       spotifyConectado: "Spotify conectado. Elige una de tus playlists o canciones:", spotifyElige: "Elige primero una música de las listas de arriba o pega un enlace.",
       atras: "← Atrás", siguiente: "Siguiente →", compartirPaso: "Compartir", ejemplo: "Rellenar un ejemplo en 1 clic",
+      personalizarMas: "Personalizar más", filtrarPor: "Filtrar por categoría y mes", spotifyAvanzado: "Conectar mi cuenta de Spotify", vozAvanzada: "Voz profesional (opcional)",
       girar: "Girar en 3D", pararGiro: "Parar el giro", sonando: "Suena", melodiaDe: "Melodía",
       fondo: "Fondo de la escena", fondoAuto: "Automático", camaras: "Cámaras",
       camGeneral: "General", camRosa: "Macro flor", camLateral: "Lateral", camCenital: "Desde arriba", camOrbita: "Órbita lenta", camTour: "Recorrido cine",
@@ -1654,6 +1689,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifySinConexion: "Picking from your account needs the app's Spotify Client ID (marked in the code). Meanwhile: open Spotify, tap “Share” and paste the link here — it works the same.",
       spotifyConectado: "Spotify connected. Pick one of your playlists or songs:", spotifyElige: "First pick music from the lists above or paste a link.",
       atras: "← Back", siguiente: "Next →", compartirPaso: "Share", ejemplo: "Fill an example in 1 click",
+      personalizarMas: "Customise more", filtrarPor: "Filter by category and month", spotifyAvanzado: "Connect my Spotify account", vozAvanzada: "Professional voice (optional)",
       girar: "Spin in 3D", pararGiro: "Stop spinning", sonando: "Playing", melodiaDe: "Melody",
       fondo: "Scene background", fondoAuto: "Automatic", camaras: "Cameras",
       camGeneral: "Wide", camRosa: "Flower macro", camLateral: "Side", camCenital: "From above", camOrbita: "Slow orbit", camTour: "Cinematic tour",
@@ -3589,6 +3625,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
       });
     }
+    function construirSelCamara() {
+      var sel = document.getElementById("sel-camara"); if (!sel || typeof CAMARAS_DEF === "undefined") return;
+      var prev = sel.value || "general"; sel.innerHTML = "";
+      CAMARAS_DEF.forEach(function (def) {
+        var op = document.createElement("option"); op.value = def[0]; op.textContent = t(def[1]); sel.appendChild(op);
+      });
+      sel.value = prev;
+    }
     function construirFondos() {
       var cont = document.getElementById("fondos");
       if (!cont || typeof estado === "undefined") return;
@@ -3705,7 +3749,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       fxp.arrancar(st.efecto === "ninguno" ? "luces" : st.efecto, st.efectoExtra);
     };
     window.addEventListener("load", function () {
-      construirCamaras(); construirFondos(); construirVoces();
+      construirCamaras(); construirSelCamara(); construirFondos(); construirVoces();
+      var sc = document.getElementById("sel-camara");
+      if (sc) sc.addEventListener("change", function () {
+        if (!window.Ramo3D) return;
+        if (sc.value === "tour") Ramo3D.cineEn(preview); else Ramo3D.fijarCamaraEn(preview, sc.value);
+      });
       var bn = document.getElementById("btn-narrar");
       if (bn) bn.addEventListener("click", function () {
         if (narrandoAhora) { window.detenerNarracion(); return; }
@@ -3751,6 +3800,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       construirFiltros(); construirCatalogo(); construirPaleta(); construirPresentacion(); construirEfectos(); construirPlantillas(); pintarPasos(); pintarCartasEditor();
       construirExtras(); construirMelodias(); construirModelos(); construirWizard(); pintarCatalogoSpotify();
       if (window.construirFondos) construirFondos();
+      if (typeof construirSelCamara === "function") construirSelCamara();
       if (window.construirVoces) construirVoces();
       document.querySelectorAll("[data-i18n3]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n3")); });
       $("btn-ramo-sugerido").textContent = t("ramoSugerido").replace("{x}", L(OCAS[estado.ocasion].n));
@@ -4101,6 +4151,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
       mostrarPestana(pasoActual);
       $("wizard-relleno").style.width = (pasoActual / 6 * 100) + "%";
+      var pa = $("paso-ahora"); if (pa) pa.textContent = L(["Paso", "Step", "Pas", "Étape", "Passo", "Passo"]) + " " + pasoActual + " " + L(["de", "of", "de", "sur", "de", "di"]) + " 6 · " + L(PASO_N[PASOS_META[pasoActual - 1].k]);
       $("btn-atras").disabled = pasoActual <= 1;
       $("btn-siguiente").textContent = pasoActual >= 6 ? t("compartirPaso") : t("siguiente");
     }
@@ -5075,6 +5126,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         tutIdx = i;
         var p = PASOS_TUT[i];
         if (p.ir && typeof irAPaso === "function") irAPaso(p.ir);
+        var masP = $("mas-personalizar"); if (masP && (p.foco === "panel-presentacion" || p.foco === "panel-escena-visual")) masP.open = true;
         tutObjetivo = p.foco ? $(p.foco) : null;
         if (tutObjetivo) tutObjetivo.scrollIntoView({ behavior: "smooth", block: "center" });
         $("tut-titulo").textContent = L6(p.titulo);
