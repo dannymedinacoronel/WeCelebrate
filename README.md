@@ -16,6 +16,15 @@ https://dannymedinacoronel.github.io/WeCelebrate/
 
 También se puede abrir `index.html` directamente en el navegador, sin servidor.
 
+## Modelos 3D superrealistas (Meshy AI)
+
+La app está preparada para cargar rosas en GLB generadas con Meshy AI
+(`assets/rosa-meshy.glb`); si el archivo no está, usa el modelo
+procedural de siempre. Guía completa, prompts exactos y precios en
+[`assets/README-MESHY.md`](assets/README-MESHY.md). Resumen: la rosa con
+textura de Meshy 7.1 necesita el plan Pro de Meshy (20 $/mes); el plan
+gratis solo descarga GLB sin textura.
+
 ## Cómo se comparte una tarjeta
 
 Se crea en el estudio, se copia el enlace (la tarjeta va entera dentro del enlace, en el parámetro `?c=`) y se envía por WhatsApp, correo o QR. Quien lo abre ve el sobre con sello, el ramo floreciendo pétalo a pétalo y la dedicatoria letra a letra, sin instalar nada.

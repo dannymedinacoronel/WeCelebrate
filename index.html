@@ -2409,6 +2409,134 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var DPR_CAP = ES_MOVIL ? 1.25 : 1.5;
       var instancias = [], fallo = false;
       var cacheGeo = {}, cacheMat = {}, cacheTex = {};
+      /* ================= MODELOS GLB (Meshy AI) =================
+         COMO ENCHUFAR LA ROSA DE MESHY (no hay modelo inventado aquí):
+         1. En Meshy (meshy.ai, Text to 3D, modelo Meshy 7.1, estilo
+            Realista, textura PBR 1024 px, topología ~20.000 triángulos)
+            genera la rosa con este prompt EXACTO:
+            "Single realistic red rose flower head, fully bloomed, layered
+            curled petals with visible veins and soft colour gradient from
+            deep red centre to lighter red edges, no stem, no leaves, no
+            vase, no background, centred, Y-up, game-ready PBR textures"
+            (sin tallo ni hojas: el tallo y las hojas los sigue poniendo
+            la app; si el GLB trajera tallo, se vería doble).
+         2. Exporta en GLB y optimízalo a <= 2 MB y <= 25.000 triángulos
+            (en Meshy: Remesh / reducir; o gltf-transform). Los archivos
+            de Meshy caducan a los 3 días en planes no Enterprise:
+            descárgalo antes.
+         3. Copia el archivo a assets/rosa-meshy.glb junto a index.html
+            (en GitHub Pages: añade "assets/rosa-meshy.glb" al archivo
+            WeCelebrate-paths.txt al publicar, si no el archivo no sube).
+         4. Listo: las rosas ROJAS del ramo usan el GLB; si el archivo
+            no existe, tarda demasiado o falla, cada rosa cae de forma
+            automática al modelo procedural actual (crearRosa), así que
+            la tarjeta nunca queda vacía ni se congela.
+         Para otros colores, genera un GLB por color con el mismo prompt
+         cambiando el color y añádelo a MODELOS_GLB (rosa, blanco,
+         amarillo, coral...). Mientras solo exista la roja, solo las
+         rosas rojas usan GLB; el resto sigue procedural.
+         Límites de Meshy (web oficial, dic 2026): plan Gratis 0 € =
+         100 créditos/mes, ~3 modelos con textura/mes (30 créditos cada
+         uno) y solo descarga GLB SIN textura de Meshy 6 Lite; la rosa
+         con textura de Meshy 7.1 necesita Pro 20 $/mes (1.000 créditos,
+         descargas ilimitadas, licencia privada). La API (clave msy_…)
+         también es solo Pro o superior. Plan Gratis: licencia CC BY 4.0
+         (uso comercial con atribución a Meshy).
+         Rendimiento: el GLB se carga UNA sola vez (caché), se clona por
+         rosa, y en móvil se usa como máximo en 4 rosas por ramo (el
+         resto procedural) para no multiplicar los triángulos. */
+      var MODELOS_GLB = {
+        rojo: "assets/rosa-meshy.glb"
+        /* Futuros: rosa: "assets/rosa-rosa-meshy.glb",
+           blanco: "assets/rosa-blanca-meshy.glb",
+           amarillo: "assets/rosa-amarilla-meshy.glb",
+           coral: "assets/rosa-coral-meshy.glb" */
+      };
+      var GLB_MAX_MOVIL = 4;
+      var glbCache = {}; /* url -> { escena, triangulos } | { error } */
+      var glbLoaderPromesa = null;
+      window.__meshyGLB = { estado: "sin-archivo", url: MODELOS_GLB.rojo, triangulos: 0 };
+      function cargarGLB(url) {
+        if (glbCache[url]) {
+          if (glbCache[url].error) return Promise.reject(new Error("GLB no disponible: " + url));
+          return Promise.resolve(glbCache[url]);
+        }
+        if (!glbLoaderPromesa) {
+          glbLoaderPromesa = import("three/addons/loaders/GLTFLoader.js").then(function (m) { return m.GLTFLoader; }).catch(function () { return null; });
+        }
+        return glbLoaderPromesa.then(function (GLTFLoader) {
+          if (!GLTFLoader) throw new Error("sin GLTFLoader");
+          var loader = new GLTFLoader();
+          return loader.loadAsync(url);
+        }).then(function (gltf) {
+          /* Normalizar: la rosa Meshy debe medir ~1,05 ud. de alto (como
+             la cabeza procedural), centrada en X/Z y con la base en y=0,
+             sea cual sea su tamaño en metros al exportar. */
+          var caja = new THREE.Box3().setFromObject(gltf.scene);
+          var tam = new THREE.Vector3(); caja.getSize(tam);
+          var maxLado = Math.max(tam.x, tam.y, tam.z) || 1;
+          var esc = 1.05 / maxLado;
+          var centro = new THREE.Vector3(); caja.getCenter(centro);
+          gltf.scene.position.set(-centro.x * esc, -caja.min.y * esc, -centro.z * esc);
+          gltf.scene.scale.setScalar(esc);
+          var tris = 0;
+          gltf.scene.traverse(function (n) {
+            if (n.isMesh) {
+              tris += n.geometry && n.geometry.index ? n.geometry.index.count / 3 : (n.geometry && n.geometry.attributes.position ? n.geometry.attributes.position.count / 3 : 0);
+              n.castShadow = !ES_MOVIL; n.receiveShadow = false;
+              if (n.geometry) n.geometry.userData.cache = true; /* no liberar la plantilla al reconstruir */
+            }
+          });
+          var rec = { escena: gltf.scene, triangulos: Math.round(tris) };
+          glbCache[url] = rec;
+          window.__meshyGLB = { estado: "ok", url: url, triangulos: rec.triangulos };
+          return rec;
+        }).catch(function (e) {
+          glbCache[url] = { error: true };
+          window.__meshyGLB = { estado: "sin-archivo", url: url, triangulos: 0 };
+          throw e;
+        });
+      }
+      /* Devuelve un grupo-cabeza que se rellena con el GLB cuando llega.
+         Mientras carga, muestra un capullo barato; si falla, cae al modelo
+         procedural completo. La animación (escala/flotación en pasoInstancia)
+         actúa sobre este grupo, así que funciona igual con GLB o procedural. */
+      var glbUsadasEnRamo = 0;
+      /* Una carga GLB que llega tarde no debe pintarse en una escena ya
+         descartada: se comprueba si el grupo sigue colgando de una Scene
+         viva (al reconstruir, el grupo viejo se quita del pivot y su
+         raíz queda sin padre y sin Scene). No vale un contador global:
+         cada instancia (vista previa, experiencia, escaparate) se
+         reconstruye por su cuenta y un contador global descartaría las
+         cargas pendientes de las demás instancias. */
+      function grupoEnEscena(g) { var p = g; while (p.parent) p = p.parent; return !!(p && p.isScene); }
+      function crearRosaGLB(tipo, escala) {
+        var grupo = new THREE.Group();
+        var url = MODELOS_GLB.rojo;
+        if (ES_MOVIL && glbUsadasEnRamo >= GLB_MAX_MOVIL) return crearRosa("rojo", tipo, escala); /* el resto del ramo ya es procedural en móvil */
+        glbUsadasEnRamo++;
+        var capullo = new THREE.Mesh(geoCapullo(), matCapullo("rojo"));
+        capullo.scale.set(1, 0.82, 1); capullo.position.y = 0.42;
+        grupo.add(capullo);
+        grupo.userData.glbPlaceholder = capullo;
+        cargarGLB(url).then(function (rec) {
+          if (!grupoEnEscena(grupo) || !rec || !rec.escena) return;
+          if (grupo.userData.glbPlaceholder) { grupo.remove(grupo.userData.glbPlaceholder); grupo.userData.glbPlaceholder = null; }
+          var clon = rec.escena.clone(true);
+          clon.position.y = 0.05;
+          grupo.add(clon);
+          grupo.userData.glb = true;
+        }).catch(function () {
+          if (!grupoEnEscena(grupo)) return;
+          /* Fallback: la rosa procedural de siempre, con el mismo color. */
+          if (grupo.userData.glbPlaceholder) { grupo.remove(grupo.userData.glbPlaceholder); grupo.userData.glbPlaceholder = null; }
+          var proc = crearRosa("rojo", tipo, 1);
+          proc.position.y = 0; grupo.add(proc);
+          grupo.userData.glbFallback = true;
+        });
+        grupo.scale.setScalar(escala || 1);
+        return grupo;
+      }
       var reloj = new THREE.Clock();
       function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
       function easeOutBack(x) { var c = 1.70158; x = Math.max(0, Math.min(1, x)); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }
@@ -2720,11 +2848,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var grupo = new THREE.Group();
         var flores = (datos.flores || []).slice(0, 12);
         var cabezas = [];
+        glbUsadasEnRamo = 0; /* contador por ramo: en móvil max 4 rosas GLB */
         flores.forEach(function (f, i) {
           var pos = POS3D[i] || POS3D[POS3D.length - 1];
           var flor = new THREE.Group();
           var clavePal = COLOR_FLOR_3D[f.color] || "rosa";
-          var rosa = crearRosa(clavePal, f.tipo, pos.s);
+          /* Rosa Meshy (GLB) solo para las rojas: es el único GLB que
+             existe por ahora (assets/rosa-meshy.glb). El resto de colores
+             sigue con el modelo procedural; si el GLB falta o falla,
+             crearRosaGLB cae solo al procedural. */
+          var rosa = (f.color === "rojo" && MODELOS_GLB.rojo) ? crearRosaGLB(f.tipo, pos.s) : crearRosa(clavePal, f.tipo, pos.s);
           rosa.rotation.set((aleat(i + 1) - 0.5) * 0.25, aleat(i + 5) * Math.PI, (aleat(i + 9) - 0.5) * 0.25);
           flor.add(rosa);
           var tallo = crearTallo(pos.y); tallo.position.y = -pos.y; flor.add(tallo);
