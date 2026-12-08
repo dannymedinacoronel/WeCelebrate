@@ -531,6 +531,103 @@
       @media (prefers-reduced-motion: reduce) { .escena.fondo-aurora::after { animation: none !important; } }
     </style>
     <!-- ============ ESTUDIO ============ -->
+    <style>
+      /* ===== ESTUDIO 2026 · vanguardista, móvil primero ===== */
+      :root { --acento: #b08a2e; --acento-suave: rgba(176,138,46,.14); --ease-2026: cubic-bezier(.22,1,.36,1); --radio-xl: 28px; }
+      html { -webkit-text-size-adjust: 100%; }
+      .envoltura { max-width: 1160px; padding: 14px 14px 96px; }
+      @media (min-width: 940px) { .envoltura { padding: 24px 28px 96px; } }
+      /* Una sola identidad: tinta + dorado. El verde queda solo para WhatsApp/éxito. */
+      .wizard-barra .relleno { background: var(--acento); }
+      .wpaso.hecho .n { background: var(--acento); }
+      .segmentado button[aria-pressed="true"] { background: var(--ink); box-shadow: none; }
+      .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); }
+      .ocasion-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); }
+      .modelo[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 3px var(--acento-suave); }
+      .sw[aria-checked="true"] { background: var(--ink); }
+      .btn-anadir { background: var(--ink); }
+      .contador-flores { color: var(--ink); }
+      .camaras-claro .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); }
+      :focus-visible { outline-color: var(--acento); }
+      /* Micro-interacciones: todo responde al tacto */
+      .btn, .chip, .ocasion-btn, .modelo, .wpaso, .opcion, .elegida button { transition: transform .18s var(--ease-2026), box-shadow .25s ease, background-color .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease; }
+      @media (hover: hover) {
+        .btn-primario:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(27,23,18,.28); }
+        .btn-fantasma:hover { border-color: var(--ink); transform: translateY(-1px); }
+        .btn-wa:hover { transform: translateY(-1px); }
+        .chip:hover { border-color: var(--ink); }
+        .ocasion-btn:hover { transform: translateY(-2px); border-color: var(--ink); }
+        .modelo:hover { transform: translateY(-2px); }
+        .wpaso:hover { border-color: var(--ink); }
+      }
+      .btn:active, .chip:active, .ocasion-btn:active, .modelo:active, .wpaso:active { transform: scale(.97); }
+      /* Paneles y formulario: aire, pelo fino, radio grande */
+      .panel { border-radius: 24px; padding: 22px 18px; }
+      @media (min-width: 940px) { .panel { padding: 28px; } }
+      .panel h2 { letter-spacing: -.02em; }
+      .txt, textarea.txt { border-radius: 14px; min-height: 52px; padding: 13px 14px; }
+      .txt:focus { border-color: var(--ink); box-shadow: 0 0 0 4px var(--acento-suave); }
+      .segmentado { border-radius: 999px; padding: 4px; }
+      .segmentado button { border-radius: 999px; }
+      /* Barra superior: marca compacta en móvil */
+      .marca { font-size: 1.5rem; }
+      @media (max-width: 640px) { .marca small { display: none; } .topbar { padding-bottom: 10px; } }
+      /* HERO editorial, móvil primero: alineado a la izquierda, tipo enorme */
+      body.portada .portada-hero { align-items: flex-start; text-align: left; max-width: 900px; margin: 0; padding: clamp(20px,5vh,56px) 4px 4px; position: relative; }
+      body.portada .portada-hero .eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+      body.portada .portada-hero .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--acento); flex: 0 0 auto; }
+      body.portada .portada-hero h1 { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: clamp(3rem, 12.5vw, 5.2rem); letter-spacing: -.04em; line-height: .98; max-width: 12ch; }
+      body.portada .portada-hero h1 em { font-style: italic; color: var(--acento); }
+      body.portada .portada-hero .hero-sub { max-width: 520px; font-size: clamp(1.05rem, 2.8vw, 1.25rem); }
+      body.portada .portada-hero .hero-nota { display: none; }
+      .hero-cta { justify-content: flex-start; }
+      .hero-meta { display: flex; flex-wrap: wrap; gap: 0; margin: 26px 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .hero-meta span { flex: 1 1 auto; padding: 12px 16px 12px 0; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+      .hero-meta span + span { padding-left: 16px; border-left: 1px solid var(--line); }
+      .hero-meta b { display: block; font-family: "Fraunces", Georgia, serif; font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; text-transform: none; color: var(--ink); line-height: 1.1; }
+      @media (min-width: 940px) {
+        body.portada .portada-hero::after { content: "WE CELEBRATE YOU — MMXXVI"; position: absolute; right: -6px; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; font-size: .68rem; font-weight: 700; letter-spacing: .32em; color: var(--muted); }
+        body.portada .col-preview { margin-top: 34px; }
+      }
+      /* Entrada del hero: escalonada, suave */
+      body.portada .portada-hero > * { animation: subirHero .7s var(--ease-2026) both; }
+      body.portada .portada-hero > *:nth-child(2) { animation-delay: .06s; }
+      body.portada .portada-hero > *:nth-child(3) { animation-delay: .12s; }
+      body.portada .portada-hero > *:nth-child(4) { animation-delay: .18s; }
+      body.portada .portada-hero > *:nth-child(5) { animation-delay: .24s; }
+      @keyframes subirHero { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+      /* Escenario 3D: marco de estudio, sin brillos chillones */
+      .preview-marco { border-radius: var(--radio-xl); border: 1px solid rgba(27,23,18,.08); box-shadow: 0 1px 2px rgba(27,23,18,.06), 0 24px 48px -12px rgba(27,23,18,.22); }
+      body.portada .preview-marco { border-radius: 32px; }
+      .col-preview .ramo3d { aspect-ratio: 4 / 3; max-height: 340px; }
+      @media (min-width: 940px) { .col-preview .ramo3d { aspect-ratio: 240 / 302; max-height: none; } }
+      /* Wizard móvil primero: solo el paso activo muestra nombre */
+      .wizard { border-radius: 18px; }
+      @media (max-width: 640px) {
+        .wizard { position: sticky; top: 0; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); background: color-mix(in srgb, var(--card) 88%, transparent); padding: 10px 10px 8px; }
+        .wizard-pasos { gap: 6px; }
+        .wpaso { min-width: 0; flex: 1 1 0; padding: 8px 2px; border-radius: 999px; }
+        .wpaso span:last-child { display: none; }
+        .wpaso.activo span:last-child { display: block; }
+        .wpaso.activo { background: var(--ink); color: #faf7f0; border-color: var(--ink); }
+        .wpaso.activo .n { background: var(--acento); color: #241a05; }
+        .wizard-barra { height: 4px; margin-top: 9px; }
+        .paso-ahora { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
+        .panel { padding: 20px 16px; }
+        .catalogo { grid-template-columns: repeat(2, 1fr); max-height: 280px; }
+        .ocasion-btn { min-height: 64px; }
+      }
+      /* Barra inferior: cristal, no pastilla pesada */
+      .wizard-nav { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: color-mix(in srgb, var(--card) 88%, transparent); }
+      @media (prefers-reduced-motion: reduce) { body.portada .portada-hero > * { animation: none !important; } .btn, .chip, .ocasion-btn, .modelo, .wpaso { transition: none; } }
+      @media (prefers-color-scheme: dark) {
+        :root { --acento: #c9a35a; }
+        .preview-marco { border-color: rgba(240,234,223,.1); box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 24px 48px -12px rgba(0,0,0,.55); }
+        .wpaso.activo { background: #f0eadf; color: #171512; }
+        .wpaso.activo .n { background: var(--acento); color: #241a05; }
+      }
+    </style>
+
     <div class="envoltura" id="estudio">
       <div class="topbar">
         <div class="marca">
@@ -564,6 +661,7 @@
           <button type="button" class="btn btn-fantasma" id="btn-ver-hero" data-i18n="heroVer">Ver cómo queda</button>
         </div>
         <p class="hero-nota" data-i18n-html="heroNota">49 celebraciones · <b>Escena 3D real</b> · Gratis, sin registro</p>
+        <div class="hero-meta" aria-label="WeCelebrate en cifras"><span><b>49</b>Celebraciones</span><span><b>3D</b>Escena real</span><span><b>0 €</b>Sin registro</span></div>
         <noscript><p style="color:var(--muted); margin-top:14px;">Activa JavaScript para crear tu tarjeta.</p></noscript>
       </section>
 
