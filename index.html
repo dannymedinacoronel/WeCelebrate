@@ -1064,7 +1064,7 @@
             <div class="spotify-box">
               <p class="sp-titulo"><svg width="22" height="22" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1db954"/><path d="M7 9.6c3.2-.9 6.6-.5 9.4 1M7.3 12.6c2.7-.7 5.5-.3 7.9 1M7.6 15.4c2.2-.5 4.4-.2 6.3.9" stroke="#062b16" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><span data-i18n3="spotifyTitulo">Tu música de Spotify</span></p>
               <p class="ayuda" style="margin:0" data-i18n3="spotifyAyuda">Busca una canción sin iniciar sesión: escribe y verás los resultados con su portada. Solo las playlists necesitan tu cuenta de Spotify. La música elegida viaja dentro del enlace de la tarjeta.</p>
-              <p class="ayuda" style="margin:6px 0 0" data-i18n3="spotifyNotaApi">No tienes que configurar nada para buscar. Para tus playlists, pulsa «Conectar mi Spotify» e inicia sesión con tu cuenta.</p>
+              <p class="ayuda" style="margin:6px 0 0" data-i18n3="spotifyNotaApi">Buscar canciones no necesita nada: escribe y verás los resultados. Para tus playlists, pega tu Client ID en la opción avanzada y pulsa «Conectar mi Spotify».</p>
               <div class="sp-acciones" style="margin:10px 0 4px">
                 <button type="button" class="btn btn-spotify" id="btn-spotify-conectar" style="min-height:46px; padding:10px 16px;" data-i18n3="conectarSpotify">Conectar mi Spotify</button>
                 <button type="button" class="btn btn-fantasma" id="btn-spotify-mio" style="min-height:46px; padding:10px 16px;" data-i18n3="elegirMio">Elegir de mi Spotify</button>
@@ -1095,8 +1095,8 @@
               <label class="campo" data-i18n3="spotifyCatalogo">Populares por ocasión (1 clic)</label>
               <div class="chips" id="spotify-catalogo" role="group"></div>
               <details class="grupo"><summary data-i18n3="spotifyAvanzado">Opción avanzada: Client ID de Spotify</summary>
-              <p class="ayuda" style="margin:0 0 8px">La conexión ya viene lista con el Client ID de WeCelebrate. Solo cambia este campo si quieres usar tu propia app de Spotify Developer.</p>
-              <label class="campo" for="in-spotify-clientid" data-i18n3="spotifyIdTitulo">Client ID de Spotify (opcional, ya viene puesto)</label>
+              <p class="ayuda" style="margin:0 0 8px">Pega aquí TU Client ID de Spotify (de tu app en Spotify Developer). Se guarda solo en tu navegador, nunca se sube a ningún sitio ni va en el código. Sin él, buscar canciones funciona igual; solo tus playlists necesitan iniciar sesión. Si usas tu propio Client ID, registra en tu app la Redirect URI: https://dannymedinacoronel.github.io/WeCelebrate/</p>
+              <label class="campo" for="in-spotify-clientid" data-i18n3="spotifyIdTitulo">Tu Client ID de Spotify (opcional, solo en tu navegador)</label>
               <input class="txt" id="in-spotify-clientid" type="text" autocomplete="off" spellcheck="false" placeholder="Client ID…" />
               </details>
             </div>
@@ -2014,10 +2014,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     es: { modelos: "Modelos listos en 1 clic", modelosAyuda: "Cada modelo trae sus flores, colores, luz, efecto y música. Después puedes cambiar lo que quieras.",
       melodia: "Melodía incluida", efectosExtra: "Efectos extra (se pueden combinar)",
       spotifyTitulo: "Tu música de Spotify", spotifyAyuda: "Busca una canción sin iniciar sesión: escribe y verás los resultados con su portada. Solo las playlists necesitan tu cuenta de Spotify. La música elegida viaja dentro del enlace de la tarjeta.",
-      spotifyNotaApi: "No tienes que configurar nada para buscar. Para tus playlists, pulsa «Conectar mi Spotify» e inicia sesión con tu cuenta.",
+      spotifyNotaApi: "Buscar canciones no necesita nada: escribe y verás los resultados. Para tus playlists, pega tu Client ID en la opción avanzada y pulsa «Conectar mi Spotify».",
       spotifyBuscar: "Buscar una canción", spotifyBuscarPh: "Nombre de la canción o del artista…", spotifyBuscarBtn: "Buscar",
       spotifyEscribe: "Escribe y los resultados aparecerán solos mientras escribes, sin pulsar nada.",
-      spotifyBuscando: "Buscando en Spotify…", spotifySinResultados: "No encontré nada con ese nombre. Prueba con otro título o artista.", spotifySinLogin: "Busca sin iniciar sesión: escribe el nombre de la canción o del artista y verás los resultados con su portada.", spotifyListasLogin: "Para ver tus playlists, conecta tu cuenta de Spotify.", spotifyPreviewNota: "Vista previa de 30 segundos. En Spotify la escucharás entera.", spotifyItunesLimite: "Apple pide esperar un poco (demasiadas búsquedas). Espera unos segundos y vuelve a buscar.", spotifyVerListas: "Ver mis playlists (iniciar sesión)",
+      spotifyBuscando: "Buscando en Spotify…", spotifyBuscandoCanciones: "Buscando canciones…", spotifySinResultados: "No encontré nada con ese nombre. Prueba con otro título o artista.", spotifySinLogin: "Busca sin iniciar sesión: escribe el nombre de la canción o del artista y verás los resultados con su portada.", spotifyListasLogin: "Para ver tus playlists, conecta tu cuenta de Spotify.", spotifyPreviewNota: "Vista previa de 30 segundos. En Spotify la escucharás entera.", spotifyItunesLimite: "Apple pide esperar un poco (demasiadas búsquedas). Espera unos segundos y vuelve a buscar.", spotifyVerListas: "Ver mis playlists (iniciar sesión)", spotifyBuscarSinLogin: "Buscar canciones sin iniciar sesión",
       spotifyConectarParaBuscar: "Para ver tus playlists, pulsa «Conectar mi Spotify» e inicia sesión; la búsqueda se lanza sola al volver.",
       spotifyVolviendo: "Volviendo de Spotify… tu tarjeta está aquí, ya puedes buscar la canción.",
       spotifySinBorrador: "Volví de Spotify, pero el navegador borró tu tarjeta al cambiar de app: tendrás que volver a escribir la dedicatoria. La ocasión y la música las puedes elegir de nuevo aquí, en el paso 4.",
@@ -2043,11 +2043,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifyPegarTitulo: "O pega un enlace de Spotify",
       spotifyEnlace: "Enlace de Spotify", usarCancion: "Usar esta música", spotifyCatalogo: "Populares por ocasión (1 clic)",
       conectarSpotify: "Conectar mi Spotify", elegirMio: "Elegir de mi Spotify",
-      spotifyIdTitulo: "Client ID de Spotify (opcional, ya viene puesto)", spotifyIdPh: "Client ID de Spotify…",
-      spotifyComo: "La conexión ya viene lista",
-      spotifyPasos: "La conexión ya viene lista con el Client ID de WeCelebrate: no necesitas crear ninguna app en Spotify Developer.",
-      spotifyFaltaId: "No se pudo conectar con Spotify. Vuelve a intentarlo pulsando «Conectar mi Spotify». Mientras tanto, pegar un enlace o las playlists populares funcionan sin conectar nada.",
-      spotifyPrimeroConectar: "Para tus playlists, primero pulsa «Conectar mi Spotify» e inicia sesión. Las canciones se buscan sin iniciar sesión.",
+      spotifyIdTitulo: "Tu Client ID de Spotify (opcional, solo en tu navegador)", spotifyIdPh: "Client ID de Spotify…",
+      spotifyComo: "Cómo conectar tu Spotify",
+      spotifyPasos: "Pega tu Client ID de Spotify en el campo «Tu Client ID de Spotify» (paso 4, opción avanzada) y pulsa «Conectar mi Spotify». Se guarda solo en tu navegador.",
+      spotifyFaltaId: "Para conectar con Spotify falta tu Client ID: pégalo en el campo «Tu Client ID de Spotify» (paso 4, opción avanzada). Buscar canciones funciona sin él.",
+      spotifyPrimeroConectar: "Para tus playlists, primero pega tu Client ID (opción avanzada) y pulsa «Conectar mi Spotify». Las canciones se buscan sin iniciar sesión.",
       spotifyOk: "Música de Spotify lista: viajará dentro del enlace de la tarjeta.", spotifyMal: "Ese enlace no parece de Spotify. Copia el enlace desde «Compartir» en Spotify.",
       spotifySinConexion: "Para ver tus playlists, pulsa «Conectar mi Spotify» e inicia sesión. Las canciones se pueden buscar sin iniciar sesión.",
       spotifyConectado: "Spotify conectado. Busca una canción arriba o elige una de tus playlists y canciones:", spotifyElige: "Busca una canción arriba, o elige una música de las listas o pega un enlace.",
@@ -2064,10 +2064,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     en: { modelos: "Ready-made looks, 1 click", modelosAyuda: "Each look brings its flowers, colours, light, effect and music. You can change anything afterwards.",
       melodia: "Built-in melody", efectosExtra: "Extra effects (mix & match)",
       spotifyTitulo: "Your Spotify music", spotifyAyuda: "Search a song without logging in: type and you'll see results with their cover. Only playlists need your Spotify account. The chosen music travels inside the card link.",
-      spotifyNotaApi: "Nothing to set up to search. For your playlists, press “Connect Spotify” and log in with your account.",
+      spotifyNotaApi: "Searching songs needs nothing: type and results appear live. For your playlists, paste your Client ID in the advanced option and press “Connect Spotify”.",
       spotifyBuscar: "Search a song", spotifyBuscarPh: "Song or artist name…", spotifyBuscarBtn: "Search",
       spotifyEscribe: "Type and results will appear live as you type — no need to press anything.",
-      spotifyBuscando: "Searching Spotify…", spotifySinResultados: "Nothing found with that name. Try another title or artist.", spotifySinLogin: "Search without logging in: type the song or artist name and you'll see results with their cover.", spotifyListasLogin: "To see your playlists, connect your Spotify account.", spotifyPreviewNota: "30-second preview. On Spotify you'll hear it in full.", spotifyItunesLimite: "Apple asks you to wait a bit (too many searches). Wait a few seconds and search again.", spotifyVerListas: "See my playlists (log in)",
+      spotifyBuscando: "Searching Spotify…", spotifyBuscandoCanciones: "Searching songs…", spotifySinResultados: "Nothing found with that name. Try another title or artist.", spotifySinLogin: "Search without logging in: type the song or artist name and you'll see results with their cover.", spotifyListasLogin: "To see your playlists, connect your Spotify account.", spotifyPreviewNota: "30-second preview. On Spotify you'll hear it in full.", spotifyItunesLimite: "Apple asks you to wait a bit (too many searches). Wait a few seconds and search again.", spotifyVerListas: "See my playlists (log in)", spotifyBuscarSinLogin: "Search songs without logging in",
       spotifyConectarParaBuscar: "To see your playlists, press “Connect Spotify” and log in; your search will run by itself when you come back.",
       spotifyVolviendo: "Back from Spotify… your card is here, you can search for the song now.",
       spotifySinBorrador: "I came back from Spotify, but the browser cleared your card when switching apps: you'll need to write the dedication again. You can pick the occasion and music again here, in step 4.",
@@ -2093,11 +2093,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifyPegarTitulo: "Or paste a Spotify link",
       spotifyEnlace: "Spotify link", usarCancion: "Use this music", spotifyCatalogo: "Popular by occasion (1 click)",
       conectarSpotify: "Connect Spotify", elegirMio: "Pick from my Spotify",
-      spotifyIdTitulo: "Spotify Client ID (optional, already filled in)", spotifyIdPh: "Spotify Client ID…",
-      spotifyComo: "The connection is already ready",
-      spotifyPasos: "The connection is already ready with the WeCelebrate Client ID: you do not need to create any app in Spotify Developer.",
-      spotifyFaltaId: "Spotify could not be connected. Try again by pressing “Connect Spotify”. Meanwhile, pasting a link or the popular playlists work with no connection at all.",
-      spotifyPrimeroConectar: "For your playlists, first press “Connect Spotify” and log in. Songs can be searched without logging in.",
+      spotifyIdTitulo: "Your Spotify Client ID (optional, only in your browser)", spotifyIdPh: "Your Spotify Client ID…",
+      spotifyComo: "How to connect your Spotify",
+      spotifyPasos: "Paste your Spotify Client ID in “Your Spotify Client ID” (step 4, advanced option) and press “Connect Spotify”. It is saved only in your browser.",
+      spotifyFaltaId: "To connect Spotify you need your Client ID: paste it in “Your Spotify Client ID” (step 4, advanced option). Searching songs works without it.",
+      spotifyPrimeroConectar: "For your playlists, first paste your Client ID (advanced option) and press “Connect Spotify”. Songs can be searched without logging in.",
       spotifyOk: "Spotify music ready: it will travel inside the card link.", spotifyMal: "That link doesn't look like Spotify. Copy the link from “Share” in Spotify.",
       spotifySinConexion: "To see your playlists, press “Connect Spotify” and log in. Songs can be searched without logging in.",
       spotifyConectado: "Spotify connected. Search a song above or pick one of your playlists and songs:", spotifyElige: "Search a song above, or pick music from the lists or paste a link.",
@@ -4766,12 +4766,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     /* ---------- Spotify: API Web con PKCE (sin servidor) ---------- */
     /* Cómo funciona, sin letra pequeña:
-       - El Client ID de WeCelebrate viene INCRUSTADO abajo (SPOTIFY_CLIENT_ID):
-         es público por diseño de Spotify, NO es un secreto, y sirve para que
-         CUALQUIER cliente pueda conectar SU cuenta sin configurar nada.
-         El cliente solo pulsa «Conectar mi Spotify», entra con su cuenta y
-         busca la canción. El campo de Client ID queda solo como opción
-         avanzada, por si alguien quiere usar su propia app de Spotify.
+       - NO hay ningún Client ID incrustado en este archivo: el código NO
+         lleva el ID de nadie, para que nadie pueda copiarlo ni usarlo.
+         Cada persona que quiera sus playlists pega SU propio Client ID
+         en el campo «Tu Client ID de Spotify» (paso 4, opción avanzada):
+         se guarda SOLO en el localStorage de SU navegador, nunca en el
+         código ni en GitHub, y se puede borrar en cualquier momento.
+         Sin Client ID, buscar canciones funciona igual.
        - Flujo PKCE, SIN client secret: no hay ningún secret en esta app, ni
          guardado ni enviado. El token de acceso vive SOLO en memoria de esta
          pestaña (spToken): al cerrar o recargar hay que volver a conectar.
@@ -4779,14 +4780,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
          servidor nuestro. La música elegida viaja en el enlace (?c=).
        - Sin conectar, TAMBIÉN se buscan canciones: la búsqueda usa la
          iTunes Search API (pública, sin clave, CORS abierto), con portada
-         y vista previa de 30 s. Solo las playlists necesitan iniciar
-         sesión en Spotify. Al elegir una canción sin sesión, la tarjeta
-         suena con la vista previa y enlaza con la búsqueda de Spotify;
-         si hay sesión, se resuelve su ID de Spotify por título y artista.
-       - Redirect URI registrada en la app de Spotify de WeCelebrate (exacta):
-         https://dannymedinacoronel.github.io/WeCelebrate/ */
+         y vista previa de 30 s, y si iTunes falla o tarda, MusicBrainz
+         (también pública, sin clave). Solo las playlists necesitan
+         iniciar sesión en Spotify. Al elegir una canción sin sesión, la
+         tarjeta suena con la vista previa y enlaza con la búsqueda de
+         Spotify; si hay sesión, se resuelve su ID de Spotify por título
+         y artista.
+       - Redirect URI que hay que registrar en la app de Spotify de cada
+         uno (exacta): https://dannymedinacoronel.github.io/WeCelebrate/ */
     var SPOTIFY_REDIRECT_URI = "https://dannymedinacoronel.github.io/WeCelebrate/";
-    var SPOTIFY_CLIENT_ID = "8be29d46d28a4a4cbc7dd82a1c74480d";
+    var SPOTIFY_CLIENT_ID = "";
     var SPOTIFY_CATALOGO = [
       { oc: "navidad", titulo: "Christmas Hits · Spotify", sp: { tipo: "playlist", id: "37i9dQZF1DX0Yxoavh5qJV" }, mel: "villancico" },
       { oc: "sanvalentin", titulo: "", sp: null, mel: "romantica" },
@@ -5044,19 +5047,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
       pintarSpotifyElegida();
     }
-    /* Client ID: es público (no un secreto) y se recuerda en este navegador
-       para no pedirlo otra vez. Sin él, la búsqueda de la API no puede
-       funcionar: solo queda pegar un enlace. */
-    (function () { try { var cid = localStorage.getItem("wec_sp_cid") || SPOTIFY_CLIENT_ID; var inp = $("in-spotify-clientid"); if (cid && inp && !inp.value) inp.value = cid; } catch (e) {} })();
+    /* Client ID dinámico: lo pone cada persona en el campo del paso 4 y se
+       recuerda SOLO en el localStorage de su navegador (wec_sp_cid), para
+       no pedirlo otra vez. No hay ningún Client ID en el código: si el
+       campo está vacío, buscar canciones sigue funcionando (iTunes /
+       MusicBrainz, sin login); solo las playlists necesitan un Client ID
+       y la sesión de Spotify. Para borrarlo, basta vaciar el campo. */
+    (function () { try { var cid = localStorage.getItem("wec_sp_cid") || ""; var inp = $("in-spotify-clientid"); if (cid && inp && !inp.value) inp.value = cid; } catch (e) {} })();
     function spClientId() {
       var inp = $("in-spotify-clientid");
       var v = inp ? inp.value.trim() : "";
-      if (v) { try { localStorage.setItem("wec_sp_cid", v); } catch (e) {} }
-      return v || SPOTIFY_CLIENT_ID || "";
+      if (v) { try { localStorage.setItem("wec_sp_cid", v); } catch (e) {} return v; }
+      try { var guardado = localStorage.getItem("wec_sp_cid") || ""; if (guardado) return guardado; } catch (e) {}
+      return "";
     }
     function spAvisarFaltaId() {
-      /* Con el Client ID incrustado esto casi nunca ocurre: no se abre ninguna
-         ayuda de Developer, solo se muestra el mensaje y se reintenta. */
+      /* Sin Client ID no se puede conectar: hay que pegarlo en el campo
+         del paso 4 (opción avanzada). Buscar canciones sigue funcionando. */
       var e0 = $("spotify-estado"); if (e0) e0.textContent = t("spotifyFaltaId");
     }
     function spBase64url(bytes) { var bin = ""; bytes.forEach(function (b) { bin += String.fromCharCode(b); }); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
@@ -5177,6 +5184,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       caja.innerHTML = "";
       if (nuevo) { while (nuevo.firstChild) caja.appendChild(nuevo.firstChild); }
       caja.setAttribute("aria-busy", "false");
+      /* Que los resultados se VEAN: en móvil el teclado tapa la parte de
+         abajo y los resultados quedaban debajo sin que el usuario los
+         viera (parecía que no buscaba nada). Si la caja queda fuera de
+         la vista, se sube hasta ella. */
+      try { var r = caja.getBoundingClientRect(); if (r && r.bottom > window.innerHeight) caja.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
     }
     /* Pedir login SOLO para playlists: botón explícito, sin navegar solo. */
     function spPedirLoginListas(q) {
@@ -5186,6 +5198,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t("spotifyVerListas");
       b.addEventListener("click", function () { spIniciarConexion(q); });
       caja.appendChild(b);
+      /* Salida clara: si el usuario tocó «Mis playlists» y ahora quiere
+         buscar una canción, que no se quede atascado en el filtro de
+         playlists (cada tecla pediría login). Un toque cambia el filtro
+         a «Canciones» y vuelve a buscar lo que escribió. */
+      var b2 = document.createElement("button"); b2.type = "button"; b2.className = "chip"; b2.textContent = t("spotifyBuscarSinLogin");
+      b2.addEventListener("click", function () { spAplicarFiltro("track"); });
+      caja.appendChild(b2);
     }
     /* Búsqueda SIN iniciar sesión: iTunes Search API, pública, sin clave
        y con CORS abierto (Access-Control-Allow-Origin: *), verificada en
@@ -5195,9 +5214,46 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
        (por eso el debounce de 450 ms y la caché por consulta). La
        búsqueda de Spotify sin token NO existe (su API devuelve 401), así
        que el ID de Spotify se resuelve después, solo si hay sesión. */
+    /* fetch con timeout: sin él, una petición colgada a iTunes dejaba
+       "Buscando…" para siempre y el usuario creía que la búsqueda no
+       funcionaba. A los 7 s se aborta y se prueba la segunda fuente. */
+    function spFetchConTimeout(url, ms) {
+      if (typeof AbortController === "undefined") return fetch(url);
+      var ctrl = new AbortController();
+      var t = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms || 7000);
+      return fetch(url, { signal: ctrl.signal }).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+    }
     var spItunesCache = {};
+    var spMbCache = {};
     function spItunesLocale() {
       if (idioma === "fr") return "FR"; if (idioma === "pt") return "PT"; if (idioma === "it") return "IT"; if (idioma === "en") return "US"; return "ES";
+    }
+    /* Segunda fuente sin login: MusicBrainz (pública, sin clave, CORS
+       abierto). No da portada ni vista previa, pero sí título y artista,
+       así que si iTunes falla o tarda, las canciones salen igual. Se
+       marcan con origen "itunes" para que sanear() las acepte igual. */
+    function spBuscarMusicBrainz(q, seq) {
+      var caja = $("spotify-busqueda");
+      function vigente() { return seq === spBusquedaSeq; }
+      var claveCache = spNormalizar(q);
+      if (spMbCache[claveCache]) { spPintarItunes(spMbCache[claveCache], q, seq); return; }
+      var url = "https://musicbrainz.org/ws/2/recording/?query=" + encodeURIComponent(q) + "&fmt=json&limit=10";
+      spFetchConTimeout(url, 7000).then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }).then(function (j) {
+        if (!vigente()) return;
+        var items = ((j && j.recordings) || []).filter(function (rec) { return rec && rec.title; }).map(function (rec) {
+          var artistas = ((rec["artist-credit"] || []).map(function (a) { return a && a.name; }).filter(Boolean)).join(", ");
+          return { tipo: "track", id: "", titulo: rec.title || "", sub: artistas, img: "", preview: "", isrc: "", origen: "itunes", album: "" };
+        });
+        spMbCache[claveCache] = items;
+        spPintarItunes(items, q, seq);
+      }).catch(function () {
+        if (!vigente()) return;
+        if (caja) caja.setAttribute("aria-busy", "false");
+        $("spotify-estado").textContent = t("spotifyErrorRed");
+      });
     }
     function spBuscarItunes(q, seq) {
       var caja = $("spotify-busqueda");
@@ -5205,7 +5261,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var claveCache = spNormalizar(q);
       if (spItunesCache[claveCache]) { spPintarItunes(spItunesCache[claveCache], q, seq); return; }
       var url = "https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&media=music&entity=song&limit=10&country=" + spItunesLocale();
-      fetch(url).then(function (r) {
+      spFetchConTimeout(url, 7000).then(function (r) {
         if (r.status === 429) { var e = new Error("limite"); e.limite = true; throw e; }
         if (!r.ok) throw new Error("http " + r.status);
         return r.json();
@@ -5219,8 +5275,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         spPintarItunes(items, q, seq);
       }).catch(function (err) {
         if (!vigente()) return;
-        if (caja) caja.setAttribute("aria-busy", "false");
-        $("spotify-estado").textContent = (err && err.limite) ? t("spotifyItunesLimite") : t("spotifyErrorRed");
+        if (err && err.limite) { if (caja) caja.setAttribute("aria-busy", "false"); $("spotify-estado").textContent = t("spotifyItunesLimite"); return; }
+        /* iTunes falló o tardó demasiado: segunda fuente, no silencio. */
+        spBuscarMusicBrainz(q, seq);
       });
     }
     function spPintarItunes(items, q, seq) {
@@ -5250,7 +5307,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spPlaylistAbierta = null;
       var seq = ++spBusquedaSeq;
       if (caja) caja.setAttribute("aria-busy", "true");
-      $("spotify-estado").textContent = spFiltro === "playlist" ? t("spotifyBuscandoEnListas") : t("spotifyBuscando");
+      $("spotify-estado").textContent = spFiltro === "playlist" ? t("spotifyBuscandoEnListas") : (!spToken ? t("spotifyBuscandoCanciones") : t("spotifyBuscando"));
       function esVigente() { return seq === spBusquedaSeq; }
       function finCarga() { if (caja && esVigente()) caja.setAttribute("aria-busy", "false"); }
       /* «Mis playlists» SÍ necesita iniciar sesión: se pide con un botón,
@@ -5309,16 +5366,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $("btn-spotify-buscar").addEventListener("click", function () { if (spBusquedaTimer) { clearTimeout(spBusquedaTimer); spBusquedaTimer = null; } spBuscarSpotify($("in-spotify-buscar").value); });
     $("in-spotify-buscar").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (spBusquedaTimer) { clearTimeout(spBusquedaTimer); spBusquedaTimer = null; } spBuscarSpotify(this.value); } });
     /* Búsqueda en vivo: al escribir se busca sola a los 450 ms, sin Enter
-       y sin pulsar Buscar. Sin sesión busca por iTunes, sin navegar a
-       ningún sitio. Borrar la caja limpia los resultados (también la ×
-       del teclado móvil, evento "search"). */
-    $("in-spotify-buscar").addEventListener("input", function () {
-      var v = this.value;
+       y sin pulsar Buscar. Sin sesión busca por iTunes (y si falla, por
+       MusicBrainz), sin navegar a ningún sitio. Borrar la caja limpia
+       los resultados (también la × del teclado móvil, evento "search").
+       Se escucha también "keyup" y "compositionend": algunos teclados
+       de móvil (autocorrector / dictado / Gboard) no disparan "input"
+       de forma fiable al componer la palabra, y sin estos dos eventos
+       la búsqueda no arrancaba nunca en esos teclados. */
+    function spProgramarBusquedaEnVivo(v) {
       if (spBusquedaTimer) { clearTimeout(spBusquedaTimer); spBusquedaTimer = null; }
       if (!v.trim()) { var caja = $("spotify-busqueda"); if (caja) { caja.innerHTML = ""; caja.setAttribute("aria-busy", "false"); } $("spotify-estado").textContent = ""; return; }
       if (v.trim().length < 2) return;
       spBusquedaTimer = setTimeout(function () { spBuscarSpotify(v); }, 450);
-    });
+    }
+    $("in-spotify-buscar").addEventListener("input", function () { spProgramarBusquedaEnVivo(this.value); });
+    $("in-spotify-buscar").addEventListener("keyup", function (e) { if (e.key === "Enter") return; spProgramarBusquedaEnVivo(this.value); });
+    $("in-spotify-buscar").addEventListener("compositionend", function () { spProgramarBusquedaEnVivo(this.value); });
     $("in-spotify-buscar").addEventListener("search", function () {
       if (!this.value.trim()) { if (spBusquedaTimer) { clearTimeout(spBusquedaTimer); spBusquedaTimer = null; } var caja2 = $("spotify-busqueda"); if (caja2) { caja2.innerHTML = ""; caja2.setAttribute("aria-busy", "false"); } $("spotify-estado").textContent = ""; }
     });
@@ -5647,6 +5710,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else {
       if (__spError) { var e1 = $("spotify-estado"); if (e1) e1.textContent = (__spError === "access_denied" ? t("spotifyAccesoDenegado") : t("spotifyErrorCodigo") + " (" + __spError + ")"); }
       spLeerBusquedaPendiente();
+      /* Si la caja ya trae texto (vuelta de Spotify sin código, o el
+         navegador restauró lo escrito), buscar sola: antes el valor
+         estaba ahí pero nadie lanzaba la búsqueda. */
+      var __q0 = $("in-spotify-buscar") ? $("in-spotify-buscar").value : "";
+      if (__q0 && __q0.trim().length >= 2) spBuscarSpotify(__q0);
     }
     </script>
 
