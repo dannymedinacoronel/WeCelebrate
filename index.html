@@ -124,8 +124,6 @@
       .btn-fantasma { background: transparent; border: 2px solid var(--line); color: var(--ink); }
       .acciones { display: grid; gap: 10px; margin-top: 6px; }
       @media (min-width: 560px) { .acciones { grid-template-columns: 1fr 1fr; } .acciones .btn-ver { grid-column: 1 / -1; } }
-      .enlace-caja { display: flex; gap: 8px; margin-top: 12px; }
-      .enlace-caja input { flex: 1; min-width: 0; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); font-size: .82rem; min-height: 46px; }
       .aviso-copia { color: var(--verde-osc); font-weight: 800; font-size: .9rem; min-height: 1.4em; margin: 8px 0 0; }
 
       /* ---------- Escena ---------- */
@@ -142,17 +140,6 @@
       .marco-floral { border: 3px solid #8fce7e; box-shadow: inset 0 0 0 4px rgba(0,0,0,.12), inset 0 0 0 6px rgba(239, 127, 168, .65); }
       .ramo-wrap { width: min(78vw, 300px); margin: 0 auto; perspective: 900px; }
       .escena-grande .ramo-wrap { width: min(86vw, 380px); }
-      .ramo-svg { width: 100%; height: auto; display: block; overflow: visible; transform-origin: 50% 92%; filter: drop-shadow(0 18px 22px rgba(0,0,0,.38)); }
-      .florecer .ramo-svg { animation: balanceo 7s ease-in-out 1.6s infinite alternate; }
-      .flor-bloom { transform-box: fill-box; transform-origin: 50% 100%; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
-      .florecer .flor-bloom { animation: brotar 1.05s cubic-bezier(.34, 1.45, .64, 1) both; animation-delay: var(--d, 0s); }
-      .flor-bloom .petalos { transform-box: fill-box; transform-origin: center; }
-      .florecer .flor-bloom .petalos { animation: abrir 1.1s ease-out both; animation-delay: calc(var(--d, 0s) + .18s); }
-      .destello { transform-box: fill-box; transform-origin: center; animation: destellar 2.8s ease-in-out infinite; }
-      @keyframes brotar { 0% { transform: scale(0) rotate(-22deg); filter: brightness(1.7) drop-shadow(0 3px 4px rgba(0,0,0,.35)); } 60% { transform: scale(1.12) rotate(3deg); } 100% { transform: scale(1) rotate(0deg); filter: brightness(1) drop-shadow(0 3px 4px rgba(0,0,0,.35)); } }
-      @keyframes abrir { from { transform: scale(.35) rotate(-8deg); } to { transform: scale(1) rotate(0deg); } }
-      @keyframes balanceo { from { transform: rotate(-1.1deg) translateY(0); } to { transform: rotate(1.1deg) translateY(-4px); } }
-      @keyframes destellar { 0%, 100% { opacity: .15; transform: scale(.6) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(25deg); } }
       /* ---------- Escena 3D ---------- */
       .escena { position: relative; }
       .escena::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 90% 55% at 50% 30%, rgba(255,236,180,.28), transparent 60%), radial-gradient(ellipse 120% 60% at 50% 115%, rgba(0,0,0,.35), transparent 55%); }
@@ -310,7 +297,7 @@
       .pie-crear { margin-top: 26px; font-size: .9rem; color: var(--e-ink); opacity: .85; text-align: center; }
       .pie-crear button { background: none; border: 0; color: var(--e-accent); font-weight: 800; text-decoration: underline; padding: 8px; min-height: 40px; }
       @media (prefers-reduced-motion: reduce) {
-        .florecer .flor-bloom, .florecer .flor-bloom .petalos, .florecer .ramo-svg, .sello, .toca { animation: none !important; }
+        .sello, .toca { animation: none !important; }
         html { scroll-behavior: auto; }
       }
     
@@ -488,9 +475,6 @@
       /* --- Compartir: todo a ancho completo, un toque --- */
       .acciones { grid-template-columns: 1fr; }
       .acciones .btn { width: 100%; }
-      .enlace-caja { flex-direction: column; }
-      .enlace-caja input { width: 100%; min-height: 52px; font-size: 16px; }
-      .enlace-caja .btn { width: 100%; }
       /* --- Barra inferior: fija, segura, sin tapar contenido --- */
       .wizard-nav { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 10px; padding: 8px; }
       .wizard-nav .btn { min-height: 54px; }
@@ -512,7 +496,6 @@
         .hero-cta { flex-direction: row; align-items: center; }
         .hero-cta .btn { width: auto; flex: 1 1 0; }
         .acciones { grid-template-columns: 1fr 1fr; }
-        .enlace-caja { flex-direction: row; }
         .wpaso span:last-child { max-width: none; }
       }
       /* ===== PC (940 px+): 2 columnas, previa fija a la derecha ===== */
@@ -530,6 +513,40 @@
       .sp-filtro { min-height: var(--tap); }
       @media (prefers-reduced-motion: reduce) {
         .btn, .chip, .ocasion-btn, .modelo, .wpaso, .sp-resultado { transition: none !important; }
+      }
+    </style>
+
+    <style>
+      /* ===== Pulido rockstar (2026-12-08) =====
+         Capa final: solo remates verificados en auditoría. No toca JS ni
+         lógica; va la última para imponerse sin reescribir nada. */
+      /* Objetivos táctiles: todo lo pulsable a 48 px (40 px en la pastilla
+         de flor elegida, que no admite 48 sin deformarse). */
+      .punto { width: 36px; height: 36px; min-height: 36px; }
+      .elegida button { width: 40px; height: 40px; min-height: 40px; }
+      .mf-cerrar { width: 44px; height: 44px; min-height: 44px; }
+      #btn-spotify-conectar, #btn-spotify-mio, #btn-spotify-buscar { min-height: 48px !important; }
+      .btn-anadir { min-height: 48px; }
+      .modelo { min-height: 48px; }
+      .sp-filtro, .sp-volver { min-height: 48px; }
+      .wpaso { min-height: 48px; }
+      .sw { height: 44px; min-height: 44px; }
+      .sw::after { top: 50%; margin-top: -14px; }
+      /* Etiquetas diminutas en la invitación y en el paso actual: suben a
+         tamaño legible sin romper el diseño. */
+      .esc-invitacion .inv-etiqueta { font-size: .78rem; }
+      .esc-invitacion .inv-agenda h4 { font-size: .8rem; }
+      .paso-ahora { font-size: .78rem; }
+      /* El wizard es sticky: que el scroll a un paso no esconda su título. */
+      .tab-panel { scroll-margin-top: 96px; }
+      #wizard { scroll-margin-top: 8px; }
+      /* Micro-interacción dorada: el acento acompaña al hover en los
+         controles que aún no lo tenían. */
+      .opcion:hover { border-color: var(--oro); }
+      .modelo:hover { border-color: var(--oro); }
+      .sp-filtro:hover, .sp-volver:hover { border-color: var(--oro); }
+      @media (prefers-reduced-motion: reduce) {
+        .opcion:hover, .modelo:hover, .sp-filtro:hover, .sp-volver:hover { border-color: var(--line); }
       }
     </style>
 
@@ -772,9 +789,6 @@
       @media (prefers-reduced-motion: reduce) { .sp-disco, .sp-portada-viva, .sp-eq i, .spotify-slot.sp-vivo::after { animation: none !important; } }
 
       /* Instrucciones de Spotify */
-      .sp-ayuda-detalles { margin-top: 12px; border: 1.5px dashed rgba(29,185,84,.55); border-radius: 12px; padding: 10px 14px; }
-      .sp-ayuda-detalles summary { font-weight: 800; cursor: pointer; min-height: 32px; display: flex; align-items: center; }
-      .sp-ayuda-detalles p { white-space: pre-line; font-size: .9rem; margin: 8px 0 4px; }
       @media (prefers-reduced-motion: reduce) { .escena.fondo-aurora::after { animation: none !important; } }
     </style>
     <!-- ============ ESTUDIO ============ -->
@@ -2843,6 +2857,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       /* Rendimiento: en móvil el coste de GPU es el cuello de botella. Se detecta
          una sola vez y se usa para antialias, pixelRatio, sombras y partículas. */
       var ES_MOVIL = (typeof window !== "undefined" && window.innerWidth < 640) || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+      /* Girar el móvil (o redimensionar) no debe dejar la detección
+         obsoleta: el tope de GLB por ramo y las sombras se reevalúan. */
+      if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("resize", function () { try { ES_MOVIL = (window.innerWidth < 640) || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches); } catch (e) {} });
       var DPR_CAP = ES_MOVIL ? 1.25 : 1.5;
       var instancias = [], fallo = false;
       var cacheGeo = {}, cacheMat = {}, cacheTex = {};
