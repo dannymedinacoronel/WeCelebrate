@@ -1,8 +1,12 @@
 # Modelos 3D superrealistas con Meshy AI — cómo enchufarlos
 
-La app ya está preparada para GLB de Meshy. **No hay ningún GLB en el
-repo todavía**: hasta que se ponga el archivo, las rosas usan el modelo
-procedural de siempre (fallback automático, la tarjeta nunca queda vacía).
+La app ya está preparada para GLB de Meshy. **Ya hay un GLB en el
+repo**: `assets/rosa-meshy.glb`, una cabeza de rosa roja generada con
+la API de Meshy (modelo meshy-t2.5, 20.000 triángulos, textura PBR),
+con el tallo cortado y las texturas comprimidas a 1024 px
+(5,37 MB → 1,55 MB). Las rosas rojas del ramo usan ese GLB; si el
+archivo fallara, las rosas usan el modelo procedural de siempre
+(fallback automático, la tarjeta nunca queda vacía).
 
 ## 1. Generar la rosa en Meshy (meshy.ai)
 
@@ -52,7 +56,41 @@ procedural de siempre (fallback automático, la tarjeta nunca queda vacía).
   la web con Pro y descargar el GLB). Sin cuenta Pro ni archivo GLB,
   la app sigue funcionando igual que antes.
 
-## 5. Alternativa de prueba (sin Meshy)
+## 6. Héroes Meshy (diciembre 2026): TODAS las escenas exclusivas
+
+Además de la rosa, los 12 héroes de las escenas exclusivas ya son GLB
+de Meshy (modelo meshy-t2.5, 15 créditos cada uno, 180 en total;
+saldo 1085 → 905). Cada uno sustituye al modelo procedural de su
+escena, con fallback procedural si el GLB falla, y con animación viva
+en la app (latido / aleteo / balanceo + flotación). Todos validados
+con gltf-transform (sin errores) y comprobados con GLTFLoader de
+Three.js 0.160.0. Las miniaturas de Meshy se revisaron una a una: sin
+peanas, sin fondos, objeto único y centrado.
+
+| Héroe | Archivo | Escena | Triángulos | Tamaño | Animación |
+|---|---|---|---|---|---|
+| Papá Noel | assets/santa-meshy.glb | navidad | 21.028 | 1,9 MB | balanceo |
+| Árbol de Navidad | assets/arbol-meshy.glb | navidad | 19.297 | 1,9 MB | balanceo |
+| Dragón Sant Jordi | assets/dragon-sant-jordi-meshy.glb | sant-jordi | 20.274 | 1,4 MB | aleteo |
+| Corazón rojo | assets/corazon-meshy.glb | san-valentin | 20.741 | 0,9 MB | latido |
+| Calabaza Halloween | assets/calabaza-meshy.glb | halloween | 21.090 | 1,3 MB | balanceo |
+| Menorá | assets/menora-meshy.glb | hanukkah | 20.287 | 1,8 MB | balanceo |
+| Diya | assets/diya-meshy.glb | diwali | 20.163 | 1,3 MB | balanceo |
+| Buda dorado | assets/buda-meshy.glb | vesak | 20.934 | 1,4 MB | balanceo |
+| Mezquita | assets/mezquita-meshy.glb | ramadan / eid | 19.668 | 1,3 MB | balanceo |
+| Birrete + diploma | assets/graduacion-meshy.glb | graduacion | 19.260 | 1,8 MB | balanceo |
+| Dragón chino | assets/dragon-chino-meshy.glb | ano-chino | 20.141 | 1,6 MB | aleteo |
+| Calavera de azúcar | assets/calavera-meshy.glb | dia-muertos | 20.513 | 1,5 MB | balanceo |
+
+La integración está en `index.html`: mapa `MODELOS_HEROES`, cargador
+`cargarHeroeGLB(url, alto)` (normaliza cada modelo a su altura de
+escena, centrado, base en y=0) y `crearHeroeGLB(clave, alto, proc)`,
+que envuelve el héroe procedural y lo sustituye por el GLB cuando
+llega. Para publicar hay que añadir los 12 GLB a
+`WeCelebrate-paths.txt` (ya están) y subirlos a GitHub Pages — la
+herramienta de push solo acepta texto, así que los GLB binarios se
+suben por el navegador. La API key de Meshy NO está en ningún archivo
+del repo.
 
 Rosa realista libre con licencia clara, para probar el cargador GLB sin
 gastar créditos: "Red Rose Flower" de Mint (mint.gg, CC0 1.0, 1,6 MB,

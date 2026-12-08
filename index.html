@@ -2796,6 +2796,84 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         grupo.scale.setScalar(escala || 1);
         return grupo;
       }
+      /* ---------- Héroes Meshy (GLB superrealistas) ----------
+         Igual que la rosa: cada héroe procedural se envuelve en un grupo
+         que muestra el GLB de Meshy cuando llega y, si el GLB falla o no
+         existe, deja el modelo procedural (la tarjeta nunca queda vacía).
+         El GLB se normaliza a `alto` unidades de alto, centrado en X/Z y
+         con la base en y=0, sea cual sea su tamaño al exportar. La
+         animación viva (latido / aleteo / balanceo) se marca en
+         userData.meshyAnim y la aplica pasoInstancia a cada héroe. */
+      var MODELOS_HEROES = {
+        santa: { url: "assets/santa-meshy.glb", alto: 2.5, anim: "balanceo" },
+        arbol: { url: "assets/arbol-meshy.glb", alto: 3.4, anim: "balanceo" },
+        "dragon-sant-jordi": { url: "assets/dragon-sant-jordi-meshy.glb", alto: 2.6, anim: "aleteo" },
+        corazon: { url: "assets/corazon-meshy.glb", alto: 1.9, anim: "latido" },
+        calabaza: { url: "assets/calabaza-meshy.glb", alto: 1.9, anim: "balanceo" },
+        menora: { url: "assets/menora-meshy.glb", alto: 2.4, anim: "balanceo" },
+        diya: { url: "assets/diya-meshy.glb", alto: 1.5, anim: "balanceo" },
+        buda: { url: "assets/buda-meshy.glb", alto: 2.2, anim: "balanceo" },
+        mezquita: { url: "assets/mezquita-meshy.glb", alto: 2.6, anim: "balanceo" },
+        graduacion: { url: "assets/graduacion-meshy.glb", alto: 2.0, anim: "balanceo" },
+        "dragon-chino": { url: "assets/dragon-chino-meshy.glb", alto: 2.4, anim: "aleteo" },
+        calavera: { url: "assets/calavera-meshy.glb", alto: 1.7, anim: "balanceo" }
+      };
+      var glbHeroeCache = {}; /* url -> { escena, triangulos } | { error } */
+      function cargarHeroeGLB(url, alto) {
+        if (glbHeroeCache[url]) {
+          if (glbHeroeCache[url].error) return Promise.reject(new Error("GLB héroe no disponible: " + url));
+          return Promise.resolve(glbHeroeCache[url]);
+        }
+        if (!glbLoaderPromesa) {
+          glbLoaderPromesa = import("three/addons/loaders/GLTFLoader.js").then(function (m) { return m.GLTFLoader; }).catch(function () { return null; });
+        }
+        return glbLoaderPromesa.then(function (GLTFLoader) {
+          if (!GLTFLoader) throw new Error("sin GLTFLoader");
+          return new GLTFLoader().loadAsync(url);
+        }).then(function (gltf) {
+          var caja = new THREE.Box3().setFromObject(gltf.scene);
+          var tam = new THREE.Vector3(); caja.getSize(tam);
+          var esc = (alto || 2) / (Math.max(tam.x, tam.y, tam.z) || 1);
+          var centro = new THREE.Vector3(); caja.getCenter(centro);
+          gltf.scene.position.set(-centro.x * esc, -caja.min.y * esc, -centro.z * esc);
+          gltf.scene.scale.setScalar(esc);
+          var tris = 0;
+          gltf.scene.traverse(function (n) {
+            if (n.isMesh) {
+              tris += n.geometry && n.geometry.index ? n.geometry.index.count / 3 : (n.geometry && n.geometry.attributes.position ? n.geometry.attributes.position.count / 3 : 0);
+              n.castShadow = !ES_MOVIL; n.receiveShadow = false;
+              if (n.geometry) n.geometry.userData.cache = true;
+            }
+          });
+          var rec = { escena: gltf.scene, triangulos: Math.round(tris) };
+          glbHeroeCache[url] = rec;
+          return rec;
+        }).catch(function (e) {
+          glbHeroeCache[url] = { error: true };
+          throw e;
+        });
+      }
+      /* Envuelve un héroe procedural en un grupo que lo sustituye por el
+         GLB Meshy cuando llega. El procedural queda como placeholder (y
+         como fallback si el GLB falla). La posición la pone heroe() sobre
+         el grupo, así que el procedural se recentra a (0,0,0) dentro. */
+      function crearHeroeGLB(clave, alto, proc) {
+        var def = MODELOS_HEROES[clave];
+        var grupo = new THREE.Group();
+        /* Propiedad directa (no userData): heroe() reescribe userData. */
+        grupo.meshyAnim = def ? def.anim : "balanceo";
+        grupo.meshyClave = clave;
+        if (proc) { proc.position.set(0, 0, 0); grupo.add(proc); grupo.userData.proc = proc; }
+        if (!def) return grupo;
+        cargarHeroeGLB(def.url, alto || def.alto).then(function (rec) {
+          if (!grupoEnEscena(grupo) || !rec || !rec.escena) return;
+          if (grupo.userData.proc) { grupo.remove(grupo.userData.proc); grupo.userData.proc = null; }
+          var clon = rec.escena.clone(true);
+          grupo.add(clon);
+          grupo.userData.glb = true;
+        }).catch(function () { /* queda el procedural */ });
+        return grupo;
+      }
       var reloj = new THREE.Clock();
       function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
       function easeOutBack(x) { var c = 1.70158; x = Math.max(0, Math.min(1, x)); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }
@@ -3277,7 +3355,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           noel.add(toro(0.52, 0.07, matC("noel-cinto", 0x1a1a1a, 0.5), 0, 0.95, 0));
           noel.add(caja(0.2, 0.15, 0.06, matOro(), 0, 0.95, 0.52));
           var ribete = toro(0.37, 0.08, matC("noel-piel", 0xffffff, 0.95), 0, 2.08, 0); ribete.rotation.x = Math.PI / 2; noel.add(ribete);
-          heroe(noel, -1.2, -0.9, 0.3, 1, "rosa");
+          heroe(crearHeroeGLB("santa", 2.5, noel), -1.2, -0.9, 0.3, 1, "rosa");
           var arbol = new THREE.Group();
           arbol.add(cono(1.1, 1.4, matC("arbol1", 0x1d5c2e, 0.7), 0, 1.2, 0));
           arbol.add(cono(0.85, 1.2, matC("arbol2", 0x256b35, 0.7), 0, 2.0, 0));
@@ -3285,7 +3363,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           arbol.add(estrella3D(0, 3.5, 0, 1.2));
           for (var ai = 0; ai < 8; ai++) arbol.add(esfera(0.09, matC("bola" + ai, [0xff5c6e, 0xf4c95d, 0x7fd4ff][ai % 3], 0.25, { emissive: [0xff5c6e, 0xf4c95d, 0x7fd4ff][ai % 3], emissiveIntensity: 0.4 }), (aleat(ai + 1) - 0.5) * 1.4, 0.9 + ai * 0.25, (aleat(ai + 9) - 0.5) * 1.4));
           arbol.add(cilindro(0.16, 0.22, 0.5, new THREE.MeshStandardMaterial({ map: texMadera(), roughness: 0.85 }), 0, 0.25, 0));
-          heroe(arbol, 1.1, -0.9, -0.4, 1, "rosa");
+          heroe(crearHeroeGLB("arbol", 3.4, arbol), 1.1, -0.9, -0.4, 1, "rosa");
           grupo.add(caja(0.45, 0.35, 0.45, matC("regalo-arbol1", 0xc2182e, 0.5), 0.3, -0.72, 0.6));
           grupo.add(caja(0.35, 0.3, 0.35, matC("regalo-arbol2", 0x1d5c8c, 0.5), 1.9, -0.75, 0.2));
           var pesebre = new THREE.Group();
@@ -3419,7 +3497,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           for (var mi = 0; mi < 9; mi++) { menora.add(cilindro(0.07, 0.07, 0.55, matC("menora-vela", 0xffffff, 0.4), -1.4 + mi * 0.35, 1.45, 0)); menora.add(llamaSprite(-1.4 + mi * 0.35, 1.95, 0, 0.9)); }
           menora.add(cilindro(0.07, 0.07, 0.8, matC("menora-vela-c", 0xfff6e8, 0.4), 0, 1.6, 0)); menora.add(llamaSprite(0, 2.15, 0, 1.2));
           var aroMen = toro(0.55, 0.05, matOro(), 0, 0.16, 0); aroMen.rotation.x = Math.PI / 2; menora.add(aroMen);
-          heroe(menora, 0, -0.9, 0, 1.15, "rosa");
+          heroe(crearHeroeGLB("menora", 2.4, menora), 0, -0.9, 0, 1.15, "rosa");
           var dreidel = caja(0.5, 0.5, 0.5, matC("dreidel", 0x1d3f7c, 0.4), 1.6, -0.5, 0.8); dreidel.rotation.set(0.6, 0.7, 0); heroe(dreidel, 1.6, -0.5, 0.8, 1, "rosa");
         } else if (tipo === "mezquita" || tipo === "mezquita-verde") {
           base(-1.1, tipo === "mezquita-verde" ? 0x0e3a24 : 0x0d1440);
@@ -3428,7 +3506,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           mezq.add(caja(1.8, 1.2, 1.2, matC("mezq-cuerpo", verde ? 0x1d6a44 : 0xe8e2d2, 0.7), 0, 0.6, 0));
           mezq.add(esfera(0.75, matC("mezq-cupula", verde ? 0x2f9e5f : 0xf4c95d, 0.3, { metalness: 0.4 }), 0, 1.35, 0, 1, 0.75, 1));
           for (var mqi = 0; mqi < 2; mqi++) { mezq.add(cilindro(0.12, 0.14, 2.2, matC("mezq-min", verde ? 0x1d6a44 : 0xe8e2d2, 0.7), -1.2 + mqi * 2.4, 1.1, 0)); mezq.add(cono(0.18, 0.5, matC("mezq-punta", 0xf4c95d, 0.3, { metalness: 0.6 }), -1.2 + mqi * 2.4, 2.4, 0)); }
-          heroe(mezq, 0, -0.9, -0.3, 1.1, "rosa");
+          heroe(crearHeroeGLB("mezquita", 2.6, mezq), 0, -0.9, -0.3, 1.1, "rosa");
           grupo.add(luna3D(-2.2, 3.4, -1.2, 1.1));
           grupo.add(farolillo3D(0xf4c95d, 1.9, 1.6, 0.7, 0.9));
         } else if (tipo === "eid") {
@@ -3452,7 +3530,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           rangoli.rotation.x = 0; rangoli.position.y = -0.95;
           grupo.add(rangoli);
           for (var dii = 0; dii < 7; dii++) { var ang = (dii / 7) * Math.PI * 2; grupo.add(diya3D(Math.cos(ang) * 1.5, -0.85, Math.sin(ang) * 1.5, 1.1)); }
-          var diyaC = diya3D(0, 0.4, 0, 1.6); heroe(diyaC, 0, 0.4, 0, 1.2, "rosa");
+          heroe(crearHeroeGLB("diya", 1.5, diyaC), 0, 0.4, 0, 1.2, "rosa");
           grupo.add(estrella3D(0, 3.6, -1.0, 1.2));
         } else if (tipo === "holi") {
           base(-1.1, 0x3d0a3a);
@@ -3474,7 +3552,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           buda.add(cono(0.9, 1.0, matC("buda-manto", 0xe8a83e, 0.6), 0, 0.5, 0));
           buda.add(esfera(0.32, matC("buda-piel", 0xd9a066, 0.5), 0, 1.25, 0));
           buda.add(esfera(0.34, matC("buda-pelo", 0x1a1a1a, 0.6), 0, 1.38, 0, 1, 0.7, 1));
-          heroe(buda, 0, -0.9, -0.3, 1.1, "rosa");
+          heroe(crearHeroeGLB("buda", 2.2, buda), 0, -0.9, -0.3, 1.1, "rosa");
           var loto = new THREE.Group();
           for (var li = 0; li < 8; li++) { var pet = new THREE.Mesh(geometriaPetalo(0.5, 0.7, 0.18, 0.2, li + 1), matPetalo("blanco", 0.4)); var aa = (li / 8) * Math.PI * 2; pet.position.set(Math.cos(aa) * 0.35, 0.2, Math.sin(aa) * 0.35); pet.rotation.set(-0.9, -aa + Math.PI / 2, 0); loto.add(pet); }
           heroe(loto, 1.4, -0.9, 0.7, 1, "rosa");
@@ -3518,7 +3596,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           var cabD = caja(0.6, 0.5, 0.7, matC("dragon-cab", 0xc2182e, 0.35), -1.95, 1.0, 0); dragon.add(cabD);
           dragon.add(cono(0.12, 0.5, matC("dragon-cuerno", 0xf4c95d, 0.3, { metalness: 0.6 }), -1.95, 1.45, 0.15));
           dragon.add(cono(0.12, 0.5, matC("dragon-cuerno2", 0xf4c95d, 0.3, { metalness: 0.6 }), -1.95, 1.45, -0.15));
-          heroe(dragon, 0, -0.9, 0, 1, "rosa");
+          heroe(crearHeroeGLB("dragon-chino", 2.4, dragon), 0, -0.9, 0, 1, "rosa");
           grupo.add(farolillo3D(0xc2182e, 1.7, 1.8, 0.6, 1));
           grupo.add(farolillo3D(0xc2182e, -1.7, 1.5, -0.6, 0.9));
           var sobre = caja(0.7, 0.5, 0.08, matC("sobre-rojo", 0xc2182e, 0.5), 1.5, -0.6, 1.0); heroe(sobre, 1.5, -0.6, 1.0, 1, "rosa");
@@ -3544,7 +3622,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           birrete.add(caja(1.3, 0.12, 1.3, matC("birrete", 0x1a1a1a, 0.5), 0, 1.6, 0));
           birrete.add(cilindro(0.25, 0.3, 0.4, matC("birrete2", 0x1a1a1a, 0.5), 0, 1.35, 0));
           birrete.add(cilindro(0.03, 0.03, 0.7, matC("borla", 0xf4c95d, 0.4), 0.6, 1.3, 0));
-          heroe(birrete, 0, -0.9, 0, 1.15, "rosa");
+          heroe(crearHeroeGLB("graduacion", 2.0, birrete), 0, -0.9, 0, 1.15, "rosa");
           var diploma = cilindro(0.16, 0.16, 1.1, matC("diploma", 0xfff6e8, 0.6), 1.5, -0.4, 0.6); diploma.rotation.z = Math.PI / 2; heroe(diploma, 1.5, -0.4, 0.6, 1, "rosa");
           for (var lbi = 0; lbi < 3; lbi++) grupo.add(caja(0.9, 0.18, 0.65, matC("libro-g" + lbi, [0xc2182e, 0x1d5c8c, 0x2c5a24][lbi], 0.6), -1.5, -0.75 + lbi * 0.2, 0.5));
         } else if (tipo === "jubilacion") {
@@ -3574,7 +3652,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           calabaza.add(esfera(0.12, matC("calab-ojo", 0xffa02a, 0.3, { emissive: 0xff7a00, emissiveIntensity: 0.9 }), -0.3, 0.3, 0.78));
           calabaza.add(esfera(0.12, matC("calab-ojo2", 0xffa02a, 0.3, { emissive: 0xff7a00, emissiveIntensity: 0.9 }), 0.3, 0.3, 0.78));
           calabaza.add(cono(0.2, 0.25, matC("calab-nariz", 0x1a1a1a, 0.4), 0, 0.05, 0.8));
-          heroe(calabaza, 0, 0.1, 0, 1.2, "rosa");
+          heroe(crearHeroeGLB("calabaza", 1.9, calabaza), 0, 0.1, 0, 1.2, "rosa");
           var fantasma = new THREE.Group();
           fantasma.add(esfera(0.4, matC("fantasma", 0xffffff, 0.7), 0, 1.2, 0));
           fantasma.add(cono(0.45, 0.9, matC("fantasma2", 0xffffff, 0.7), 0, 0.6, 0));
@@ -3590,7 +3668,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           calavera.add(esfera(0.14, matC("calavera-ojo", 0x1a1a1a, 0.4), -0.18, 0.65, 0.42));
           calavera.add(esfera(0.14, matC("calavera-ojo2", 0x1a1a1a, 0.4), 0.18, 0.65, 0.42));
           calavera.add(esfera(0.3, matC("calavera-flor", 0xf68b2c, 0.5), 0, 1.05, 0, 1.3, 0.4, 1));
-          heroe(calavera, 0, -0.2, 0.3, 1.1, "rosa");
+          heroe(crearHeroeGLB("calavera", 1.7, calavera), 0, -0.2, 0.3, 1.1, "rosa");
           for (var cemi = 0; cemi < 5; cemi++) { var rC = crearRosa("otono", "rosa", 0.7); rC.position.set(-1.2 + cemi * 0.6, -0.1, 0.9); grupo.add(rC); }
           grupo.add(vela3D(-1.8, -0.9, 0.7, 0.8)); grupo.add(vela3D(1.8, -0.9, 0.7, 0.8));
         } else if (tipo === "trabajo") {
@@ -3625,7 +3703,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           corazon.add(esfera(0.18, matC("cor-brillo", 0xffffff, 0.2, { emissive: 0xffffff, emissiveIntensity: 0.5 }), -0.45, 0.45, 0.35));
           var haloCor = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: texRadial("halo-cor", [[0, "rgba(255,120,150,0.55)"], [1, "rgba(255,120,150,0)"]]), transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
           haloCor.position.set(0, 0, -0.4); corazon.add(haloCor);
-          heroe(corazon, -1.6, 1.7, 1.3, 1.05, "rosa");
+          heroe(crearHeroeGLB("corazon", 1.9, corazon), -1.6, 1.7, 1.3, 1.05, "rosa");
           for (var ci2 = 0; ci2 < 2; ci2++) {
             var mini2 = new THREE.Mesh(geoCor, matCor);
             mini2.scale.setScalar(0.3 + ci2 * 0.08); mini2.position.set(1.9 + ci2 * 0.5, 2.6 + ci2 * 0.5, 0.6);
@@ -3676,7 +3754,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           for (var pai = 0; pai < 2; pai++) dragonJ.add(cilindro(0.09, 0.11, 0.55, matDragOsc, -0.9 + pai * 1.6, -0.45, 0.25));
           for (var spi = 0; spi < 5; spi++) { var pua = cono(0.09, 0.4, matDragOro, -1.0 + spi * 0.5, 0.62 + Math.sin(spi * 1.1) * 0.1, 0); pua.rotation.z = -0.3; dragonJ.add(pua); }
           dragonJ.rotation.y = -0.4;
-          heroe(dragonJ, 1.0, 1.35, 1.3, 1.0, "rosa");
+          heroe(crearHeroeGLB("dragon-sant-jordi", 2.6, dragonJ), 1.0, 1.35, 1.3, 1.0, "rosa");
           return { grupo: grupo, cabezas: cabezas };
         } else {
           /* Por defecto: ramo (festividades de flores). */
@@ -4202,6 +4280,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             hg.rotation.x = u.rx + Math.sin(t * 0.9 + u.fase * 1.7) * 0.020;
             /* Cada héroe flota con su propia fase: la escena respira. */
             hg.position.y = u.y0 + Math.sin(t * 0.8 + u.fase) * 0.05;
+            /* Héroes Meshy: animación propia y viva por tipo (latido del
+               corazón, aleteo de los dragones, balanceo del resto). */
+            if (hg.meshyAnim === "latido") hg.scale.setScalar(Math.max(0.001, s * (1 + Math.sin(t * 2.2 + u.fase) * 0.05)));
+            else if (hg.meshyAnim === "aleteo") { hg.rotation.z = u.rz + Math.sin(t * 2.6 + u.fase) * 0.08; hg.rotation.x = u.rx + Math.sin(t * 2.1 + u.fase) * 0.04; }
+            else if (hg.meshyAnim === "balanceo") hg.rotation.y = Math.sin(t * 0.5 + u.fase) * 0.06;
           }
         });
         if (!REDUCIDO) {
