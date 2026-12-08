@@ -537,6 +537,30 @@
       /* Viñeta de foco: profundidad de campo cinematográfica en los macros */
       .ramo3d .foco { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .9s ease; background: radial-gradient(ellipse 60% 52% at 50% 46%, transparent 52%, rgba(12,6,16,.38) 88%, rgba(12,6,16,.55) 100%); }
       .ramo3d.enfocada .foco { opacity: 1; }
+      /* ---------- Música viva: disco/portada + ecualizador animado ----------
+         Solo animaciones CSS baratas (transform/opacidad), sin JS por
+         fotograma, para que no pese en móvil. Se respeta
+         prefers-reduced-motion. ---------- */
+      .sp-elegida-viva { display: flex; gap: 12px; align-items: center; margin: 2px 0 10px; }
+      .sp-portada-viva { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex: 0 0 auto; box-shadow: 0 8px 20px rgba(0,0,0,.28); animation: spRespirar 3.2s ease-in-out infinite; }
+      .sp-disco { width: 64px; height: 64px; border-radius: 50%; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; color: #faf7f0; font-size: 22px; background: radial-gradient(circle at 50% 50%, #1db954 0 26%, #121212 27% 58%, #2a2a2a 59% 72%, #121212 73% 100%); box-shadow: 0 8px 20px rgba(0,0,0,.28); animation: spGirar 14s linear infinite; }
+      .sp-elegida-texto { min-width: 0; flex: 1; }
+      .sp-elegida-titulo-grande { font-weight: 800; font-size: 1.08rem; line-height: 1.25; margin: 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+      .sp-elegida-artista { font-weight: 600; font-size: .92rem; color: var(--muted); margin: 2px 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .sp-eq { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+      .sp-eq i { width: 4px; border-radius: 2px; background: #1db954; height: 40%; transform-origin: bottom; animation: spEq .9s ease-in-out infinite; }
+      .sp-eq i:nth-child(1) { animation-delay: 0s; } .sp-eq i:nth-child(2) { animation-delay: .18s; }
+      .sp-eq i:nth-child(3) { animation-delay: .36s; } .sp-eq i:nth-child(4) { animation-delay: .12s; }
+      .sp-eq i:nth-child(5) { animation-delay: .3s; }
+      @keyframes spEq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+      @keyframes spGirar { to { transform: rotate(360deg); } }
+      @keyframes spRespirar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+      .spotify-slot.sp-vivo { position: relative; padding-bottom: 10px; }
+      .spotify-slot.sp-vivo::after { content: ""; display: block; height: 8px; margin-top: 8px; border-radius: 4px; background: repeating-linear-gradient(90deg, #1db954 0 5px, transparent 5px 10px, #c9a35a 10px 12px, transparent 12px 18px); background-size: 36px 8px; animation: spOndas 1.1s linear infinite; opacity: .85; }
+      @keyframes spOndas { to { background-position-x: 36px; } }
+      .esc-musica-info { font-weight: 700; }
+      @media (prefers-reduced-motion: reduce) { .sp-disco, .sp-portada-viva, .sp-eq i, .spotify-slot.sp-vivo::after { animation: none !important; } }
+
       /* Instrucciones de Spotify */
       .sp-ayuda-detalles { margin-top: 12px; border: 1.5px dashed rgba(29,185,84,.55); border-radius: 12px; padding: 10px 14px; }
       .sp-ayuda-detalles summary { font-weight: 800; cursor: pointer; min-height: 32px; display: flex; align-items: center; }
@@ -1845,6 +1869,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifyEscribe: "Escribe el nombre de una canción o de un artista y pulsa Buscar.",
       spotifyBuscando: "Buscando en Spotify…", spotifySinResultados: "No encontré nada con ese nombre en Spotify. Prueba con otro título o artista.",
       spotifyConectarParaBuscar: "Para buscar hay que conectar tu Spotify: te llevo a Spotify y vuelves solo a esta búsqueda.",
+      spotifyVolviendo: "Volviendo de Spotify… tu tarjeta está aquí, ya puedes buscar la canción.",
+      spotifySinBorrador: "Volví de Spotify, pero el navegador borró tu tarjeta al cambiar de app: tendrás que volver a escribir la dedicatoria. La ocasión y la música las puedes elegir de nuevo aquí, en el paso 4.",
       spotifySesionCaducada: "Tu sesión de Spotify caducó. Pulsa «Conectar Spotify» otra vez.",
       spotifyErrorRed: "Spotify no respondió. Revisa tu conexión e inténtalo otra vez.",
       spotifyErrorCodigo: "Spotify no aceptó la conexión. Revisa que el Client ID y la Redirect URI sean exactos.",
@@ -1881,6 +1907,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifyEscribe: "Type a song or artist name and press Search.",
       spotifyBuscando: "Searching Spotify…", spotifySinResultados: "Nothing found on Spotify with that name. Try another title or artist.",
       spotifyConectarParaBuscar: "To search you need to connect your Spotify: I'll take you to Spotify and bring you straight back to this search.",
+      spotifyVolviendo: "Back from Spotify… your card is here, you can search for the song now.",
+      spotifySinBorrador: "I came back from Spotify, but the browser cleared your card when switching apps: you'll need to write the dedication again. You can pick the occasion and music again here, in step 4.",
       spotifySesionCaducada: "Your Spotify session expired. Press “Connect Spotify” again.",
       spotifyErrorRed: "Spotify did not answer. Check your connection and try again.",
       spotifyErrorCodigo: "Spotify did not accept the connection. Check that the Client ID and the Redirect URI are exact.",
@@ -2189,6 +2217,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var slot = raiz.querySelector(".spotify-slot");
       if (slot) {
         var clave = d.spotify && d.fuente === "spotify" && d.musica ? d.spotify.tipo + "/" + d.spotify.id : "";
+        slot.classList.toggle("sp-vivo", !!clave);
         if (slot.dataset.k !== clave) {
           slot.dataset.k = clave;
           slot.innerHTML = clave ? '<iframe title="Spotify" src="' + spotifyEmbedURL(d.spotify) + '" height="' + (d.spotify.tipo === "track" || d.spotify.tipo === "episode" ? 152 : 352) + '" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>' : "";
@@ -4580,24 +4609,44 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     ];
     var spToken = "", spRefresh = "", spTokenExpira = 0;
     var spBusquedaTimer = null;
-    /* --- Borrador: al ir a Spotify se sale de la página; la tarjeta que se
-       estaba creando se guarda en sessionStorage (solo este navegador, solo
-       esta pestaña) y se restaura al volver, con la búsqueda pendiente. --- */
+    /* --- Borrador: al ir a Spotify se sale de la página (en móvil, a otra
+       pestaña o a la app de Spotify); sessionStorage NO sobrevive a ese
+       cambio, así que el borrador se guarda TAMBIÉN en localStorage, con
+       fecha (caduca en 1 h) y con el paso en el que estaba. Al volver se
+       restaura desde donde esté, y solo entonces se borra, para que un
+       fallo al volver no pierda la tarjeta. El verifier de PKCE va aparte,
+       también en localStorage, y se borra al usarlo. --- */
+    var SP_RETORNO_CLAVE = "wec_sp_retorno";
+    var SP_RETORNO_MAX_MS = 60 * 60 * 1000;
+    function spLeerRetornoGuardado() {
+      var raw = "";
+      try { raw = sessionStorage.getItem("wec_borrador") || ""; } catch (e) {}
+      if (!raw) { try { raw = localStorage.getItem(SP_RETORNO_CLAVE) || ""; } catch (e) {} }
+      if (!raw) return null;
+      try { var d = JSON.parse(raw); if (!d || typeof d !== "object" || !d.estado) return null; if (d.guardado && Date.now() - d.guardado > SP_RETORNO_MAX_MS) return null; return d; } catch (e) { return null; }
+    }
+    function spLimpiarRetorno() {
+      try { sessionStorage.removeItem("wec_borrador"); } catch (e) {}
+      try { localStorage.removeItem(SP_RETORNO_CLAVE); } catch (e) {}
+    }
     function spGuardarBorrador(busqueda) {
       try {
+        if (typeof recolectar === "function") recolectar();
         var inputs = {};
-        ["in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-fecha", "in-lugar", "in-playlist", "in-apertura", "in-firmas", "in-canciones", "in-spotify-clientid"].forEach(function (id) { var el = $(id); if (el) inputs[id] = el.value; });
+        ["in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-fecha", "in-lugar", "in-playlist", "in-apertura", "in-firmas", "in-canciones", "in-memoria", "in-spotify", "in-spotify-clientid"].forEach(function (id) { var el = $(id); if (el) inputs[id] = el.value; });
         inputs.pistas = Array.prototype.map.call(document.querySelectorAll(".pista-in"), function (i) { return i.value; });
         inputs.juego = $("sel-juego") ? $("sel-juego").value : "";
-        sessionStorage.setItem("wec_borrador", JSON.stringify({ estado: estado, inputs: inputs, busqueda: busqueda || "" }));
+        var datos = { v: 1, guardado: Date.now(), estado: estado, inputs: inputs, paso: (typeof pasoActual === "number" && pasoActual >= 1 && pasoActual <= 6) ? pasoActual : 4, busqueda: busqueda || "", idioma: idioma };
+        var txt = JSON.stringify(datos);
+        try { sessionStorage.setItem("wec_borrador", txt); } catch (e) {}
+        try { localStorage.setItem(SP_RETORNO_CLAVE, txt); } catch (e) {}
       } catch (e) {}
     }
     function spRestaurarBorrador() {
-      var q = "";
+      var d = spLeerRetornoGuardado();
+      if (!d) return { restaurado: false, busqueda: "", paso: 4 };
       try {
-        var raw = sessionStorage.getItem("wec_borrador"); if (!raw) return "";
-        sessionStorage.removeItem("wec_borrador");
-        var d = JSON.parse(raw); if (!d || !d.estado) return "";
+        if (d.idioma && LANGS.indexOf(d.idioma) >= 0) idioma = d.idioma;
         estado = sanear(d.estado);
         var inputs = d.inputs || {};
         Object.keys(inputs).forEach(function (id) {
@@ -4606,12 +4655,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
         if (inputs.juego && $("sel-juego")) $("sel-juego").value = inputs.juego;
         if (Array.isArray(inputs.pistas)) { var ps = document.querySelectorAll(".pista-in"); for (var i = 0; i < ps.length && i < inputs.pistas.length; i++) ps[i].value = inputs.pistas[i]; }
-        q = d.busqueda || "";
-      } catch (e) {}
-      return q;
+        spLimpiarRetorno();
+        return { restaurado: true, busqueda: d.busqueda || "", paso: (d.paso >= 1 && d.paso <= 6) ? d.paso : 4 };
+      } catch (e) { return { restaurado: false, busqueda: "", paso: 4 }; }
     }
-    function spGuardarBusquedaPendiente(q) { try { sessionStorage.setItem("wec_sp_busqueda", q || ""); } catch (e) {} }
-    function spLeerBusquedaPendiente() { try { var q = sessionStorage.getItem("wec_sp_busqueda") || ""; sessionStorage.removeItem("wec_sp_busqueda"); return q; } catch (e) { return ""; } }
+    function spGuardarBusquedaPendiente(q) { try { sessionStorage.setItem("wec_sp_busqueda", q || ""); } catch (e) {} try { localStorage.setItem("wec_sp_busqueda", q || ""); } catch (e) {} }
+    function spLeerBusquedaPendiente() { var q = ""; try { q = sessionStorage.getItem("wec_sp_busqueda") || localStorage.getItem("wec_sp_busqueda") || ""; } catch (e) {} try { sessionStorage.removeItem("wec_sp_busqueda"); } catch (e) {} try { localStorage.removeItem("wec_sp_busqueda"); } catch (e) {} return q; }
     function parseSpotify(txt) {
       if (!txt) return null;
       txt = String(txt).trim();
@@ -4637,7 +4686,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var ti = document.createElement("span"); ti.className = "sp-res-titulo"; ti.textContent = r.titulo || ""; tx.appendChild(ti);
       var su = document.createElement("span"); su.className = "sp-res-sub"; su.textContent = (r.tipo === "playlist" ? t("spotifyLista") : t("spotifyCancion")) + (r.sub ? " · " + r.sub : ""); tx.appendChild(su);
       b.appendChild(tx);
-      b.addEventListener("click", function () { fijarSpotify({ tipo: r.tipo, id: r.id }, r.titulo + (r.sub ? " — " + r.sub : "")); });
+      b.addEventListener("click", function () { if (r.img) { try { (window.__spPortadas = window.__spPortadas || {})[r.id] = r.img; } catch (e) {} } fijarSpotify({ tipo: r.tipo, id: r.id }, r.titulo + (r.sub ? " — " + r.sub : "")); });
       caja.appendChild(b);
     }
     function pintarSpotifyElegida() {
@@ -4646,7 +4695,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!estado.musica || estado.fuente !== "spotify" || !sp) { caja.innerHTML = ""; caja.style.display = "none"; return; }
       caja.style.display = "";
       caja.innerHTML = "";
-      var tit = document.createElement("p"); tit.className = "sp-elegida-titulo"; tit.textContent = t("spotifyElegida") + ": " + (sp.titulo || "Spotify"); caja.appendChild(tit);
+      var viva = document.createElement("div"); viva.className = "sp-elegida-viva";
+      var port = (window.__spPortadas && window.__spPortadas[sp.id]) || "";
+      if (port) { var im = document.createElement("img"); im.className = "sp-portada-viva"; im.src = port; im.alt = ""; im.loading = "lazy"; viva.appendChild(im); }
+      else { var disco = document.createElement("span"); disco.className = "sp-disco"; disco.textContent = "♪"; disco.setAttribute("aria-hidden", "true"); viva.appendChild(disco); }
+      var texto = document.createElement("div"); texto.className = "sp-elegida-texto";
+      var partes = String(sp.titulo || "Spotify").split(" — ");
+      var tit = document.createElement("p"); tit.className = "sp-elegida-titulo-grande"; tit.textContent = partes[0]; texto.appendChild(tit);
+      var art = document.createElement("p"); art.className = "sp-elegida-artista"; art.textContent = partes.slice(1).join(" — ") || "Spotify"; texto.appendChild(art);
+      var eq = document.createElement("div"); eq.className = "sp-eq"; eq.setAttribute("aria-hidden", "true");
+      for (var k = 0; k < 5; k++) eq.appendChild(document.createElement("i"));
+      texto.appendChild(eq); viva.appendChild(texto); caja.appendChild(viva);
       var ifr = document.createElement("iframe"); ifr.title = "Spotify"; ifr.src = spotifyEmbedURL(sp); ifr.height = (sp.tipo === "track" || sp.tipo === "episode") ? 152 : 352; ifr.setAttribute("allow", "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"); ifr.loading = "lazy"; caja.appendChild(ifr);
       var fila = document.createElement("div"); fila.className = "sp-acciones";
       var a = document.createElement("a"); a.className = "chip"; a.href = "https://open.spotify.com/" + sp.tipo + "/" + sp.id; a.target = "_blank"; a.rel = "noopener"; a.textContent = t("spotifyAbrir"); fila.appendChild(a);
@@ -4702,10 +4761,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function spIniciarConexion(busqueda) {
       var cid = spClientId();
       if (!cid) { spAvisarFaltaId(); return false; }
-      if (location.href.indexOf(SPOTIFY_REDIRECT_URI) !== 0) { $("spotify-estado").textContent = t("spotifyErrorDominio"); return false; }
+      var __hrefBase = location.href.split("?")[0].split("#")[0];
+      if (__hrefBase !== SPOTIFY_REDIRECT_URI && __hrefBase + "/" !== SPOTIFY_REDIRECT_URI) { $("spotify-estado").textContent = t("spotifyErrorDominio"); return false; }
       spGuardarBorrador(busqueda); spGuardarBusquedaPendiente(busqueda);
       var verifier = spBase64url(Array.prototype.slice.call(crypto.getRandomValues(new Uint8Array(48))));
       try { sessionStorage.setItem("wec_sp_verifier", verifier); sessionStorage.setItem("wec_sp_cid", cid); } catch (e) {}
+      try { localStorage.setItem("wec_sp_verifier", verifier); localStorage.setItem("wec_sp_cid", cid); } catch (e) {}
       window.name = "wec_sp_verifier=" + verifier + ";wec_sp_cid=" + cid;
       crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)).then(function (hash) {
         var challenge = spBase64url(Array.prototype.slice.call(new Uint8Array(hash)));
@@ -4720,13 +4781,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     function spIntercambiarCodigo(code) {
       var verifier = "";
-      try { verifier = sessionStorage.getItem("wec_sp_verifier") || ""; } catch (e) {}
+      try { verifier = sessionStorage.getItem("wec_sp_verifier") || localStorage.getItem("wec_sp_verifier") || ""; } catch (e) {}
       var m = verifier ? null : (window.name || "").match(/wec_sp_verifier=([A-Za-z0-9\-_]+)/);
       if (!verifier && m) verifier = m[1];
       var cid = "";
-      try { cid = sessionStorage.getItem("wec_sp_cid") || ""; } catch (e) {}
+      try { cid = sessionStorage.getItem("wec_sp_cid") || localStorage.getItem("wec_sp_cid") || ""; } catch (e) {}
       if (!cid) { var mc = (window.name || "").match(/wec_sp_cid=([A-Za-z0-9]+)/); cid = mc ? mc[1] : spClientId(); }
       try { sessionStorage.removeItem("wec_sp_verifier"); sessionStorage.removeItem("wec_sp_cid"); } catch (e) {}
+      try { localStorage.removeItem("wec_sp_verifier"); localStorage.removeItem("wec_sp_cid"); } catch (e) {}
       window.name = "";
       if (!verifier || !cid) { if (!cid) { var e0 = $("spotify-estado"); if (e0) e0.textContent = t("spotifyFaltaId"); } return; }
       var body = new URLSearchParams({ client_id: cid, grant_type: "authorization_code", code: code, redirect_uri: SPOTIFY_REDIRECT_URI, code_verifier: verifier });
@@ -4734,6 +4796,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (j && j.access_token) {
           spToken = j.access_token; spRefresh = j.refresh_token || "";
           spTokenExpira = Date.now() + (j.expires_in || 3600) * 1000;
+          document.body.classList.remove("portada");
           $("spotify-estado").textContent = t("spotifyConectado"); cargarMiSpotify();
           var q = spLeerBusquedaPendiente();
           if (q) { var inp = $("in-spotify-buscar"); if (inp) inp.value = q; spBuscarSpotify(q); }
@@ -5083,20 +5146,37 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       pc.addEventListener("click", function cerrar() { pc.style.cssText = ""; pc.setAttribute("aria-hidden", "true"); pc.removeEventListener("click", cerrar); });
     });
     /* Arranque del estudio */
-    /* Volver de Spotify: la tarjeta que se estaba creando se guardó antes de
-       salir; se restaura aquí, antes de pintar nada, y la búsqueda pendiente
-       queda escrita en la caja para que solo falte el resultado. */
-    var __spBusquedaPendiente = "";
-    try { __spBusquedaPendiente = spRestaurarBorrador(); } catch (e) {}
+    /* Volver de Spotify: antes el borrador solo vivía en sessionStorage
+       (se pierde al cambiar de pestaña/app en móvil) y el arranque nunca
+       quitaba la portada ni iba al paso 4, así que aunque se restaurara
+       la tarjeta el usuario veía la portada como si fuera una visita
+       nueva. Ahora: se restaura desde localStorage si hace falta, se
+       quita la portada, se vuelve al paso en el que estaba (4, Música)
+       y se lanza la búsqueda pendiente tras conectar. */
+    var __spRetorno = { restaurado: false, busqueda: "", paso: 4 };
+    try { __spRetorno = spRestaurarBorrador(); } catch (e) {}
+    var __spParams = new URLSearchParams(location.search);
+    var __spCode = __spParams.get("code");
+    var __spError = __spParams.get("error");
+    var __esVueltaSpotify = !!(__spCode || __spError || __spRetorno.restaurado);
     $("sel-idioma").value = idioma;
     aplicarIdioma();
     refrescar();
-    if (__spBusquedaPendiente && $("in-spotify-buscar")) $("in-spotify-buscar").value = __spBusquedaPendiente;
-    (function () {
-      var params = new URLSearchParams(location.search);
-      var code = params.get("code"); if (code) spIntercambiarCodigo(code);
-      var err = params.get("error"); if (err && !code) { var e1 = $("spotify-estado"); if (e1) e1.textContent = t("spotifyErrorCodigo") + " (" + err + ")"; }
-    })();
+    if (__esVueltaSpotify) {
+      document.body.classList.remove("portada");
+      irAPaso(__spRetorno.paso || 4);
+      var __spEstado = $("spotify-estado");
+      if (__spEstado) {
+        if (__spRetorno.restaurado) __spEstado.textContent = t("spotifyVolviendo");
+        else if (__spCode || __spError) __spEstado.textContent = t("spotifySinBorrador");
+      }
+    }
+    if (__spRetorno.busqueda && $("in-spotify-buscar")) $("in-spotify-buscar").value = __spRetorno.busqueda;
+    if (__spCode) spIntercambiarCodigo(__spCode);
+    else {
+      if (__spError) { var e1 = $("spotify-estado"); if (e1) e1.textContent = t("spotifyErrorCodigo") + " (" + __spError + ")"; }
+      spLeerBusquedaPendiente();
+    }
     </script>
 
     <script>
