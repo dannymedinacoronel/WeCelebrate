@@ -178,6 +178,59 @@
       .cuenta .rotulo { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
       .btn-confirmar { background: var(--wa); color: #fff; margin-top: 4px; }
 
+      /* ---------- Invitación premium: héroe, acciones, RSVP, agenda ---------- */
+      .esc-invitacion { background: rgba(0,0,0,.22); border: 1.5px solid rgba(255,248,236,.35); border-radius: 18px; padding: 18px 14px 16px; text-align: center; }
+      .esc-invitacion .inv-etiqueta { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 800; opacity: .9; margin: 0 0 6px; }
+      .esc-invitacion .esc-evento { font-size: clamp(1.6rem, 6vw, 2.1rem); line-height: 1.1; }
+      .esc-invitacion .inv-fecha-grande { font-family: "Fraunces", serif; font-size: 1.25rem; font-weight: 700; margin: 8px 0 2px; color: #fff8ec; }
+      .esc-invitacion .inv-lugar-grande { font-size: 1.05rem; font-weight: 700; margin: 2px 0 0; color: #fff8ec; }
+      .esc-invitacion .inv-dress { font-size: .92rem; margin: 8px 0 0; color: #fff8ec; opacity: .95; }
+      .esc-invitacion .inv-foto { width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; margin: 12px 0 0; display: block; }
+      .esc-invitacion .inv-agenda { text-align: left; margin: 14px auto 0; max-width: 340px; }
+      .esc-invitacion .inv-agenda h4 { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 6px; opacity: .9; }
+      .esc-invitacion .inv-agenda ul { list-style: none; margin: 0; padding: 0; }
+      .esc-invitacion .inv-agenda li { display: flex; gap: 10px; padding: 7px 0; border-top: 1px dashed rgba(255,248,236,.3); font-size: .95rem; }
+      .esc-invitacion .inv-agenda li b { font-family: "Fraunces", serif; min-width: 52px; }
+      .esc-invitacion .cuenta { margin: 16px 0 6px; }
+      .esc-invitacion .cuenta .unidad { min-width: 68px; padding: 10px 4px; }
+      .inv-acciones { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+      .inv-acciones .btn, .inv-acciones a.btn { min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1rem; text-decoration: none; }
+      .inv-btn-cal { background: #faf7f0; color: #211d17; border: 0; }
+      .inv-btn-mapa { background: rgba(0,0,0,.3); color: #fff8ec; border: 1.5px solid rgba(255,248,236,.55); }
+      .inv-rsvp { margin-top: 16px; border-top: 1.5px dashed rgba(255,248,236,.4); padding-top: 14px; }
+      .inv-rsvp h4 { font-size: 1.05rem; margin: 0 0 10px; color: #fff8ec; }
+      .rsvp-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .rsvp-btns button { min-height: 52px; border-radius: 14px; border: 1.5px solid rgba(255,248,236,.55); background: rgba(0,0,0,.3); color: #fff8ec; font-weight: 800; font-size: 1rem; cursor: pointer; }
+      .rsvp-btns button.elegido { background: #faf7f0; color: #211d17; border-color: #faf7f0; }
+      .rsvp-gracias { margin: 10px 0 0; font-weight: 800; color: #ffe9a8; min-height: 1.4em; }
+      .rsvp-acomp { margin-top: 8px; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; font-size: .92rem; }
+      .rsvp-acomp select { min-height: 48px; border-radius: 12px; padding: 6px 10px; font: inherit; background: #fffdf4; color: #211d17; border: 0; }
+      .carta-fecha { font-family: "Fraunces", serif; font-size: 1.05rem; font-weight: 700; margin: 4px 0 0; color: #a31630; }
+      /* Revelado cinematográfico paso a paso al abrir la tarjeta */
+      .revelado .esc-saludo, .revelado .esc-nombre, .revelado .ramo-wrap, .revelado .esc-mensaje, .revelado .esc-invitacion { animation: revelarPaso .9s cubic-bezier(.22,1,.36,1) both; }
+      .revelado .esc-saludo { animation-delay: .05s; } .revelado .esc-nombre { animation-delay: .25s; }
+      .revelado .ramo-wrap { animation-delay: .45s; } .revelado .esc-mensaje { animation-delay: .75s; }
+      .revelado .esc-invitacion { animation-delay: 1s; }
+      @keyframes revelarPaso { from { opacity: 0; transform: translateY(26px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      /* ---------- Épico para TODAS las ocasiones y los 3 modos ---------- */
+      .epica-titulo { position: absolute; left: 0; right: 0; top: 12%; z-index: 6; pointer-events: none; text-align: center; padding: 0 16px;
+        font-family: "Fraunces", serif; font-weight: 800; font-size: clamp(2rem, 9vw, 3.6rem); line-height: 1.05; color: #fff8ec;
+        text-shadow: 0 2px 24px rgba(0,0,0,.65), 0 0 44px var(--e-accent, #eec25e); opacity: 0; }
+      .epica-titulo.animar { animation: epicaTitulo 2.4s cubic-bezier(.22,1,.36,1) both; }
+      @keyframes epicaTitulo { 0% { opacity: 0; transform: scale(.82) translateY(22px); letter-spacing: .02em; }
+        18% { opacity: 1; transform: scale(1.04) translateY(0); } 32% { transform: scale(1); }
+        72% { opacity: 1; } 100% { opacity: 0; transform: scale(1.02) translateY(-18px); } }
+      .escena-grande.revelado .tarjeta { box-shadow: 0 0 0 1px rgba(255,248,236,.25), 0 24px 60px rgba(0,0,0,.45), 0 0 60px color-mix(in srgb, var(--e-accent, #eec25e) 35%, transparent); }
+      @media (prefers-reduced-motion: reduce) { .epica-titulo.animar { animation: none; opacity: 0; } }
+
+      /* Panel rápido: invitación en 1 minuto */
+      .inv-rapida { border: 2px solid var(--oro); background: linear-gradient(180deg, rgba(217,166,46,.10), rgba(217,166,46,.03)); }
+      .inv-rapida .fecha-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }
+      .inv-rapida .fecha-chips .chip { min-height: 48px; }
+      .inv-rapida .btn-primario { width: 100%; min-height: 56px; font-size: 1.08rem; margin-top: 12px; }
+      @media (min-width: 640px) { .inv-acciones { grid-template-columns: 1fr 1fr; } .inv-acciones .btn-confirmar { grid-column: 1 / -1; } }
+      @media (prefers-reduced-motion: reduce) { .revelado .esc-saludo, .revelado .esc-nombre, .revelado .ramo-wrap, .revelado .esc-mensaje, .revelado .esc-invitacion { animation: none; } }
+
       /* ---------- Pregunta Sí / No ---------- */
       #pregunta-vista { width: 100%; max-width: 520px; text-align: center; }
       #pregunta-vista[hidden] { display: none; }
@@ -935,6 +988,24 @@
             </div>
           </section>
 
+          <section class="panel tab-panel inv-rapida" id="panel-invitacion-rapida" data-paso="1" aria-labelledby="t-inv-rapida" hidden>
+            <h2 id="t-inv-rapida"><span class="num">★</span><span data-i18n="invRapida">Invitación en 1 minuto</span></h2>
+            <p class="ayuda" data-i18n="invRapidaAyuda">Lo esencial, nada más: elige la ocasión, pon fecha, lugar y a quién va. El ramo, la música y los detalles ya vienen puestos; puedes afinarlos después.</p>
+            <label class="campo" data-i18n="ocasion">Ocasión</label>
+            <div class="chips" id="inv-rapida-ocasiones" role="group" aria-label="Ocasiones de fiesta"></div>
+            <label class="campo" for="q-evento" data-i18n="evento">Nombre del evento</label>
+            <input class="txt" id="q-evento" type="text" maxlength="60" autocomplete="off" />
+            <label class="campo" for="q-fecha" data-i18n="fechaHora">Fecha y hora</label>
+            <input class="txt" id="q-fecha" type="datetime-local" />
+            <div class="fecha-chips" id="inv-rapida-fechas"></div>
+            <label class="campo" for="q-lugar" data-i18n="lugar">Lugar</label>
+            <input class="txt" id="q-lugar" type="text" maxlength="80" autocomplete="off" />
+            <label class="campo" for="q-para" data-i18n="paraQuien">¿Para quién es?</label>
+            <input class="txt" id="q-para" type="text" maxlength="40" autocomplete="off" />
+            <button type="button" class="btn btn-primario" id="btn-inv-rapida" data-i18n="invRapidaBtn">Crear mi invitación →</button>
+            <p class="ayuda" style="margin-top:10px" data-i18n="invRapidaNota">Te llevará al paso final con la vista previa lista: compártela por WhatsApp en 1 clic.</p>
+          </section>
+
           <section class="panel tab-panel" id="panel-dedicatoria" data-paso="3" aria-labelledby="t-dedicatoria">
             <h2 id="t-dedicatoria"><span class="num">3</span><span data-i18n="dedicatoria">Dedicatoria</span></h2>
             <p class="ayuda">Para quién, de parte de quién y tu mensaje. Una frase de ejemplo te lo deja listo en 1 clic.</p>
@@ -962,6 +1033,14 @@
               <input class="txt" id="in-fecha" type="datetime-local" />
               <label class="campo" for="in-lugar" data-i18n="lugar">Lugar</label>
               <input class="txt" id="in-lugar" type="text" maxlength="80" autocomplete="off" />
+              <label class="campo" for="in-vestimenta" data-i18n="vestimenta">Código de vestimenta (opcional)</label>
+              <input class="txt" id="in-vestimenta" type="text" maxlength="80" autocomplete="off" />
+              <label class="campo" for="in-agenda" data-i18n="agenda">Programa del evento (opcional)</label>
+              <textarea class="txt" id="in-agenda" maxlength="500" rows="3"></textarea>
+              <p class="ayuda" style="margin-top:6px" data-i18n="agendaAyuda">Una línea por momento, con la hora al principio. Ej.: 19:00 Bienvenida · 20:00 Cena · 22:00 Fiesta.</p>
+              <label class="campo" for="in-foto" data-i18n="foto">Foto de la invitación (opcional)</label>
+              <input class="txt" id="in-foto" type="url" maxlength="500" placeholder="https://" autocomplete="off" />
+              <p class="ayuda" style="margin-top:6px" data-i18n="fotoAyuda">Pega el enlace de una foto (una imagen pública). Se verá grande en la invitación, encima del programa.</p>
               <label class="campo" for="in-playlist" data-i18n="playlist">Lista de canciones (enlace de Spotify, YouTube…)</label>
               <input class="txt" id="in-playlist" type="url" maxlength="200" placeholder="https://" autocomplete="off" />
             </div>
@@ -1192,8 +1271,7 @@
                       <p class="esc-cuando"></p>
                       <p class="esc-donde"></p>
                       <div class="cuenta"></div>
-                      <a class="btn btn-confirmar" href="#" target="_blank" rel="noopener"></a>
-                    </div>
+                                          </div>
                   </div>
                   <p class="esc-musica-info"></p>
                   <div class="spotify-slot"></div>
@@ -1245,6 +1323,7 @@
             <div class="sobre-carta">
               <p class="carta-saludo" id="carta-saludo"></p>
               <p class="carta-nombre" id="carta-nombre"></p>
+              <p class="carta-fecha" id="carta-fecha"></p>
             </div>
             <div class="sobre-cuerpo"></div>
             <div class="sobre-solapa"></div>
@@ -1268,6 +1347,7 @@
         </div>
 
         <div id="escena-vista" class="escena-grande" hidden>
+          <div class="epica-titulo" aria-hidden="true"></div>
           <div class="escena-contenido" style="padding-top:38px;">
             <p class="esc-saludo"></p>
             <p class="esc-para"></p>
@@ -1281,8 +1361,7 @@
                 <p class="esc-cuando"></p>
                 <p class="esc-donde"></p>
                 <div class="cuenta"></div>
-                <a class="btn btn-confirmar" href="#" target="_blank" rel="noopener"></a>
-              </div>
+                              </div>
             </div>
             <p class="esc-musica-info"></p>
             <div class="spotify-slot"></div>
@@ -1334,6 +1413,7 @@
     <div id="escaparate" class="escena escena-grande" hidden>
       <button type="button" class="btn-flotante" id="btn-cerrar-show">✕</button>
       <div class="show-interior">
+        <div class="epica-titulo" aria-hidden="true"></div>
         <div class="escena-contenido">
           <p class="esc-saludo"></p>
           <p class="esc-para"></p>
@@ -1347,8 +1427,7 @@
               <p class="esc-cuando"></p>
               <p class="esc-donde"></p>
               <div class="cuenta"></div>
-              <a class="btn btn-confirmar" href="#" target="_blank" rel="noopener"></a>
-            </div>
+                          </div>
           </div>
           <p class="esc-musica-info"></p>
           <div class="spotify-slot"></div>
@@ -1436,7 +1515,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       toca: "Toca el sello para abrir tu tarjeta", verDeNuevo: "Ver de nuevo", teHaGustado: "¿Te ha gustado?", creaTuya: "Crea tu propia tarjeta gratis", cerrar: "Cerrar",
       si: "¡Sí!", no: "No", haDichoSi: "¡Ha dicho que SÍ!", barraAmor: "Barra de amor",
       compartirTexto: "Te he preparado una tarjeta especial con WeCelebrate. Ábrela aquí: ",
-      confHola: "¡Hola! Confirmo mi asistencia", confGracias: "¡Gracias por la invitación!", firmadoPor: "Con cariño, firman",
+      confHola: "¡Hola! Confirmo mi asistencia", confGracias: "¡Gracias por la invitación!", firmadoPor: "Con cariño, firman", vestimenta: "Código de vestimenta (opcional)", vestimentaPh: "Ej.: Elegante, informal, de blanco…", agenda: "Programa del evento (opcional)", agendaAyuda: "Una línea por momento, con la hora al principio. Ej.: 19:00 Bienvenida · 20:00 Cena · 22:00 Fiesta.", agendaPh: "19:00 Bienvenida\n20:00 Cena\n22:00 Fiesta", foto: "Foto de la invitación (opcional)", fotoAyuda: "Pega el enlace de una foto (una imagen pública). Se verá grande en la invitación, encima del programa.", rsvpTitulo: "¿Vienes a la fiesta?", rsvpSi: "¡Sí, voy!", rsvpNo: "No puedo", rsvpQuizas: "Quizás", rsvpGracias: "¡Gracias! Tu respuesta está guardada.", rsvpAcompanantes: "Acompañantes", anadirCalendario: "Añadir al calendario", comoLlegar: "Cómo llegar", invRapida: "Invitación en 1 minuto", invRapidaAyuda: "Lo esencial, nada más: elige la ocasión, pon fecha, lugar y a quién va. El ramo, la música y los detalles ya vienen puestos; puedes afinarlos después.", invRapidaBtn: "Crear mi invitación →", invRapidaNota: "Te llevará al paso final con la vista previa lista: compártela por WhatsApp en 1 clic.", fechaManana: "Mañana", fechaSabado: "Este sábado", fechaViernes: "Próximo viernes", programa: "Programa", dressCode: "Vestimenta", rsvpEnviar: "Enviar mi respuesta por WhatsApp", rsvpMiRespuesta: "Mi respuesta a tu invitación",
       verMapa: "Ver en el mapa", escucharLista: "Escuchar la lista", sugerirCancion: "Sugerir una canción", sugerirTxt: "Te sugiero esta canción para la fiesta: ",
       avisarSi: "¡He dicho que SÍ a tu pregunta! ", seAbreEl: "Esta tarjeta se abre el", aunNo: "Aún no se puede abrir. Faltan",
       frasesNo: ["¿Seguro?", "¿De verdad?", "Piénsalo otra vez…", "Mira que me pongo triste", "Te preparo tu plato favorito…", "¿Ni por un ramo de flores?", "El botón bueno es el otro", "Última oportunidad de decir que sí…"] },
@@ -1466,7 +1545,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       toca: "Tap the seal to open your card", verDeNuevo: "Watch again", teHaGustado: "Did you like it?", creaTuya: "Create your own free card", cerrar: "Close",
       si: "Yes!", no: "No", haDichoSi: "They said YES!", barraAmor: "Love meter",
       compartirTexto: "I made you a special card with WeCelebrate. Open it here: ",
-      confHola: "Hi! I confirm my attendance", confGracias: "Thanks for the invitation!", firmadoPor: "With love, signed by",
+      confHola: "Hi! I confirm my attendance", confGracias: "Thanks for the invitation!", vestimenta: "Dress code (optional)", vestimentaPh: "E.g.: Smart, casual, all white…", agenda: "Event schedule (optional)", agendaAyuda: "One line per moment, starting with the time. E.g.: 7 pm Welcome · 8 pm Dinner · 10 pm Party.", agendaPh: "7 pm Welcome\n8 pm Dinner\n10 pm Party", foto: "Invitation photo (optional)", fotoAyuda: "Paste the link of a photo (a public image). It will show large on the invitation, above the schedule.", rsvpTitulo: "Are you coming?", rsvpSi: "Yes, I'm coming!", rsvpNo: "I can't", rsvpQuizas: "Maybe", rsvpGracias: "Thank you! Your answer is saved.", rsvpAcompanantes: "Guests", anadirCalendario: "Add to calendar", comoLlegar: "How to get there", invRapida: "Invitation in 1 minute", invRapidaAyuda: "Just the essentials: pick the occasion, set date, place and who it is for. Bouquet, music and details are already set; you can fine-tune them later.", invRapidaBtn: "Create my invitation →", invRapidaNota: "It takes you to the final step with the preview ready: share it on WhatsApp in 1 tap.", fechaManana: "Tomorrow", fechaSabado: "This Saturday", fechaViernes: "Next Friday", programa: "Schedule", dressCode: "Dress code", rsvpEnviar: "Send my answer on WhatsApp", rsvpMiRespuesta: "My answer to your invitation", firmadoPor: "With love, signed by",
       verMapa: "See on the map", escucharLista: "Listen to the playlist", sugerirCancion: "Suggest a song", sugerirTxt: "I suggest this song for the party: ",
       avisarSi: "I said YES to your question! ", seAbreEl: "This card opens on", aunNo: "It can't be opened yet. Time left:",
       frasesNo: ["Are you sure?", "Really?", "Think again…", "You'll make me sad", "I'll cook your favourite dish…", "Not even for a bouquet?", "The good button is the other one", "Last chance to say yes…"] },
@@ -2345,6 +2424,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         efectoExtra: (Array.isArray(d.efectoExtra) ? d.efectoExtra : []).filter(function (x) { return !!EXTRA_N[x]; }).slice(0, 6),
         giro: d.giro !== false,
         evento: String(d.evento || "").slice(0, 60), fecha: String(d.fecha || "").slice(0, 25), lugar: String(d.lugar || "").slice(0, 80),
+        vestimenta: String(d.vestimenta || "").slice(0, 80), agenda: String(d.agenda || "").slice(0, 500),
+        foto: /^https?:\/\//i.test(d.foto || "") ? String(d.foto).slice(0, 500) : "", rsvp: d.rsvp !== false,
         playlist: /^https?:\/\//i.test(d.playlist || "") ? String(d.playlist).slice(0, 200) : "",
         apertura: String(d.apertura || "").slice(0, 25),
         firmas: (Array.isArray(d.firmas) ? d.firmas : []).map(function (x) { return String(x).slice(0, 30); }).filter(Boolean).slice(0, 8),
@@ -2373,6 +2454,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (d.evento) tx += " · " + d.evento;
       var fl = fechaLegible(d.fecha); if (fl) tx += " (" + fl + ")";
       tx += ". " + t("confGracias");
+      return "https://wa.me/?text=" + encodeURIComponent(tx);
+    }
+
+    /* ================= Invitación: calendario ICS + RSVP ================= */
+    function icsFecha(iso, masHoras) { var f = new Date(iso); if (isNaN(f.getTime())) return ""; if (masHoras) f = new Date(f.getTime() + masHoras * 36e5); function p(n) { return (n < 10 ? "0" : "") + n; } return f.getFullYear() + p(f.getMonth() + 1) + p(f.getDate()) + "T" + p(f.getHours()) + p(f.getMinutes()) + "00"; }
+    function icsURL(d) {
+      var ini = icsFecha(d.fecha, 0), fin = icsFecha(d.fecha, 2);
+      var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//WeCelebrate//ES", "BEGIN:VEVENT", "UID:" + Date.now() + "@wecelebrate", "DTSTAMP:" + icsFecha(new Date().toISOString(), 0), ini ? "DTSTART:" + ini : "", fin ? "DTEND:" + fin : "", "SUMMARY:" + (d.evento || t("eventoDefecto")).replace(/\n/g, " "), d.lugar ? "LOCATION:" + d.lugar.replace(/\n/g, " ") : "", d.mensaje ? "DESCRIPTION:" + d.mensaje.replace(/\n/g, " ") : "", "END:VEVENT", "END:VCALENDAR"].filter(Boolean).join("\r\n");
+      return "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+    }
+    function rsvpClave(d) { return "wec_rsvp_" + (d.evento + "|" + d.fecha + "|" + d.lugar + "|" + d.para).replace(/[^A-Za-z0-9]+/g, "-").slice(0, 60); }
+    function leerRSVP(d) { try { var v = JSON.parse(localStorage.getItem(rsvpClave(d)) || "null"); return v && v.r ? v : null; } catch (e) { return null; } }
+    function guardarRSVP(d, r, sel) { try { localStorage.setItem(rsvpClave(d), JSON.stringify({ r: r, a: sel ? parseInt(sel.value, 10) || 0 : 0, f: Date.now() })); } catch (e) {} }
+    function enlaceRSVP(d) {
+      var g = leerRSVP(d), tx = t("rsvpMiRespuesta") + ": ";
+      if (g) tx += (g.r === "si" ? t("rsvpSi") : g.r === "no" ? t("rsvpNo") : t("rsvpQuizas")) + (g.a ? " · " + t("rsvpAcompanantes") + ": " + g.a : "");
+      else tx += t("rsvpTitulo");
+      if (d.evento) tx += " · " + d.evento;
+      var fl = fechaLegible(d.fecha); if (fl) tx += " (" + fl + ")";
       return "https://wa.me/?text=" + encodeURIComponent(tx);
     }
 
@@ -2437,16 +2537,75 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var inv = raiz.querySelector(".esc-invitacion");
       if (d.modo === "invitacion") {
         inv.hidden = false;
+        inv.classList.add("inv-premium");
         inv.querySelector(".esc-evento").textContent = d.evento || t("eventoDefecto");
-        inv.querySelector(".esc-cuando").textContent = fechaLegible(d.fecha) ? t("cuando") + ": " + fechaLegible(d.fecha) : "";
-        inv.querySelector(".esc-donde").textContent = d.lugar ? t("donde") + ": " + d.lugar : "";
-        inv.querySelector(".btn-confirmar").textContent = t("confirmar");
-        inv.querySelector(".btn-confirmar").href = enlaceConfirmar(d);
-        var extra = inv.querySelector(".esc-extra");
-        if (!extra) { extra = document.createElement("div"); extra.className = "esc-extra"; inv.appendChild(extra); }
-        extra.innerHTML = "";
-        if (d.lugar) { var a = document.createElement("a"); a.className = "btn-mini"; a.target = "_blank"; a.rel = "noopener"; a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(d.lugar); a.textContent = t("verMapa"); extra.appendChild(a); }
-        if (d.playlist) { var b = document.createElement("a"); b.className = "btn-mini"; b.target = "_blank"; b.rel = "noopener"; b.href = d.playlist; b.textContent = t("escucharLista"); extra.appendChild(b); }
+        var fl = fechaLegible(d.fecha);
+        inv.querySelector(".esc-cuando").textContent = fl || "";
+        inv.querySelector(".esc-cuando").className = "esc-cuando inv-fecha-grande";
+        inv.querySelector(".esc-donde").textContent = d.lugar || "";
+        inv.querySelector(".esc-donde").className = "esc-donde inv-lugar-grande";
+        /* Foto, vestimenta y programa: se reconstruyen solo si cambia el contenido,
+           para no perder el estado del RSVP en cada tecla al escribir. */
+        var claveInv = [d.evento, d.fecha, d.lugar, d.vestimenta, d.agenda, d.foto, d.playlist].join("|");
+        if (inv.dataset.k !== claveInv) {
+          inv.dataset.k = claveInv;
+          var extra = inv.querySelector(".esc-extra");
+          if (!extra) { extra = document.createElement("div"); extra.className = "esc-extra"; inv.appendChild(extra); }
+          extra.innerHTML = "";
+          if (d.foto) { var im = document.createElement("img"); im.className = "inv-foto"; im.src = d.foto; im.alt = ""; im.loading = "lazy"; im.onerror = function () { im.remove(); }; extra.appendChild(im); }
+          if (d.vestimenta) { var dr = document.createElement("p"); dr.className = "inv-dress"; dr.textContent = t("dressCode") + ": " + d.vestimenta; extra.appendChild(dr); }
+          if (d.agenda) {
+            var ag = document.createElement("div"); ag.className = "inv-agenda";
+            var hh = document.createElement("h4"); hh.textContent = t("programa"); ag.appendChild(hh);
+            var ul = document.createElement("ul");
+            d.agenda.split("\n").map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (linea) {
+              var li = document.createElement("li");
+              var m = linea.match(/^(\d{1,2}:\d{2})\s*[·\-–]?\s*(.*)$/);
+              var b = document.createElement("b"); b.textContent = m ? m[1] : "•";
+              var sp = document.createElement("span"); sp.textContent = m ? (m[2] || linea) : linea;
+              li.appendChild(b); li.appendChild(sp); ul.appendChild(li);
+            });
+            ag.appendChild(ul); extra.appendChild(ag);
+          }
+          var acc = document.createElement("div"); acc.className = "inv-acciones";
+          if (d.fecha) { var cal = document.createElement("a"); cal.className = "btn inv-btn-cal"; cal.href = icsURL(d); cal.download = "invitacion.ics"; cal.textContent = "📅 " + t("anadirCalendario"); acc.appendChild(cal); }
+          if (d.lugar) { var mp = document.createElement("a"); mp.className = "btn inv-btn-mapa"; mp.target = "_blank"; mp.rel = "noopener"; mp.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(d.lugar); mp.textContent = "📍 " + t("comoLlegar"); acc.appendChild(mp); }
+          if (d.playlist) { var pl = document.createElement("a"); pl.className = "btn-mini"; pl.target = "_blank"; pl.rel = "noopener"; pl.href = d.playlist; pl.textContent = t("escucharLista"); acc.appendChild(pl); }
+          var cf = document.createElement("a"); cf.className = "btn btn-confirmar"; cf.target = "_blank"; cf.rel = "noopener"; cf.textContent = t("confirmar"); cf.href = enlaceConfirmar(d); acc.appendChild(cf);
+          extra.appendChild(acc);
+          /* RSVP Sí / No / Quizás: se guarda en este navegador y viaja por WhatsApp. */
+          if (d.rsvp !== false) {
+            var rv = document.createElement("div"); rv.className = "inv-rsvp";
+            var rt = document.createElement("h4"); rt.textContent = t("rsvpTitulo"); rv.appendChild(rt);
+            var btns = document.createElement("div"); btns.className = "rsvp-btns";
+            var guardado = leerRSVP(d);
+            [["si", t("rsvpSi")], ["no", t("rsvpNo")], ["quizas", t("rsvpQuizas")]].forEach(function (par) {
+              var b = document.createElement("button"); b.type = "button"; b.textContent = par[1];
+              if (guardado && guardado.r === par[0]) b.classList.add("elegido");
+              b.addEventListener("click", function () {
+                guardarRSVP(d, par[0], rv.querySelector(".rsvp-acomp select"));
+                btns.querySelectorAll("button").forEach(function (x) { x.classList.remove("elegido"); });
+                b.classList.add("elegido");
+                var g = rv.querySelector(".rsvp-gracias"); if (g) g.textContent = t("rsvpGracias");
+                var env = rv.querySelector(".rsvp-enviar"); if (env) env.href = enlaceRSVP(d);
+              });
+              btns.appendChild(b);
+            });
+            rv.appendChild(btns);
+            var ac = document.createElement("div"); ac.className = "rsvp-acomp";
+            var lb = document.createElement("span"); lb.textContent = t("rsvpAcompanantes") + ":"; ac.appendChild(lb);
+            var sel = document.createElement("select");
+            [0, 1, 2, 3, 4].forEach(function (n) { var op = document.createElement("option"); op.value = String(n); op.textContent = String(n); if (guardado && guardado.a === n) op.selected = true; sel.appendChild(op); });
+            sel.addEventListener("change", function () { var g2 = leerRSVP(d); if (g2) guardarRSVP(d, g2.r, sel); });
+            ac.appendChild(sel); rv.appendChild(ac);
+            var gr = document.createElement("p"); gr.className = "rsvp-gracias"; gr.textContent = guardado ? t("rsvpGracias") : ""; rv.appendChild(gr);
+            var env2 = document.createElement("a"); env2.className = "btn btn-wa rsvp-enviar"; env2.target = "_blank"; env2.rel = "noopener"; env2.textContent = t("rsvpEnviar"); env2.href = enlaceRSVP(d); rv.appendChild(env2);
+            extra.appendChild(rv);
+          }
+        } else {
+          /* Sin cambios de contenido: solo refrescar el enlace de confirmar. */
+          var cf2 = inv.querySelector(".btn-confirmar"); if (cf2) cf2.href = enlaceConfirmar(d);
+        }
         pintarCuenta(inv.querySelector(".cuenta"), d.fecha);
       } else inv.hidden = true;
       pintarMusica(raiz, d);
@@ -4650,6 +4809,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       document.querySelectorAll("[data-i18n-html]").forEach(function (el) { el.innerHTML = t(el.getAttribute("data-i18n-html")); });
       $("in-para").placeholder = t("paraPh"); $("in-de").placeholder = t("dePh");
       $("in-evento").placeholder = t("eventoPh"); $("in-lugar").placeholder = t("lugarPh");
+      if ($("in-vestimenta")) $("in-vestimenta").placeholder = t("vestimentaPh");
+      if ($("in-agenda")) $("in-agenda").placeholder = t("agendaPh");
+      if ($("q-evento")) $("q-evento").placeholder = t("eventoPh");
+      if ($("q-lugar")) $("q-lugar").placeholder = t("lugarPh");
+      if ($("q-para")) $("q-para").placeholder = t("paraPh");
       $("in-firmas").placeholder = t("firmasPh"); $("in-canciones").placeholder = t("cancionesPh");
       $("buscar-ocasion").placeholder = t("buscarPh");
       if ($("in-spotify-buscar")) $("in-spotify-buscar").placeholder = t("spotifyBuscarPh");
@@ -5538,7 +5702,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (__pausaTimer) clearTimeout(__pausaTimer);
       __pausaTimer = setTimeout(function () { window.__pausa3D = false; }, 1200);
     }
-    ["in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-lugar", "in-firmas", "in-canciones", "in-memoria", "in-spotify", "in-spotify-buscar", "buscar-ocasion"].forEach(function (id) {
+    ["in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-lugar", "in-vestimenta", "in-agenda", "in-foto", "in-firmas", "in-canciones", "in-memoria", "in-spotify", "in-spotify-buscar", "buscar-ocasion"].forEach(function (id) {
       var el = $(id); if (!el) return;
       el.addEventListener("focus", pausar3D);
       el.addEventListener("input", pausar3DMientrasEscribo);
@@ -5546,6 +5710,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
     function mostrarPestana(n) {
       document.querySelectorAll(".tab-panel").forEach(function (p) {
+        if (p.id === "panel-invitacion-rapida") { p.hidden = estado.modo !== "invitacion" || Number(p.dataset.paso || 0) !== n; return; }
         p.hidden = Number(p.dataset.paso || 0) !== n;
       });
     }
@@ -5563,7 +5728,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function pasoCompleto(n) {
       if (n === 1) return !!estado.ocasion;
       if (n === 2) return estado.flores.length > 0;
-      if (n === 3) return !!(estado.para || estado.mensaje);
+      if (n === 3) return !!(estado.para || estado.mensaje || (estado.modo === "invitacion" && estado.evento && estado.fecha && estado.lugar));
       if (n === 4) return !!estado.musica;
       if (n === 5) return estado.juego !== "ninguno" || !!estado.cadena || (estado.cartas && estado.cartas.length > 0) || (estado.pasos && estado.pasos.length > 0) || (estado.canciones && estado.canciones.length > 0);
       return false;
@@ -5666,6 +5831,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("modo-pregunta").setAttribute("aria-pressed", m === "pregunta" ? "true" : "false");
       $("campos-invitacion").hidden = m !== "invitacion";
       $("campos-pregunta").hidden = m !== "pregunta";
+      var qr = $("panel-invitacion-rapida"); if (qr) qr.hidden = m !== "invitacion";
+      if (m === "invitacion") construirInvRapida();
       if (m === "pregunta" && estado.ocasion !== "sanvalentin") elegirOcasion("sanvalentin");
       $("lbl-mensaje").textContent = m === "pregunta" ? t("plan") : t("dedicatoria");
       $("in-mensaje").placeholder = m === "pregunta" ? t("planPh") : t("dedicatoriaPh");
@@ -5674,12 +5841,52 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $("modo-felicitacion").addEventListener("click", function () { fijarModo("felicitacion"); });
     $("modo-invitacion").addEventListener("click", function () { fijarModo("invitacion"); });
     $("modo-pregunta").addEventListener("click", function () { fijarModo("pregunta"); });
+    /* ---------- Invitación en 1 minuto ---------- */
+    var INV_RAPIDA_OCAS = ["cumpleanos", "boda", "bautizo", "comunion", "graduacion", "baby-shower", "jubilacion", "aniversario"];
+    function fechaRapida(tipo) {
+      var f = new Date(); f.setSeconds(0, 0);
+      if (tipo === "manana") { f.setDate(f.getDate() + 1); f.setHours(19, 0); }
+      else if (tipo === "sabado") { var d = (6 - f.getDay() + 7) % 7 || 7; f.setDate(f.getDate() + d); f.setHours(20, 0); }
+      else { var d2 = (5 - f.getDay() + 7) % 7 || 7; f.setDate(f.getDate() + d2); f.setHours(21, 0); }
+      function p(n) { return (n < 10 ? "0" : "") + n; }
+      return f.getFullYear() + "-" + p(f.getMonth() + 1) + "-" + p(f.getDate()) + "T" + p(f.getHours()) + ":" + p(f.getMinutes());
+    }
+    function construirInvRapida() {
+      var caja = $("inv-rapida-ocasiones"); if (!caja) return;
+      caja.innerHTML = "";
+      INV_RAPIDA_OCAS.forEach(function (k) {
+        if (!OCAS[k]) return;
+        var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = L(OCAS[k].n);
+        b.setAttribute("aria-pressed", estado.ocasion === k ? "true" : "false");
+        b.addEventListener("click", function () { elegirOcasion(k); construirInvRapida(); refrescar(); });
+        caja.appendChild(b);
+      });
+      var fc = $("inv-rapida-fechas"); if (fc && !fc.dataset.ok) {
+        fc.dataset.ok = "1";
+        [["manana", t("fechaManana") + " · 19:00"], ["sabado", t("fechaSabado") + " · 20:00"], ["viernes", t("fechaViernes") + " · 21:00"]].forEach(function (par) {
+          var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = par[1];
+          b.addEventListener("click", function () { $("q-fecha").value = fechaRapida(par[0]); $("in-fecha").value = $("q-fecha").value; refrescar(); });
+          fc.appendChild(b);
+        });
+      }
+    }
+    $("btn-inv-rapida").addEventListener("click", function () {
+      fijarModo("invitacion");
+      if ($("q-evento").value) $("in-evento").value = $("q-evento").value;
+      if ($("q-fecha").value) $("in-fecha").value = $("q-fecha").value;
+      if ($("q-lugar").value) $("in-lugar").value = $("q-lugar").value;
+      if ($("q-para").value) $("in-para").value = $("q-para").value;
+      if (!$("in-mensaje").value) $("in-mensaje").value = L(OCAS[estado.ocasion].p);
+      if (estado.flores.length === 0) estado.flores = preset(OCAS[estado.ocasion].ramo);
+      refrescar(); irAPaso(6);
+    });
     /* Recolectar y refrescar */
     function recolectar() {
       estado.idioma = idioma;
       estado.para = $("in-para").value; estado.de = $("in-de").value;
       estado.mensaje = $("in-mensaje").value; estado.pregunta = $("in-pregunta").value;
       estado.evento = $("in-evento").value; estado.fecha = $("in-fecha").value; estado.lugar = $("in-lugar").value;
+      estado.vestimenta = $("in-vestimenta").value; estado.agenda = $("in-agenda").value; estado.foto = $("in-foto").value.trim();
       estado.playlist = $("in-playlist").value.trim(); estado.apertura = $("in-apertura").value;
       estado.firmas = $("in-firmas").value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 8);
       estado.canciones = $("in-canciones").value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 5);
@@ -5734,7 +5941,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       } catch (e) { canvas.dataset.ok = ""; }
     }
     /* Listeners generales */
-    ["in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-fecha", "in-lugar", "in-playlist", "in-apertura", "in-firmas", "in-canciones"].forEach(function (id) {
+    ["in-para", "in-de", "in-mensaje", "in-pregunta", "in-evento", "in-fecha", "in-lugar", "in-vestimenta", "in-agenda", "in-foto", "in-playlist", "in-apertura", "in-firmas", "in-canciones"].forEach(function (id) {
       $(id).addEventListener("input", refrescar); $(id).addEventListener("change", refrescar);
     });
     document.querySelectorAll(".pista-in").forEach(function (i) { i.addEventListener("input", refrescar); });
@@ -6079,12 +6286,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("btn-repetir").textContent = t("verDeNuevo");
       var btnMus = $("btn-musica-exp"); btnMus.hidden = !datosExp.musica; btnMus.innerHTML = ICONO_ON; btnMus.setAttribute("aria-label", t("musica"));
       var btnGiro = $("btn-girar-exp"); btnGiro.textContent = datosExp.giro ? t("pararGiro") : t("girar"); btnGiro.setAttribute("aria-pressed", datosExp.giro ? "true" : "false");
-      sobre.classList.remove("abierto"); sobreVista.classList.remove("saliendo");
+      sobre.classList.remove("abierto"); sobreVista.classList.remove("saliendo"); escenaVista.classList.remove("revelado");
       mostrarVista("sobre-vista");
       if (datosExp.para) { $("sobre-para-txt").textContent = t("para"); $("sobre-nombre").textContent = datosExp.para; }
       else { $("sobre-para-txt").textContent = ""; $("sobre-nombre").textContent = t("paraTi"); }
       $("carta-nombre").textContent = datosExp.para || t("paraTi");
       $("carta-saludo").textContent = datosExp.modo === "invitacion" ? t("tienesInvitacion") : L(OCAS[datosExp.ocasion].s);
+      var cf3 = $("carta-fecha"); if (cf3) cf3.textContent = (datosExp.modo === "invitacion" && datosExp.fecha) ? fechaLegible(datosExp.fecha) : "";
       $("sello").innerHTML = SELLOS[OCAS[datosExp.ocasion].sello] || SELLOS.estrella;
       $("sello").setAttribute("aria-label", t("toca"));
       $("avisar-box").hidden = true; $("memoria-flotante").hidden = true;
@@ -6243,12 +6451,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       FX.arrancar("confeti", datosExp.efectoExtra);
       despues(2600, function () { if (!escenaVista.hidden) FX.arrancar("corazones", datosExp.efectoExtra); });
     }
+    /* --- Título épico al abrir: TODAS las ocasiones y los 3 modos --- */
+    function dispararTituloEpico(raiz, texto) {
+      if (!raiz) return;
+      if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var el = raiz.querySelector(".epica-titulo"); if (!el) return;
+      el.textContent = texto || "";
+      el.classList.remove("animar"); void el.offsetWidth; el.classList.add("animar");
+    }
+    function saludoEpico(d, esCelebracion) {
+      if (esCelebracion) return t("haDichoSi");
+      if (d.modo === "invitacion") return t("tienesInvitacion");
+      return L(OCAS[d.ocasion].s);
+    }
     /* --- Escena final --- */
     function mostrarEscena(esCelebracion) {
       mostrarVista("escena-vista");
+      escenaVista.classList.add("revelado");
+      exp.dataset.ocasion = datosExp.ocasion; exp.dataset.modo = datosExp.modo;
       pintarEscena(exp, datosExp);
       exp.classList.toggle("fx-aurora", datosExp.efecto === "aurora");
       if (esCelebracion) exp.querySelector(".esc-saludo").textContent = t("haDichoSi");
+      /* El héroe Meshy / escena exclusiva de ESTA ocasión es el protagonista:
+         título épico con su saludo, y el efecto + la luz propios de la ocasión. */
+      dispararTituloEpico(escenaVista, saludoEpico(datosExp, esCelebracion));
       var msg = exp.querySelector(".esc-mensaje");
       msg.dataset.completo = datosExp.mensaje || "";
       var wrap = exp.querySelector(".ramo-wrap");
@@ -6543,6 +6769,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       function abrirShow() {
         if (!show || typeof estado === "undefined" || typeof pintarEscena !== "function") return;
         pintarEscena(show, estado);
+        show.classList.add("revelado");
+        show.dataset.ocasion = estado.ocasion; show.dataset.modo = estado.modo;
+        dispararTituloEpico(show, saludoEpico(estado, false));
         show.hidden = false;
         document.body.style.overflow = "hidden";
         if (window.Ramo3D) {
@@ -6553,6 +6782,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
       function cerrarShow() {
         if (!show || show.hidden) return;
+        show.classList.remove("revelado");
         show.hidden = true;
         document.body.style.overflow = "";
         if (window.detenerNarracion) window.detenerNarracion();
