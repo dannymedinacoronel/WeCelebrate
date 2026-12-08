@@ -482,7 +482,15 @@
          visibles y solo se atenúan; nunca se vacía la caja de golpe. */
       .sp-resultados { transition: opacity .15s ease; }
       .sp-resultados[aria-busy="true"] { opacity: .55; }
-      .sp-cover { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; flex: none; background: #111; }
+      .sp-cover { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: none; background: #111; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+      /* Resultados con ganas de tocar: entran con un fundido suave
+         escalonado y responden al dedo con un pequeño salto. */
+      .sp-resultado { animation: spEntrar .35s cubic-bezier(.22,1,.36,1) both; transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+      .sp-resultados .sp-resultado:nth-child(2) { animation-delay: .04s; } .sp-resultados .sp-resultado:nth-child(3) { animation-delay: .08s; } .sp-resultados .sp-resultado:nth-child(4) { animation-delay: .12s; } .sp-resultados .sp-resultado:nth-child(5) { animation-delay: .16s; }
+      .sp-resultado:hover { transform: translateY(-2px); border-color: #1db954; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+      .sp-resultado:active { transform: scale(.98); }
+      @keyframes spEntrar { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+      @media (prefers-reduced-motion: reduce) { .sp-resultado { animation: none !important; } }
       .sp-cover-vacio { display: grid; place-items: center; font-size: 1.4rem; color: #fff; background: #1db954; }
       .sp-res-texto { min-width: 0; text-align: left; flex: 1; }
       .sp-res-titulo { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -499,6 +507,11 @@
       .sp-elegida { margin-top: 12px; }
       .sp-elegida:empty { display: none; }
       .sp-elegida iframe { width: 100%; border: 0; border-radius: 14px; display: block; }
+      /* Vista previa de iTunes (30 s) cuando la canción se eligió sin
+         iniciar sesión: suena en la tarjeta sin login de nadie. */
+      .sp-elegida audio.sp-preview { width: 100%; margin-top: 4px; }
+      .spotify-slot audio.sp-preview { width: 100%; margin-top: 8px; }
+      .spotify-slot .sp-preview-link { display: inline-block; margin-top: 8px; font-weight: 800; color: #fff8ec; }
       .sp-elegida-titulo { font-weight: 800; margin: 0 0 8px; font-size: .9rem; }
       /* ---------- Giro 3D y cine ---------- */
       .tarjeta.girando { animation: giroSuave 9s ease-in-out infinite; }
@@ -931,8 +944,8 @@
             </div>
             <div class="spotify-box">
               <p class="sp-titulo"><svg width="22" height="22" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1db954"/><path d="M7 9.6c3.2-.9 6.6-.5 9.4 1M7.3 12.6c2.7-.7 5.5-.3 7.9 1M7.6 15.4c2.2-.5 4.4-.2 6.3.9" stroke="#062b16" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><span data-i18n3="spotifyTitulo">Tu música de Spotify</span></p>
-              <p class="ayuda" style="margin:0" data-i18n3="spotifyAyuda">Pulsa «Conectar mi Spotify», entra con tu cuenta y busca la canción. También puedes pegar un enlace. La música elegida viaja dentro del enlace de la tarjeta.</p>
-              <p class="ayuda" style="margin:6px 0 0" data-i18n3="spotifyNotaApi">No tienes que configurar nada: la conexión ya viene lista. Solo entra con tu cuenta de Spotify y busca.</p>
+              <p class="ayuda" style="margin:0" data-i18n3="spotifyAyuda">Busca una canción sin iniciar sesión: escribe y verás los resultados con su portada. Solo las playlists necesitan tu cuenta de Spotify. La música elegida viaja dentro del enlace de la tarjeta.</p>
+              <p class="ayuda" style="margin:6px 0 0" data-i18n3="spotifyNotaApi">No tienes que configurar nada para buscar. Para tus playlists, pulsa «Conectar mi Spotify» e inicia sesión con tu cuenta.</p>
               <div class="sp-acciones" style="margin:10px 0 4px">
                 <button type="button" class="btn btn-spotify" id="btn-spotify-conectar" style="min-height:46px; padding:10px 16px;" data-i18n3="conectarSpotify">Conectar mi Spotify</button>
                 <button type="button" class="btn btn-fantasma" id="btn-spotify-mio" style="min-height:46px; padding:10px 16px;" data-i18n3="elegirMio">Elegir de mi Spotify</button>
@@ -945,7 +958,7 @@
                 <button type="button" class="sp-filtro" data-filtro="track" aria-pressed="false" data-i18n3="spotifyFiltroCanciones">Canciones</button>
                 <button type="button" class="sp-filtro" data-filtro="playlist" aria-pressed="false" data-i18n3="spotifyFiltroListas">Mis playlists</button>
               </div>
-              <p class="ayuda" style="margin:4px 0 0" data-i18n3="spotifyFiltroAyuda">Con «Canciones» buscas una canción en concreto por nombre o artista. Con «Mis playlists» buscas dentro de tus playlists y, al tocar una, ves sus canciones para elegir una.</p>
+              <p class="ayuda" style="margin:4px 0 0" data-i18n3="spotifyFiltroAyuda">Con «Canciones» buscas una canción en concreto por nombre o artista, sin iniciar sesión. Con «Mis playlists» necesitas tu cuenta de Spotify: al tocar una playlist, ves sus canciones para elegir una.</p>
               <div class="sp-buscar">
                 <input class="txt" id="in-spotify-buscar" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Nombre de la canción o del artista…" />
                 <button type="button" class="btn btn-spotify" id="btn-spotify-buscar" style="min-height:46px; padding:10px 16px;" data-i18n3="spotifyBuscarBtn">Buscar</button>
@@ -1881,12 +1894,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var T3 = {
     es: { modelos: "Modelos listos en 1 clic", modelosAyuda: "Cada modelo trae sus flores, colores, luz, efecto y música. Después puedes cambiar lo que quieras.",
       melodia: "Melodía incluida", efectosExtra: "Efectos extra (se pueden combinar)",
-      spotifyTitulo: "Tu música de Spotify", spotifyAyuda: "Pulsa «Conectar mi Spotify», entra con tu cuenta y busca la canción. También puedes pegar un enlace. La música elegida viaja dentro del enlace de la tarjeta.",
-      spotifyNotaApi: "No tienes que configurar nada: la conexión ya viene lista. Solo pulsa «Conectar mi Spotify», entra con tu cuenta y busca la canción.",
+      spotifyTitulo: "Tu música de Spotify", spotifyAyuda: "Busca una canción sin iniciar sesión: escribe y verás los resultados con su portada. Solo las playlists necesitan tu cuenta de Spotify. La música elegida viaja dentro del enlace de la tarjeta.",
+      spotifyNotaApi: "No tienes que configurar nada para buscar. Para tus playlists, pulsa «Conectar mi Spotify» e inicia sesión con tu cuenta.",
       spotifyBuscar: "Buscar una canción", spotifyBuscarPh: "Nombre de la canción o del artista…", spotifyBuscarBtn: "Buscar",
       spotifyEscribe: "Escribe y los resultados aparecerán solos mientras escribes, sin pulsar nada.",
-      spotifyBuscando: "Buscando en Spotify…", spotifySinResultados: "No encontré nada con ese nombre en Spotify. Prueba con otro título o artista.",
-      spotifyConectarParaBuscar: "Para buscar desde tu cuenta, pulsa «Conectar mi Spotify» e inicia sesión; la búsqueda se lanza sola al volver.",
+      spotifyBuscando: "Buscando en Spotify…", spotifySinResultados: "No encontré nada con ese nombre. Prueba con otro título o artista.", spotifySinLogin: "Busca sin iniciar sesión: escribe el nombre de la canción o del artista y verás los resultados con su portada.", spotifyListasLogin: "Para ver tus playlists, conecta tu cuenta de Spotify.", spotifyPreviewNota: "Vista previa de 30 segundos. En Spotify la escucharás entera.", spotifyItunesLimite: "Apple pide esperar un poco (demasiadas búsquedas). Espera unos segundos y vuelve a buscar.", spotifyVerListas: "Ver mis playlists (iniciar sesión)",
+      spotifyConectarParaBuscar: "Para ver tus playlists, pulsa «Conectar mi Spotify» e inicia sesión; la búsqueda se lanza sola al volver.",
       spotifyVolviendo: "Volviendo de Spotify… tu tarjeta está aquí, ya puedes buscar la canción.",
       spotifySinBorrador: "Volví de Spotify, pero el navegador borró tu tarjeta al cambiar de app: tendrás que volver a escribir la dedicatoria. La ocasión y la música las puedes elegir de nuevo aquí, en el paso 4.",
       spotifySesionCaducada: "Tu sesión de Spotify caducó. Pulsa «Conectar Spotify» otra vez.",
@@ -1897,7 +1910,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifyElegida: "Música elegida", spotifyAbrir: "Abrir en Spotify", spotifyQuitar: "Quitar",
       spotifyTusListas: "Tus playlists", spotifyTusCanciones: "Tus canciones", spotifyCancion: "Canción", spotifyLista: "Playlist",
       spotifyFiltroTodo: "Todo", spotifyFiltroCanciones: "Canciones", spotifyFiltroListas: "Mis playlists",
-      spotifyFiltroAyuda: "Con «Canciones» buscas una canción en concreto por nombre o artista. Con «Mis playlists» buscas dentro de tus playlists y, al tocar una, ves sus canciones para elegir una.",
+      spotifyFiltroAyuda: "Con «Canciones» buscas una canción en concreto por nombre o artista, sin iniciar sesión. Con «Mis playlists» necesitas tu cuenta de Spotify: al tocar una playlist, ves sus canciones para elegir una.",
       spotifyCancionesSeccion: "Canciones", spotifyListasSeccion: "Playlists", spotifyEnTusListas: "En tus playlists",
       spotifyVerCanciones: "Ver canciones", spotifyElegirLista: "Usar toda la playlist", spotifyVolverListas: "← Volver",
       spotifyCanciones: "canciones", spotifyBuscandoEnListas: "Buscando en tus playlists…",
@@ -1915,9 +1928,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifyComo: "La conexión ya viene lista",
       spotifyPasos: "La conexión ya viene lista con el Client ID de WeCelebrate: no necesitas crear ninguna app en Spotify Developer.",
       spotifyFaltaId: "No se pudo conectar con Spotify. Vuelve a intentarlo pulsando «Conectar mi Spotify». Mientras tanto, pegar un enlace o las playlists populares funcionan sin conectar nada.",
-      spotifyPrimeroConectar: "Primero pulsa «Conectar Spotify» e inicia sesión; después podrás buscar y elegir de tu cuenta.",
+      spotifyPrimeroConectar: "Para tus playlists, primero pulsa «Conectar mi Spotify» e inicia sesión. Las canciones se buscan sin iniciar sesión.",
       spotifyOk: "Música de Spotify lista: viajará dentro del enlace de la tarjeta.", spotifyMal: "Ese enlace no parece de Spotify. Copia el enlace desde «Compartir» en Spotify.",
-      spotifySinConexion: "Para buscar desde tu cuenta, pulsa «Conectar mi Spotify» e inicia sesión. Mientras tanto: busca el tema en Spotify, toca «Compartir» y pega aquí el enlace — funciona igual.",
+      spotifySinConexion: "Para ver tus playlists, pulsa «Conectar mi Spotify» e inicia sesión. Las canciones se pueden buscar sin iniciar sesión.",
       spotifyConectado: "Spotify conectado. Busca una canción arriba o elige una de tus playlists y canciones:", spotifyElige: "Busca una canción arriba, o elige una música de las listas o pega un enlace.",
       atras: "← Atrás", siguiente: "Siguiente →", compartirPaso: "Compartir", ejemplo: "Rellenar un ejemplo en 1 clic",
       personalizarMas: "Personalizar más", filtrarPor: "Filtrar por categoría y mes", spotifyAvanzado: "Opción avanzada: Client ID de Spotify", vozAvanzada: "Voz profesional (opcional)",
@@ -1931,12 +1944,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       tourVoz: "Un ramo creado solo para ti. Recorre cada flor despacio: sus pétalos, su luz, su rocío…" },
     en: { modelos: "Ready-made looks, 1 click", modelosAyuda: "Each look brings its flowers, colours, light, effect and music. You can change anything afterwards.",
       melodia: "Built-in melody", efectosExtra: "Extra effects (mix & match)",
-      spotifyTitulo: "Your Spotify music", spotifyAyuda: "Press “Connect Spotify”, log in with your account and search for the song. You can also paste a link. The chosen music travels inside the card link.",
-      spotifyNotaApi: "Nothing to set up: the connection is ready. Just press “Connect Spotify”, log in with your account and search for the song.",
+      spotifyTitulo: "Your Spotify music", spotifyAyuda: "Search a song without logging in: type and you'll see results with their cover. Only playlists need your Spotify account. The chosen music travels inside the card link.",
+      spotifyNotaApi: "Nothing to set up to search. For your playlists, press “Connect Spotify” and log in with your account.",
       spotifyBuscar: "Search a song", spotifyBuscarPh: "Song or artist name…", spotifyBuscarBtn: "Search",
       spotifyEscribe: "Type and results will appear live as you type — no need to press anything.",
-      spotifyBuscando: "Searching Spotify…", spotifySinResultados: "Nothing found on Spotify with that name. Try another title or artist.",
-      spotifyConectarParaBuscar: "To search from your account, press “Connect Spotify” and log in; your search will run by itself when you come back.",
+      spotifyBuscando: "Searching Spotify…", spotifySinResultados: "Nothing found with that name. Try another title or artist.", spotifySinLogin: "Search without logging in: type the song or artist name and you'll see results with their cover.", spotifyListasLogin: "To see your playlists, connect your Spotify account.", spotifyPreviewNota: "30-second preview. On Spotify you'll hear it in full.", spotifyItunesLimite: "Apple asks you to wait a bit (too many searches). Wait a few seconds and search again.", spotifyVerListas: "See my playlists (log in)",
+      spotifyConectarParaBuscar: "To see your playlists, press “Connect Spotify” and log in; your search will run by itself when you come back.",
       spotifyVolviendo: "Back from Spotify… your card is here, you can search for the song now.",
       spotifySinBorrador: "I came back from Spotify, but the browser cleared your card when switching apps: you'll need to write the dedication again. You can pick the occasion and music again here, in step 4.",
       spotifySesionCaducada: "Your Spotify session expired. Press “Connect Spotify” again.",
@@ -1947,7 +1960,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifyElegida: "Chosen music", spotifyAbrir: "Open in Spotify", spotifyQuitar: "Remove",
       spotifyTusListas: "Your playlists", spotifyTusCanciones: "Your songs", spotifyCancion: "Song", spotifyLista: "Playlist",
       spotifyFiltroTodo: "All", spotifyFiltroCanciones: "Songs", spotifyFiltroListas: "My playlists",
-      spotifyFiltroAyuda: "With “Songs” you search for one specific song by name or artist. With “My playlists” you search inside your playlists and, when you tap one, you see its songs to pick one.",
+      spotifyFiltroAyuda: "With “Songs” you search for one specific song by name or artist, without logging in. With “My playlists” you need your Spotify account: when you tap a playlist, you see its songs to pick one.",
       spotifyCancionesSeccion: "Songs", spotifyListasSeccion: "Playlists", spotifyEnTusListas: "In your playlists",
       spotifyVerCanciones: "See songs", spotifyElegirLista: "Use the whole playlist", spotifyVolverListas: "← Back",
       spotifyCanciones: "tracks", spotifyBuscandoEnListas: "Searching your playlists…",
@@ -1965,9 +1978,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       spotifyComo: "The connection is already ready",
       spotifyPasos: "The connection is already ready with the WeCelebrate Client ID: you do not need to create any app in Spotify Developer.",
       spotifyFaltaId: "Spotify could not be connected. Try again by pressing “Connect Spotify”. Meanwhile, pasting a link or the popular playlists work with no connection at all.",
-      spotifyPrimeroConectar: "First press “Connect Spotify” and log in; then you can search and pick from your account.",
+      spotifyPrimeroConectar: "For your playlists, first press “Connect Spotify” and log in. Songs can be searched without logging in.",
       spotifyOk: "Spotify music ready: it will travel inside the card link.", spotifyMal: "That link doesn't look like Spotify. Copy the link from “Share” in Spotify.",
-      spotifySinConexion: "To search from your account, press “Connect Spotify” and log in. Meanwhile: find the track in Spotify, tap “Share” and paste the link here — it works the same.",
+      spotifySinConexion: "To see your playlists, press “Connect Spotify” and log in. Songs can be searched without logging in.",
       spotifyConectado: "Spotify connected. Search a song above or pick one of your playlists and songs:", spotifyElige: "Search a song above, or pick music from the lists or paste a link.",
       atras: "← Back", siguiente: "Next →", compartirPaso: "Share", ejemplo: "Fill an example in 1 click",
       personalizarMas: "Customise more", filtrarPor: "Filter by category and month", spotifyAvanzado: "Advanced option: Spotify Client ID", vozAvanzada: "Professional voice (optional)",
@@ -2206,7 +2219,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         efecto: EFECTO_N[d.efecto] ? d.efecto : "nieve", musica: d.musica !== false,
         melodia: MELODIA_N[d.melodia] ? d.melodia : (OCAS[d.ocasion] ? OCAS[d.ocasion].mel : "romantica"),
         fuente: d.fuente === "spotify" ? "spotify" : "melodia",
-        spotify: (d.spotify && /^(track|album|playlist|episode|show)$/.test(d.spotify.tipo || "") && /^[A-Za-z0-9]{10,30}$/.test(d.spotify.id || "")) ? { tipo: d.spotify.tipo, id: d.spotify.id, titulo: String(d.spotify.titulo || "").slice(0, 80) } : null,
+        spotify: (d.spotify && /^(track|album|playlist|episode|show)$/.test(d.spotify.tipo || "") && (/^[A-Za-z0-9]{10,30}$/.test(d.spotify.id || "") || (d.spotify.origen === "itunes" && d.spotify.tipo === "track" && /^https:\/\//.test(d.spotify.preview || "")))) ? { tipo: d.spotify.tipo, id: d.spotify.id || "", titulo: String(d.spotify.titulo || "").slice(0, 80), preview: /^https:\/\//.test(d.spotify.preview || "") ? String(d.spotify.preview).slice(0, 500) : "", img: /^https:\/\//.test(d.spotify.img || "") ? String(d.spotify.img).slice(0, 500) : "", isrc: /^[A-Z0-9]{12}$/.test(d.spotify.isrc || "") ? d.spotify.isrc : "", origen: d.spotify.origen === "itunes" ? "itunes" : "spotify" } : null,
         modelo: MODELOS[d.modelo] ? d.modelo : "",
         fondo: FONDOS[d.fondo] ? d.fondo : "",
         voz: ["romantica", "calida", "elegante"].indexOf(d.voz) >= 0 ? d.voz : "",
@@ -2258,11 +2271,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function pintarMusica(raiz, d) {
       var slot = raiz.querySelector(".spotify-slot");
       if (slot) {
-        var clave = d.spotify && d.fuente === "spotify" && d.musica ? d.spotify.tipo + "/" + d.spotify.id : "";
+        /* Con ID de Spotify: reproductor de Spotify. Sin ID (canción de
+           iTunes, sin sesión): vista previa de 30 s + enlace a la
+           búsqueda de Spotify, para que la tarjeta suene sin login. */
+        var clave = d.spotify && d.fuente === "spotify" && d.musica ? (d.spotify.id ? d.spotify.tipo + "/" + d.spotify.id : "itunes:" + (d.spotify.preview || d.spotify.titulo || "")) : "";
         slot.classList.toggle("sp-vivo", !!clave);
         if (slot.dataset.k !== clave) {
           slot.dataset.k = clave;
-          slot.innerHTML = clave ? '<iframe title="Spotify" src="' + spotifyEmbedURL(d.spotify) + '" height="' + (d.spotify.tipo === "track" || d.spotify.tipo === "episode" ? 152 : 352) + '" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>' : "";
+          slot.innerHTML = "";
+          if (d.spotify && d.spotify.id) {
+            slot.innerHTML = '<iframe title="Spotify" src="' + spotifyEmbedURL(d.spotify) + '" height="' + (d.spotify.tipo === "track" || d.spotify.tipo === "episode" ? 152 : 352) + '" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+          } else if (d.spotify && d.spotify.preview) {
+            var au = document.createElement("audio"); au.className = "sp-preview"; au.controls = true; au.preload = "none"; au.src = d.spotify.preview; slot.appendChild(au);
+            var lk = document.createElement("a"); lk.className = "sp-preview-link"; lk.href = "https://open.spotify.com/search/" + encodeURIComponent(String(d.spotify.titulo || "").replace(/ — /g, " ")); lk.target = "_blank"; lk.rel = "noopener"; lk.textContent = t("spotifyAbrir"); slot.appendChild(lk);
+          }
         }
       }
       var info = raiz.querySelector(".esc-musica-info");
@@ -4636,7 +4658,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
          pestaña (spToken): al cerrar o recargar hay que volver a conectar.
          Nunca se guarda en el enlace de la tarjeta ni se envía a ningún
          servidor nuestro. La música elegida viaja en el enlace (?c=).
-       - Sin conectar, también funciona: pegar un enlace + las populares.
+       - Sin conectar, TAMBIÉN se buscan canciones: la búsqueda usa la
+         iTunes Search API (pública, sin clave, CORS abierto), con portada
+         y vista previa de 30 s. Solo las playlists necesitan iniciar
+         sesión en Spotify. Al elegir una canción sin sesión, la tarjeta
+         suena con la vista previa y enlaza con la búsqueda de Spotify;
+         si hay sesión, se resuelve su ID de Spotify por título y artista.
        - Redirect URI registrada en la app de Spotify de WeCelebrate (exacta):
          https://dannymedinacoronel.github.io/WeCelebrate/ */
     var SPOTIFY_REDIRECT_URI = "https://dannymedinacoronel.github.io/WeCelebrate/";
@@ -4742,12 +4769,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       su.textContent = subTxt; tx.appendChild(su);
       b.appendChild(tx);
       b.addEventListener("click", function () {
-        if (r.img) { try { (window.__spPortadas = window.__spPortadas || {})[r.id] = r.img; } catch (e) {} }
+        if (r.img && r.id) { try { (window.__spPortadas = window.__spPortadas || {})[r.id] = r.img; } catch (e) {} }
         /* Una playlist NO se elige entera al tocarla: se abre y se ven sus
            canciones para elegir una en concreto. La playlist entera se
            elige desde dentro, con «Usar toda la playlist». */
         if (r.tipo === "playlist") spAbrirPlaylist(r);
-        else fijarSpotify({ tipo: r.tipo, id: r.id }, r.titulo + (r.sub ? " — " + r.sub : ""));
+        else fijarSpotify({ tipo: r.tipo, id: r.id }, r.titulo + (r.sub ? " — " + r.sub : ""), { preview: r.preview || "", img: r.img || "", isrc: r.isrc || "", origen: r.origen || "spotify" });
       });
       caja.appendChild(b);
     }
@@ -4806,6 +4833,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-filtro") === f ? "true" : "false");
       var q = $("in-spotify-buscar") ? $("in-spotify-buscar").value : "";
       if (q && q.trim().length >= 2) spBuscarSpotify(q);
+      else if (f === "playlist" && !spToken) spPedirLoginListas("");
       else if (f === "playlist" && spToken) cargarMiSpotify();
       else if (f === "track" && spToken) cargarMiSpotify();
     }
@@ -4816,7 +4844,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       caja.style.display = "";
       caja.innerHTML = "";
       var viva = document.createElement("div"); viva.className = "sp-elegida-viva";
-      var port = (window.__spPortadas && window.__spPortadas[sp.id]) || "";
+      var port = sp.img || (window.__spPortadas && window.__spPortadas[sp.id]) || "";
       if (port) { var im = document.createElement("img"); im.className = "sp-portada-viva"; im.src = port; im.alt = ""; im.loading = "lazy"; viva.appendChild(im); }
       else { var disco = document.createElement("span"); disco.className = "sp-disco"; disco.textContent = "♪"; disco.setAttribute("aria-hidden", "true"); viva.appendChild(disco); }
       var texto = document.createElement("div"); texto.className = "sp-elegida-texto";
@@ -4826,9 +4854,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var eq = document.createElement("div"); eq.className = "sp-eq"; eq.setAttribute("aria-hidden", "true");
       for (var k = 0; k < 5; k++) eq.appendChild(document.createElement("i"));
       texto.appendChild(eq); viva.appendChild(texto); caja.appendChild(viva);
-      var ifr = document.createElement("iframe"); ifr.title = "Spotify"; ifr.src = spotifyEmbedURL(sp); ifr.height = (sp.tipo === "track" || sp.tipo === "episode") ? 152 : 352; ifr.setAttribute("allow", "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"); ifr.loading = "lazy"; caja.appendChild(ifr);
+      if (sp.id) {
+        var ifr = document.createElement("iframe"); ifr.title = "Spotify"; ifr.src = spotifyEmbedURL(sp); ifr.height = (sp.tipo === "track" || sp.tipo === "episode") ? 152 : 352; ifr.setAttribute("allow", "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"); ifr.loading = "lazy"; caja.appendChild(ifr);
+      } else if (sp.preview) {
+        var nota = document.createElement("p"); nota.className = "ayuda"; nota.style.margin = "0 0 8px"; nota.textContent = t("spotifyPreviewNota"); caja.appendChild(nota);
+        var au = document.createElement("audio"); au.className = "sp-preview"; au.controls = true; au.preload = "none"; au.src = sp.preview; caja.appendChild(au);
+      }
       var fila = document.createElement("div"); fila.className = "sp-acciones";
-      var a = document.createElement("a"); a.className = "chip"; a.href = "https://open.spotify.com/" + sp.tipo + "/" + sp.id; a.target = "_blank"; a.rel = "noopener"; a.textContent = t("spotifyAbrir"); fila.appendChild(a);
+      var a = document.createElement("a"); a.className = "chip"; a.href = sp.id ? "https://open.spotify.com/" + sp.tipo + "/" + sp.id : "https://open.spotify.com/search/" + encodeURIComponent(String(sp.titulo || "").replace(/ — /g, " ")); a.target = "_blank"; a.rel = "noopener"; a.textContent = t("spotifyAbrir"); fila.appendChild(a);
       var q = document.createElement("button"); q.type = "button"; q.className = "chip"; q.textContent = t("spotifyQuitar"); q.addEventListener("click", spQuitarSpotify); fila.appendChild(q);
       caja.appendChild(fila);
     }
@@ -4837,12 +4870,42 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var inp = $("in-spotify"); if (inp) inp.value = "";
       pintarSpotifyElegida(); construirMelodias(); pintarCatalogoSpotify(); refrescar();
     }
-    function fijarSpotify(sp, titulo) {
-      estado.spotify = { tipo: sp.tipo, id: sp.id, titulo: titulo || "" };
+    function fijarSpotify(sp, titulo, extra) {
+      extra = extra || {};
+      estado.spotify = { tipo: sp.tipo, id: sp.id || "", titulo: titulo || "", preview: extra.preview || "", img: extra.img || "", isrc: extra.isrc || "", origen: extra.origen || "spotify" };
       estado.fuente = "spotify"; estado.musica = true;
       $("sw-musica").setAttribute("aria-checked", "true");
       $("spotify-estado").textContent = t("spotifyOk");
       construirMelodias(); pintarCatalogoSpotify(); refrescar();
+      /* Canción de iTunes (sin sesión): suena la vista previa de 30 s y
+         enlaza con la búsqueda de Spotify. Si hay sesión, se intenta
+         resolver su ID de Spotify (por título+artista, y por ISRC si
+         algún día viene en la respuesta) para que la tarjeta use el
+         reproductor de Spotify. */
+      if (!sp.id && extra.origen === "itunes") spResolverSpotify(titulo, extra);
+    }
+    /* Resolver el ID de Spotify de una canción encontrada en iTunes.
+       Solo con sesión: la API de Spotify sin token devuelve 401. Se
+       actualiza solo si la tarjeta sigue teniendo esa misma canción. */
+    function spResolverSpotify(tituloCompleto, extra) {
+      if (!spToken || !extra) return;
+      var partes = String(tituloCompleto || "").split(" — ");
+      var nombre = partes[0] || "", artista = partes.slice(1).join(" ") || "";
+      function intentar(q, siguiente) {
+        spFetchSpotify("https://api.spotify.com/v1/search?q=" + encodeURIComponent(q) + "&type=track&limit=3", function (j) {
+          var tr = (j && j.tracks && j.tracks.items) ? j.tracks.items.filter(function (it) { return it && it.id; }) : [];
+          if (!estado.spotify || estado.spotify.preview !== extra.preview || estado.spotify.id) return;
+          var elegido = tr.length ? tr[0] : null;
+          for (var i = 0; i < tr.length; i++) { if (spNormalizar(tr[i].name) === spNormalizar(nombre)) { elegido = tr[i]; break; } }
+          if (elegido) {
+            estado.spotify.id = elegido.id; estado.spotify.origen = "spotify";
+            try { (window.__spPortadas = window.__spPortadas || {})[elegido.id] = spImg(elegido.album && elegido.album.images) || estado.spotify.img; } catch (e) {}
+            pintarSpotifyElegida(); construirMelodias(); pintarCatalogoSpotify(); refrescar();
+          } else if (siguiente) siguiente();
+        });
+      }
+      if (extra.isrc) intentar("isrc:" + extra.isrc, function () { if (nombre) intentar("track:" + nombre + (artista ? " artist:" + artista : "")); });
+      else if (nombre) intentar("track:" + nombre + (artista ? " artist:" + artista : ""));
     }
     function pintarCatalogoSpotify() {
       var cont = $("spotify-catalogo"); if (!cont) return; cont.innerHTML = "";
@@ -4996,6 +5059,67 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (nuevo) { while (nuevo.firstChild) caja.appendChild(nuevo.firstChild); }
       caja.setAttribute("aria-busy", "false");
     }
+    /* Pedir login SOLO para playlists: botón explícito, sin navegar solo. */
+    function spPedirLoginListas(q) {
+      var caja = $("spotify-busqueda"); if (caja) { caja.innerHTML = ""; caja.setAttribute("aria-busy", "false"); }
+      $("spotify-estado").textContent = t("spotifyListasLogin");
+      if (!caja) return;
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t("spotifyVerListas");
+      b.addEventListener("click", function () { spIniciarConexion(q); });
+      caja.appendChild(b);
+    }
+    /* Búsqueda SIN iniciar sesión: iTunes Search API, pública, sin clave
+       y con CORS abierto (Access-Control-Allow-Origin: *), verificada en
+       vivo con curl y Node: devuelve título, artista, portada y vista
+       previa de 30 s (NO devuelve ISRC: la resolución a Spotify se hace
+       por título+artista). Límite de Apple: ~20 peticiones/minuto por IP
+       (por eso el debounce de 450 ms y la caché por consulta). La
+       búsqueda de Spotify sin token NO existe (su API devuelve 401), así
+       que el ID de Spotify se resuelve después, solo si hay sesión. */
+    var spItunesCache = {};
+    function spItunesLocale() {
+      if (idioma === "fr") return "FR"; if (idioma === "pt") return "PT"; if (idioma === "it") return "IT"; if (idioma === "en") return "US"; return "ES";
+    }
+    function spBuscarItunes(q, seq) {
+      var caja = $("spotify-busqueda");
+      function vigente() { return seq === spBusquedaSeq; }
+      var claveCache = spNormalizar(q);
+      if (spItunesCache[claveCache]) { spPintarItunes(spItunesCache[claveCache], q, seq); return; }
+      var url = "https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&media=music&entity=song&limit=10&country=" + spItunesLocale();
+      fetch(url).then(function (r) {
+        if (r.status === 429) { var e = new Error("limite"); e.limite = true; throw e; }
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }).then(function (j) {
+        if (!vigente()) return;
+        var items = ((j && j.results) || []).filter(function (it) { return it && it.trackName; }).map(function (it) {
+          var img = it.artworkUrl100 ? String(it.artworkUrl100).replace("100x100bb.jpg", "600x600bb.jpg") : "";
+          return { tipo: "track", id: "", titulo: it.trackName || "", sub: it.artistName || "", img: img, preview: it.previewUrl || "", isrc: it.isrc || "", origen: "itunes", album: it.collectionName || "" };
+        });
+        spItunesCache[claveCache] = items;
+        spPintarItunes(items, q, seq);
+      }).catch(function (err) {
+        if (!vigente()) return;
+        if (caja) caja.setAttribute("aria-busy", "false");
+        $("spotify-estado").textContent = (err && err.limite) ? t("spotifyItunesLimite") : t("spotifyErrorRed");
+      });
+    }
+    function spPintarItunes(items, q, seq) {
+      var caja = $("spotify-busqueda"); if (!caja) return;
+      if (seq !== spBusquedaSeq) return;
+      caja.setAttribute("aria-busy", "false");
+      if (!items.length) { spIntercambiarResultados(null); $("spotify-estado").textContent = t("spotifySinResultados"); return; }
+      $("spotify-estado").textContent = "";
+      var frag = document.createElement("div");
+      spSeccion(frag, t("spotifyCancionesSeccion"));
+      items.forEach(function (it) { spAnadirResultado(frag, it); });
+      if (spFiltro === "todo") {
+        var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t("spotifyVerListas");
+        b.addEventListener("click", function () { spIniciarConexion(q); });
+        frag.appendChild(b);
+      }
+      spIntercambiarResultados(frag);
+    }
     function spBuscarSpotify(q) {
       q = (q || "").trim();
       var caja = $("spotify-busqueda");
@@ -5005,17 +5129,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       /* Una búsqueda nueva cierra la playlist abierta: si no, el botón
          «Volver» de la playlist relanzaría la búsqueda vieja. */
       spPlaylistAbierta = null;
-      if (!spToken) {
-        if (spClientId()) $("spotify-estado").textContent = t("spotifyConectarParaBuscar");
-        else { $("spotify-estado").textContent = t("spotifyFaltaId"); spAvisarFaltaId(); }
-        return;
-      }
       var seq = ++spBusquedaSeq;
       if (caja) caja.setAttribute("aria-busy", "true");
       $("spotify-estado").textContent = spFiltro === "playlist" ? t("spotifyBuscandoEnListas") : t("spotifyBuscando");
       function esVigente() { return seq === spBusquedaSeq; }
       function finCarga() { if (caja && esVigente()) caja.setAttribute("aria-busy", "false"); }
-      /* Filtro «Mis playlists»: tus playlists filtradas por nombre + las de Spotify. */
+      /* «Mis playlists» SÍ necesita iniciar sesión: se pide con un botón,
+         sin navegar solo. Las canciones se buscan sin sesión (iTunes). */
+      if (spFiltro === "playlist" && !spToken) { spPedirLoginListas(q); return; }
       if (spFiltro === "playlist") {
         spCargarMisListas(function (mias) {
           if (!esVigente()) return;
@@ -5035,6 +5156,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
         return;
       }
+      /* Sin sesión, canciones por iTunes (pública, sin clave). Con sesión,
+         por la API de Spotify, como antes. */
+      if (!spToken) { spBuscarItunes(q, seq); return; }
       var tipo = spFiltro === "track" ? "track" : "track,playlist";
       spFetchSpotify("https://api.spotify.com/v1/search?q=" + encodeURIComponent(q) + "&type=" + tipo + "&limit=10", function (j) {
         if (!esVigente()) return;
@@ -5066,15 +5190,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $("btn-spotify-buscar").addEventListener("click", function () { if (spBusquedaTimer) { clearTimeout(spBusquedaTimer); spBusquedaTimer = null; } spBuscarSpotify($("in-spotify-buscar").value); });
     $("in-spotify-buscar").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (spBusquedaTimer) { clearTimeout(spBusquedaTimer); spBusquedaTimer = null; } spBuscarSpotify(this.value); } });
     /* Búsqueda en vivo: al escribir se busca sola a los 450 ms, sin Enter
-       y sin pulsar Buscar. Sin conexión no se navega a ningún sitio: solo
-       se avisa de que hay que conectar. Borrar la caja limpia los
-       resultados (también la × del teclado móvil, evento "search"). */
+       y sin pulsar Buscar. Sin sesión busca por iTunes, sin navegar a
+       ningún sitio. Borrar la caja limpia los resultados (también la ×
+       del teclado móvil, evento "search"). */
     $("in-spotify-buscar").addEventListener("input", function () {
       var v = this.value;
       if (spBusquedaTimer) { clearTimeout(spBusquedaTimer); spBusquedaTimer = null; }
       if (!v.trim()) { var caja = $("spotify-busqueda"); if (caja) { caja.innerHTML = ""; caja.setAttribute("aria-busy", "false"); } $("spotify-estado").textContent = ""; return; }
       if (v.trim().length < 2) return;
-      if (!spToken) { if (spClientId()) $("spotify-estado").textContent = t("spotifyConectarParaBuscar"); return; }
       spBusquedaTimer = setTimeout(function () { spBuscarSpotify(v); }, 450);
     });
     $("in-spotify-buscar").addEventListener("search", function () {
@@ -5115,10 +5238,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
       });
     }
+    /* «Elegir de mi Spotify» SÍ pide iniciar sesión: es el sitio donde el
+       usuario pide explícitamente sus cosas. */
     $("btn-spotify-mio").addEventListener("click", function () {
       if (spToken) cargarMiSpotify();
       else if (!spClientId()) spAvisarFaltaId();
-      else $("spotify-estado").textContent = t("spotifyPrimeroConectar");
+      else spIniciarConexion($("in-spotify-buscar") ? $("in-spotify-buscar").value : "");
     });
     $("btn-spotify-aplicar").addEventListener("click", function () {
       var sp = parseSpotify($("in-spotify").value);
