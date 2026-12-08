@@ -3130,6 +3130,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         geoB.setAttribute("position", new THREE.BufferAttribute(posB, 3));
         var matB = new THREE.PointsMaterial({ map: texB, size: 1.1, transparent: true, opacity: 0.55, depthWrite: false, sizeAttenuation: true });
         var bokeh = new THREE.Points(geoB, matB); scene.add(bokeh);
+        bokeh.userData.matB = matB; return bokeh;
         var halo = new THREE.Mesh(new THREE.PlaneGeometry(9, 7), new THREE.MeshBasicMaterial({ map: texB, transparent: true, opacity: 0.22, depthWrite: false }));
         halo.position.set(0, 2.6, -4.5); scene.add(halo);
       }
@@ -3164,6 +3165,66 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             s.userData = { v: 0.25 + aleat(i + 7) * 0.45, f: aleat(i + 11) * 6.28, base: e };
             grupo.add(s); arr.push(s);
           }
+          return arr;
+        }
+        /* ---------- Capas extra: cada animación combina varias capas ---------- */
+        var extras = [];
+        function capaPuntos(n, tex, color, tam, op) { return puntos(n, tex, color, tam, op); }
+        function humo(n, x, y, z, color) {
+          var arr = [];
+          for (var i = 0; i < n; i++) {
+            var m = new THREE.SpriteMaterial({ map: texSuave(), color: color || 0xd8d8d8, transparent: true, opacity: 0.10, depthWrite: false });
+            var sp = new THREE.Sprite(m);
+            sp.position.set(x + (aleat(i + 3) - 0.5) * 0.8, y + aleat(i + 40) * 1.2, z + (aleat(i + 80) - 0.5) * 0.8);
+            var e = 0.5 + aleat(i + 13) * 0.5; sp.scale.set(e, e, 1);
+            sp.userData = { f: aleat(i + 11) * 6.28, base: e, y0: sp.position.y };
+            grupo.add(sp); arr.push(sp);
+          }
+          extras.push(function (dt, t) { arr.forEach(function (sp) { sp.position.y += 0.16 * dt; var cyc = (sp.position.y - sp.userData.y0) / 2.2; if (cyc > 1) { sp.position.y = sp.userData.y0; cyc = 0; } var e2 = sp.userData.base * (1 + cyc * 1.6); sp.scale.set(e2, e2, 1); sp.material.opacity = 0.13 * (1 - cyc) + 0.02; sp.position.x += Math.sin(t * 0.5 + sp.userData.f) * 0.002; }); });
+          return arr;
+        }
+        function globos(n) {
+          var cols = [0xff5c8a, 0xf4c95d, 0x7fd4ff, 0x9ef0a0, 0xc3aef0];
+          var arr = [];
+          for (var i = 0; i < n; i++) {
+            var g = new THREE.Group();
+            var mat = new THREE.MeshPhysicalMaterial({ color: cols[i % cols.length], roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.15, envMapIntensity: 0.9 });
+            var cuerpo = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 18), mat); cuerpo.scale.set(1, 1.2, 1); cuerpo.castShadow = true; g.add(cuerpo);
+            var nudo = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.14, 8), mat); nudo.position.y = -0.45; nudo.rotation.x = Math.PI; g.add(nudo);
+            var hilo = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.9, 4), new THREE.MeshBasicMaterial({ color: 0xdddddd })); hilo.position.y = -0.95; g.add(hilo);
+            g.position.set((aleat(i + 3) - 0.5) * 7, 1.5 + aleat(i + 40) * 4, (aleat(i + 80) - 0.5) * 4);
+            g.userData = { f: aleat(i + 11) * 6.28, y0: g.position.y };
+            grupo.add(g); arr.push(g);
+          }
+          extras.push(function (dt, t) { arr.forEach(function (g) { g.position.y = g.userData.y0 + Math.sin(t * 0.7 + g.userData.f) * 0.45; g.position.x += Math.sin(t * 0.5 + g.userData.f) * 0.002; g.rotation.z = Math.sin(t * 0.6 + g.userData.f) * 0.08; }); });
+          return arr;
+        }
+        function serpentinas(n) {
+          var geoS = new THREE.PlaneGeometry(0.07, 0.42);
+          var mesh = new THREE.InstancedMesh(geoS, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), n);
+          var colsS = [0xff5c8a, 0xf4c95d, 0x7fd4ff, 0x9ef0a0, 0xff9d45, 0xc3aef0];
+          var dumS = new THREE.Object3D(), estS = [];
+          for (var i = 0; i < n; i++) { mesh.setColorAt(i, new THREE.Color(colsS[i % colsS.length])); estS.push({ x: (aleat(i + 3) - 0.5) * 9, y: aleat(i + 40) * 8, z: (aleat(i + 80) - 0.5) * 6, v: 0.35 + aleat(i + 7) * 0.4, rx: aleat(i + 11) * 3, rz: aleat(i + 13) * 3 }); }
+          mesh.instanceColor.needsUpdate = true; grupo.add(mesh);
+          extras.push(function (dt, t) { for (var i = 0; i < n; i++) { var e = estS[i]; e.y -= e.v * dt; e.rx += dt * 3.2; e.rz += dt * 2.2; if (e.y < 0) { e.y = 8; e.x = (aleat(i + 3 + Math.floor(t)) - 0.5) * 9; } dumS.position.set(e.x + Math.sin(t * 1.2 + i) * 0.4, e.y, e.z); dumS.rotation.set(e.rx, 0, e.rz); dumS.updateMatrix(); mesh.setMatrixAt(i, dumS.matrix); } mesh.instanceMatrix.needsUpdate = true; });
+          return mesh;
+        }
+        function luzRespira(color, intensidad, x, y, z) {
+          var luz = new THREE.PointLight(color, intensidad, 12, 1.7);
+          luz.position.set(x, y, z); grupo.add(luz);
+          extras.push(function (dt, t) { luz.intensity = intensidad * (0.75 + 0.25 * Math.sin(t * 1.6) + 0.12 * Math.sin(t * 3.7)); });
+          return luz;
+        }
+        function petalosCaen(n, claveColor) {
+          var arr = [];
+          for (var i = 0; i < n; i++) {
+            var m = new THREE.Mesh(geometriaPetalo(0.22, 0.3, 0.08, 0.06, i + 21), matPetalo(claveColor, 0.45));
+            m.position.set((aleat(i + 3) - 0.5) * 10, 1 + aleat(i + 40) * 6, (aleat(i + 80) - 0.5) * 8);
+            m.rotation.set(aleat(i) * 3, aleat(i + 5) * 3, aleat(i + 9) * 3);
+            m.userData = { v: 0.25 + aleat(i + 7) * 0.35, giro: 0.5 + aleat(i + 11) * 0.8, f: aleat(i + 13) * 6.28 };
+            grupo.add(m); arr.push(m);
+          }
+          extras.push(function (dt, t) { arr.forEach(function (m) { m.position.y -= m.userData.v * dt; m.position.x += Math.sin(t + m.userData.f) * 0.004; m.rotation.x += m.userData.giro * dt; m.rotation.y += m.userData.giro * 0.6 * dt; if (m.position.y < 0.2) m.position.y = 7; }); });
           return arr;
         }
         if (tipo === "nieve") {
@@ -3258,6 +3319,73 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           }
           actualizar = function (dt, t) { bb.forEach(function (m) { m.position.y += m.userData.v * dt; if (m.position.y > 7.5) m.position.y = 0.2; }); };
         }
+        /* ---------- Capas secundarias: cada ocasión combina 2-4 capas ---------- */
+        var movil = (typeof window !== "undefined" && window.innerWidth < 640);
+        function cant(n) { return movil ? Math.max(4, Math.round(n * 0.65)) : n; }
+        var actualizarBase = actualizar;
+        if (tipo === "nieve") {
+          var dNieve = capaPuntos(cant(26), texEstrella(), 0xffd76e, 0.30, 0.9);
+          humo(cant(6), -1.2, 1.6, 0.2, 0xcfcfcf);
+          luzRespira(0xffc98a, 5, 0, 3.2, 2.5);
+          extras.push(function (dt, t) { dNieve.pts.material.opacity = 0.55 + Math.sin(t * 2.4) * 0.35; });
+        } else if (tipo === "corazones") {
+          petalosCaen(cant(10), "rojo");
+          var dCor = capaPuntos(cant(30), texEstrella(), 0xffd76e, 0.26, 0.9);
+          luzRespira(0xff7d9c, 5, -1.6, 2.4, 2.0);
+          extras.push(function (dt, t) { dCor.pts.material.opacity = 0.6 + Math.sin(t * 2.0) * 0.3; });
+        } else if (tipo === "confeti") {
+          globos(cant(5));
+          serpentinas(cant(24));
+          var dConf = capaPuntos(cant(24), texEstrella(), 0xffffff, 0.22, 0.85);
+          extras.push(function (dt, t) { dConf.pts.material.opacity = 0.55 + Math.sin(t * 3.1) * 0.3; });
+        } else if (tipo === "petalos" || tipo === "petalos-blancos") {
+          var dPet = capaPuntos(cant(28), texSuave(), 0xffd76e, 0.16, 0.85);
+          var dPet2 = capaPuntos(cant(16), texEstrella(), 0xffffff, 0.24, 0.8);
+          extras.push(function (dt, t) { dPet.pts.material.opacity = 0.6 + Math.sin(t * 1.8) * 0.25; dPet2.pts.material.opacity = 0.5 + Math.abs(Math.sin(t * 2.6)) * 0.45; });
+        } else if (tipo === "fuegos") {
+          var dFue = capaPuntos(cant(26), texEstrella(), 0xffffff, 0.24, 0.9);
+          serpentinas(cant(16));
+          luzRespira(0xffd76e, 6, 0, 4.5, 1.5);
+          extras.push(function (dt, t) { dFue.pts.material.opacity = 0.5 + Math.abs(Math.sin(t * 2.2)) * 0.5; });
+        } else if (tipo === "diyas") {
+          humo(cant(5), 0, 1.4, 0, 0xd8d8d8);
+          var dDiy = capaPuntos(cant(30), texEstrella(), 0xffd76e, 0.28, 0.9);
+          luzRespira(0xffb45c, 6, 0, 2.0, 2.0);
+          extras.push(function (dt, t) { dDiy.pts.material.opacity = 0.6 + Math.sin(t * 2.0) * 0.3; });
+        } else if (tipo === "velas") {
+          humo(cant(6), 0, 2.0, -1.0, 0xd8d8d8);
+          var dVel = capaPuntos(cant(22), texEstrella(), 0xbfd4ff, 0.24, 0.85);
+          extras.push(function (dt, t) { dVel.pts.material.opacity = 0.5 + Math.sin(t * 2.4) * 0.35; });
+        } else if (tipo === "luna") {
+          var dLun = capaPuntos(cant(30), texEstrella(), 0xffe9b0, 0.20, 0.9);
+          var dLun2 = capaPuntos(cant(14), texEstrella(), 0x9fc4ff, 0.34, 0.9);
+          luzRespira(0xffe9b0, 4, -3.4, 5.0, -2.0);
+          extras.push(function (dt, t) { dLun.pts.material.opacity = 0.6 + Math.sin(t * 1.6) * 0.3; dLun2.pts.material.opacity = 0.5 + Math.abs(Math.sin(t * 2.8)) * 0.5; });
+        } else if (tipo === "murcielagos") {
+          humo(cant(8), 0, 0.5, -1.0, 0x8a8ab0);
+          var dMur = capaPuntos(cant(22), texEstrella(), 0xff9d45, 0.26, 0.9);
+          luzRespira(0xff7a2a, 5, 0, 3.0, 1.5);
+          extras.push(function (dt, t) { dMur.pts.material.opacity = 0.5 + Math.abs(Math.sin(t * 2.0)) * 0.5; });
+        } else if (tipo === "luciernagas") {
+          var dLuc = capaPuntos(cant(22), texSuave(), 0xc8f79a, 0.20, 0.9);
+          var dLuc2 = capaPuntos(cant(14), texEstrella(), 0x9ef0a0, 0.30, 0.85);
+          extras.push(function (dt, t) { dLuc.pts.material.opacity = 0.55 + Math.sin(t * 2.2) * 0.35; dLuc2.pts.material.opacity = 0.5 + Math.abs(Math.sin(t * 3.0)) * 0.5; });
+        } else if (tipo === "burbujas") {
+          var dBur = capaPuntos(cant(24), texEstrella(), 0xffffff, 0.24, 0.85);
+          petalosCaen(cant(6), "blanco");
+          extras.push(function (dt, t) { dBur.pts.material.opacity = 0.55 + Math.sin(t * 2.6) * 0.3; });
+        } else if (tipo === "destellos") {
+          var dDes = capaPuntos(cant(26), texSuave(), 0xff9ec4, 0.18, 0.85);
+          var dDes2 = capaPuntos(cant(16), texEstrella(), 0xffd76e, 0.30, 0.9);
+          extras.push(function (dt, t) { dDes.pts.material.opacity = 0.55 + Math.sin(t * 2.0) * 0.3; dDes2.pts.material.opacity = 0.5 + Math.abs(Math.sin(t * 2.8)) * 0.5; });
+        } else {
+          var dDef = capaPuntos(cant(24), texEstrella(), 0xffd76e, 0.26, 0.85);
+          extras.push(function (dt, t) { dDef.pts.material.opacity = 0.55 + Math.sin(t * 2.0) * 0.3; });
+        }
+        actualizar = function (dt, t) {
+          if (actualizarBase) actualizarBase(dt, t);
+          for (var ei = 0; ei < extras.length; ei++) extras[ei](dt, t);
+        };
         return { grupo: grupo, tipo: tipo, actualizar: actualizar, velasLuz: velasLuz };
       }
       function liberarAnim(inst) {
@@ -3323,9 +3451,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var suelo = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.35 }));
         suelo.rotation.x = -Math.PI / 2; suelo.position.y = -1.12; suelo.receiveShadow = true; scene.add(suelo);
         var pivot = new THREE.Group(); scene.add(pivot);
-        crearBokeh(scene);
+        var bokehPts = crearBokeh(scene);
         var polvo = crearPolvo(scene);
-        var inst = { wrap: wrap, cont: cont, carg: carg, renderer: renderer, scene: scene, camera: camera, pivot: pivot, grupo: null, cabezas: [], sig: "", claveLuz: clave, luzBorde: borde, datos: null, heroPos: null, w: 0, h: 0, florT: -10, cine: null, cineIdx: -1, cineT: 0, anim: null, polvo: polvo, animDef: null,
+        var inst = { wrap: wrap, cont: cont, carg: carg, renderer: renderer, scene: scene, camera: camera, pivot: pivot, grupo: null, cabezas: [], sig: "", claveLuz: clave, luzBorde: borde, datos: null, heroPos: null, w: 0, h: 0, florT: -10, cine: null, cineIdx: -1, cineT: 0, anim: null, polvo: polvo, bokeh: bokehPts, heroesAnim: null, animDef: null,
           cam: { modo: "general", pos: V3(0, 3.4, 9.5), tgt: V3(0, 2.1, 0), dPos: V3(0, 3.4, 9.5), dTgt: V3(0, 2.1, 0), orbita: false, ang: 0.6, vel: 2.4 },
           drag: { y: 0, x: 0, dY: 0, dX: 0 } };
         instancias.push(inst);
@@ -3487,13 +3615,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var durFlor = mov === "abrir-lento" ? 2.4 : 0.6;
         inst.cabezas.forEach(function (hg, i) {
           var u = hg.userData, s = u.esc;
+          if (u.y0 === undefined) u.y0 = hg.position.y;
           if (ft < 3) s = u.esc * easeOutBack((ft - i * 0.08) / durFlor);
           hg.scale.setScalar(Math.max(0.001, s));
           if (!REDUCIDO) {
             hg.rotation.z = u.rz + Math.sin(t * 1.15 + u.fase) * 0.030;
             hg.rotation.x = u.rx + Math.sin(t * 0.9 + u.fase * 1.7) * 0.020;
+            /* Cada héroe flota con su propia fase: la escena respira. */
+            hg.position.y = u.y0 + Math.sin(t * 0.8 + u.fase) * 0.05;
           }
         });
+        if (!REDUCIDO) {
+          try { animarHeroes(inst, dt, t); } catch (e) {}
+          if (inst.bokeh && inst.bokeh.userData && inst.bokeh.userData.matB) {
+            inst.bokeh.userData.matB.opacity = 0.45 + Math.sin(t * 0.7) * 0.15;
+            inst.bokeh.rotation.y = t * 0.02;
+          }
+        }
         if (inst.anim && inst.anim.actualizar && !REDUCIDO) inst.anim.actualizar(dt, t);
         var distCam = inst.camera.position.distanceTo(cam.tgt);
         var nieblaObj = THREE.MathUtils.clamp(THREE.MathUtils.mapLinear(distCam, 2, 10, 0.042, 0.014), 0.012, 0.045);
@@ -3529,6 +3667,57 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (datos.ocasion === "hanukkah" || datos.ocasion === "ramadan") { inst.claveLuz.color.setHex(0xffe9b0); inst.luzBorde.color.setHex(0x8fb8ff); }
         if (datos.ocasion === "halloween") { inst.claveLuz.color.setHex(0xff9d45); inst.claveLuz.intensity = 2.6; }
         inst.scene.fog.density = datos.ocasion === "halloween" ? 0.038 : 0.02;
+      }
+      /* ---------- Animación de los héroes: llamas, alas, corazón, luces ---------- */
+      function colectarHeroesAnim(inst) {
+        var h = { llamas: [], alas: [], corazon: null, luces: [], noel: null, dragon: null };
+        var texLl = null; try { texLl = texLlama(); } catch (e) {}
+        inst.grupo.traverse(function (n) {
+          if (n.isSprite && n.material && n.material.map === texLl) {
+            h.llamas.push({ s: n, base: n.scale.clone(), f: aleat(h.llamas.length * 7 + 3) * 6.28 });
+          }
+          if (n.isMesh && n.material && n.material.color && n.material.color.getHex && n.material.color.getHex() === 0x9a7bd8) {
+            h.alas.push({ m: n, rz: n.rotation.z, rx: n.rotation.x });
+          }
+          if (n.isMesh && n.geometry && n.geometry.type === "ExtrudeGeometry") {
+            if (!h.corazon) h.corazon = { g: n.parent, base: 1, f: aleat(5) * 6.28, y0: n.parent.position.y };
+          }
+          if (n.isMesh && n.material && n.material.emissive && n.material.emissive.getHex && n.material.emissive.getHex() !== 0 && n.material.emissiveIntensity !== undefined) {
+            h.luces.push({ m: n, base: n.material.emissiveIntensity || 0.4, f: aleat(h.luces.length * 5 + 2) * 6.28 });
+          }
+        });
+        /* Papá Noel y el dragón son héroes (grupos) de la escena: se mueven. */
+        inst.cabezas.forEach(function (hg) {
+          var p = hg.userData && hg.userData.posRamo;
+          if (!p) return;
+          if (Math.abs(p.x + 1.2) < 0.2 && Math.abs(p.z - 0.3) < 0.2 && p.y < 0) h.noel = hg;
+        });
+        inst.heroesAnim = h;
+      }
+      function animarHeroes(inst, dt, t) {
+        var h = inst.heroesAnim; if (!h) return;
+        var i;
+        for (i = 0; i < h.llamas.length; i++) {
+          var fl = h.llamas[i], pu = 1 + Math.sin(t * 11 + fl.f) * 0.12 + Math.sin(t * 23 + fl.f * 2) * 0.06;
+          fl.s.scale.set(fl.base.x * pu, fl.base.y * (1 + Math.sin(t * 13 + fl.f) * 0.16), 1);
+        }
+        for (i = 0; i < h.alas.length; i++) {
+          var al = h.alas[i];
+          al.m.rotation.z = al.rz + Math.sin(t * 3.2 + i * 1.4) * 0.38;
+          al.m.rotation.x = al.rx + Math.sin(t * 3.2 + i * 1.4 + 0.7) * 0.12;
+        }
+        if (h.corazon && h.corazon.g) {
+          var cp = 1 + Math.sin(t * 2.2) * 0.06;
+          h.corazon.g.scale.setScalar(cp);
+          h.corazon.g.position.y = h.corazon.y0 + Math.sin(t * 1.4) * 0.06;
+        }
+        for (i = 0; i < h.luces.length; i++) {
+          var lu = h.luces[i];
+          lu.m.material.emissiveIntensity = lu.base * (0.7 + 0.3 * Math.sin(t * 3 + lu.f));
+        }
+        if (h.noel) {
+          h.noel.rotation.z = Math.sin(t * 0.8) * 0.02;
+        }
       }
       function montar(wrap, datos) {
         if (fallo) { window.__ramo3DFallo = true; return false; }
@@ -3571,6 +3760,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           inst.heroPos = hero ? hero.userData.posRamo.clone() : null;
           inst.animDef = animDe(datos);
           inst.anim = construirAnimacion(inst, datos);
+          try { colectarHeroesAnim(inst); } catch (e) { inst.heroesAnim = null; }
           aplicarAmbiente(inst, datos);
           if (inst.carg) inst.carg.style.display = "none";
           var camIni = inst.animDef.cam;
