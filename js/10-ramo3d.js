@@ -1696,7 +1696,6 @@
       }
       var raycaster = null, punteroV = null;
       function clicEn(inst, e) {
-        if (!window.datosExp || typeof mostrarMemoria3D !== "function") return;
         if (!raycaster) { raycaster = new THREE.Raycaster(); punteroV = new THREE.Vector2(); }
         var r = inst.renderer.domElement.getBoundingClientRect();
         punteroV.x = ((e.clientX - r.left) / r.width) * 2 - 1;
@@ -1705,7 +1704,13 @@
         var hits = raycaster.intersectObjects(inst.pivot.children, true);
         for (var i = 0; i < hits.length; i++) {
           var n = hits[i].object;
-          if (n.userData && n.userData.esPunto) { mostrarMemoria3D(n.userData.indice); return; }
+          if (n.userData && n.userData.esPunto && window.datosExp && typeof mostrarMemoria3D === "function") { mostrarMemoria3D(n.userData.indice); return; }
+        }
+        /* Tocar un personaje o una flor: hace un truco (salto con giro o saludo). */
+        for (var h = 0; h < hits.length; h++) {
+          var o = hits[h].object;
+          while (o && inst.cabezas.indexOf(o) < 0) o = o.parent;
+          if (o) { o.userData.trucoT = reloj.elapsedTime; o.userData.trucoTipo = Math.floor(Math.random() * 3); try { if (navigator.vibrate) navigator.vibrate(15); } catch (er) {} return; }
         }
       }
       /* ---------- Cámaras y recorrido cinematográfico ---------- */
@@ -1859,23 +1864,74 @@
         }
         var ft = t - inst.florT;
         var durFlor = mov === "abrir-lento" ? 2.4 : 0.6;
+        /* ================= Coreografía =================
+           Todo baila a un pulso (BPM según la ocasión). Con música sonando la
+           energía sube. Personajes: botan, se balancean, se estiran y cada 8
+           tiempos hacen un truco (salto con giro, saludo, vuelta). Objetos
+           (árbol, menorá…): se mecen al ritmo. Flores: se balancean y hacen
+           «la ola». Tocar un personaje le hace hacer un truco al momento. */
+        var bpm = inst.bpm || 112;
+        var musica = (window.Musica && Musica.tocando) || (window.Cancion && Cancion.sonando && Cancion.sonando());
+        var E = REDUCIDO ? 0 : (musica ? 1 : 0.7);
+        var beat = t * bpm / 60;
+        var golpe = Math.pow(Math.abs(Math.sin(beat * Math.PI)), 3);
+        var nCab = inst.cabezas.length;
         inst.cabezas.forEach(function (hg, i) {
           var u = hg.userData, s = u.esc;
-          if (u.y0 === undefined) u.y0 = hg.position.y;
+          if (u.y0 === undefined) { u.y0 = hg.position.y; u.ry0 = hg.rotation.y; }
           if (ft < 3) s = u.esc * easeOutBack((ft - i * 0.08) / durFlor);
-          hg.scale.setScalar(Math.max(0.001, s));
-          if (!REDUCIDO) {
-            hg.rotation.z = u.rz + Math.sin(t * 1.15 + u.fase) * 0.030;
-            hg.rotation.x = u.rx + Math.sin(t * 0.9 + u.fase * 1.7) * 0.020;
-            /* Cada héroe flota con su propia fase: la escena respira. */
-            hg.position.y = u.y0 + Math.sin(t * 0.8 + u.fase) * 0.05;
-            /* Héroes Meshy: animación propia y viva por tipo (latido del
-               corazón, aleteo de los dragones, balanceo del resto). */
-            if (hg.meshyAnim === "latido") hg.scale.setScalar(Math.max(0.001, s * (1 + Math.sin(t * 2.2 + u.fase) * 0.05)));
-            else if (hg.meshyAnim === "aleteo") { hg.rotation.z = u.rz + Math.sin(t * 2.6 + u.fase) * 0.08; hg.rotation.x = u.rx + Math.sin(t * 2.1 + u.fase) * 0.04; }
-            else if (hg.meshyAnim === "balanceo") hg.rotation.y = Math.sin(t * 0.5 + u.fase) * 0.06;
+          s = Math.max(0.001, s);
+          if (REDUCIDO) { hg.scale.setScalar(s); return; }
+          var clave = hg.meshyClave || "", esFlor = !hg.meshyClave && !inst.escenaPropia;
+          var esObjeto = /^(arbol|mezquita|menora|diya)$/.test(clave);
+          var off = (i % 2) * 0.5, ph = beat + off;
+          var bote = Math.pow(Math.abs(Math.sin(ph * Math.PI)), 2);
+          var balanceo = Math.sin(ph * Math.PI);
+          /* truco: cada 8 tiempos (por turnos) o al tocarlo */
+          var compas = Math.floor((beat + i * 2) / 8), enCompas = ((beat + i * 2) % 8) / 8;
+          var trucoP = -1, tipoTruco = 0;
+          if (u.trucoT !== undefined && t - u.trucoT < 1.1) { trucoP = (t - u.trucoT) / 1.1; tipoTruco = u.trucoTipo || 0; }
+          else if (enCompas > 0.78 && !esObjeto && !esFlor) { trucoP = (enCompas - 0.78) / 0.22; tipoTruco = compas % 3; }
+          var saltoY = 0, giroY = 0, inclina = 0;
+          if (trucoP >= 0) {
+            var arco = Math.sin(trucoP * Math.PI);
+            if (tipoTruco === 0) { saltoY = arco * 0.75; giroY = easeInOutCubic(trucoP) * Math.PI * 2; }
+            else if (tipoTruco === 1) { saltoY = arco * 0.35; inclina = Math.sin(trucoP * Math.PI * 4) * 0.22; }
+            else { giroY = easeInOutCubic(trucoP) * Math.PI * 2; saltoY = arco * 0.2; }
           }
+          if (esFlor) {
+            /* flores: vaivén al ritmo + la ola que recorre el ramo */
+            var ola = Math.sin(beat * Math.PI * 0.5 - i * 0.55);
+            hg.rotation.z = u.rz + (Math.sin(t * 1.15 + u.fase) * 0.03 + balanceo * 0.09 * E);
+            hg.rotation.x = u.rx + Math.sin(t * 0.9 + u.fase * 1.7) * 0.02 + Math.max(0, ola) * 0.12 * E;
+            hg.position.y = u.y0 + Math.sin(t * 0.8 + u.fase) * 0.04 + Math.max(0, ola) * 0.08 * E;
+            hg.scale.setScalar(s * (1 + golpe * 0.05 * E));
+            if (u.trucoT !== undefined && t - u.trucoT < 1.1) { var tp = (t - u.trucoT) / 1.1; hg.rotation.y = (u.ry0 || 0) + easeInOutCubic(tp) * Math.PI * 2; hg.position.y += Math.sin(tp * Math.PI) * 0.4; }
+            return;
+          }
+          if (esObjeto) {
+            hg.rotation.z = u.rz + balanceo * 0.045 * E;
+            hg.position.y = u.y0 + bote * 0.05 * E;
+            var pulso = 1 + golpe * 0.04 * E;
+            hg.scale.set(s * (1 - golpe * 0.015 * E), s * pulso, s * (1 - golpe * 0.015 * E));
+            if (trucoP >= 0) { hg.rotation.y = (u.ry0 || 0) + Math.sin(trucoP * Math.PI * 2) * 0.3; }
+            else hg.rotation.y = (u.ry0 || 0) + Math.sin(t * 0.5 + u.fase) * 0.06;
+            return;
+          }
+          /* personajes: bote + estiramiento (squash & stretch) + vaivén */
+          var estira = 1 + bote * 0.08 * E, aplasta = 1 - bote * 0.045 * E;
+          if (hg.meshyAnim === "latido") { var lat = 1 + Math.sin(t * 2.2 + u.fase) * 0.05; estira *= lat; aplasta *= lat; }
+          hg.scale.set(s * aplasta, s * estira, s * aplasta);
+          hg.position.y = u.y0 + bote * 0.22 * E + saltoY;
+          hg.rotation.z = u.rz + balanceo * 0.13 * E + inclina;
+          hg.rotation.x = u.rx + Math.sin(ph * Math.PI * 2) * 0.03 * E;
+          hg.rotation.y = (u.ry0 || 0) + Math.sin(beat * Math.PI * 0.25 + u.fase) * 0.35 * E + giroY;
+          if (hg.meshyAnim === "aleteo") hg.rotation.x += Math.sin(t * 2.1 + u.fase) * 0.04;
         });
+        if (!REDUCIDO && inst.pivot) {
+          inst.pivot.position.y = golpe * 0.035 * E;
+          if (inst.claveLuz) inst.claveLuz.intensity += golpe * 0.7 * E;
+        }
         if (!REDUCIDO) {
           try { animarHeroes(inst, dt, t); } catch (e) {}
           if (inst.bokeh && inst.bokeh.userData && inst.bokeh.userData.matB) {
@@ -2034,6 +2090,9 @@
           if (!hero) r.cabezas.forEach(function (hg) { if (!hero || hg.userData.esc > hero.userData.esc) hero = hg; });
           inst.heroPos = hero ? hero.userData.posRamo.clone() : null;
           inst.animDef = animDe(datos);
+          var BPMS = { navidad: 118, "sant-esteve": 118, reyes: 110, halloween: 100, sanvalentin: 86, aniversario: 88, boda: 92, cumpleanos: 122, anonuevo: 126, "ano-nuevo": 126, graduacion: 120, holi: 128, diwali: 112, "ano-chino": 116 };
+          inst.bpm = BPMS[datos.ocasion] || 110;
+          inst.escenaPropia = escenaDe(datos) !== "ramo";
           inst.anim = construirAnimacion(inst, datos);
           try { colectarHeroesAnim(inst); } catch (e) { inst.heroesAnim = null; }
           aplicarAmbiente(inst, datos);
