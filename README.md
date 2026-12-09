@@ -29,3 +29,16 @@ gratis solo descarga GLB sin textura.
 ## Cómo se comparte una tarjeta
 
 Se crea en el estudio, se copia el enlace (la tarjeta va entera dentro del enlace, en el parámetro `?c=`) y se envía por WhatsApp, correo o QR. Quien lo abre ve el sobre con sello, el ramo floreciendo pétalo a pétalo y la dedicatoria letra a letra, sin instalar nada.
+
+
+## Estructura del código
+
+| Carpeta / archivo | Qué contiene |
+|---|---|
+| `index.html` | Solo el HTML de la página |
+| `css/app.css` | Todos los estilos |
+| `js/01…17-*.js` | El código, en el orden en que se carga (textos, ocasiones, flores, 3D, estudio, música, experiencia, juegos…) |
+| `assets/vendor/three/` | Three.js 0.160 servido desde la propia web (sin depender de CDN ni de import maps) |
+| `assets/*.glb` | Modelos 3D |
+
+Al cambiar CSS o JS, sube el número `?v=` en `index.html` para que los móviles no usen la versión vieja en caché.
