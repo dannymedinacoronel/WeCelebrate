@@ -1101,6 +1101,74 @@
       .jg-saltar { display: block; margin: 18px auto 0; min-height: 44px; padding: 8px 18px; border-radius: 999px; background: transparent; color: inherit; border: 1px solid rgba(255,255,255,.3); opacity: .8; font-weight: 700; }
       .jg-saltar[hidden] { display: none; }
       @media (prefers-reduced-motion: reduce) { .jg-regalo, .jg-carta, .jg-chispa { animation: none !important; } }
+
+      /* =================== Coherencia de menús (v3) =================== */
+      /* Catálogo de flores: icono + nombre/colores, y «Añadir» bien colocado */
+      .flor-opcion { display: grid !important; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 6px 14px !important; padding: 14px 4px !important; }
+      .flor-opcion .mini { grid-row: span 2; align-self: start; width: 52px; height: 52px; border-radius: 14px; background: color-mix(in srgb, var(--acento-2) 10%, transparent); }
+      .flor-opcion .info { min-width: 0; }
+      .flor-opcion .nombre { font-size: 1rem; }
+      .flor-opcion .significado { line-height: 1.35; }
+      .flor-opcion .puntos { margin-top: 8px; gap: 8px; }
+      .flor-opcion .punto { flex: 0 0 auto; width: 32px !important; height: 32px !important; min-height: 32px !important; }
+      .flor-opcion .btn-anadir { grid-column: 2; width: auto !important; justify-self: start; min-height: 44px !important; padding: 8px 20px; font-size: .92rem; background: var(--ink) !important; color: var(--bg) !important; }
+      @media (min-width: 640px) {
+        .flor-opcion { grid-template-columns: 52px minmax(0, 1fr) auto; }
+        .flor-opcion .mini { grid-row: auto; align-self: center; }
+        .flor-opcion .btn-anadir { grid-column: 3; align-self: center; }
+      }
+
+      /* Paso 1: ejemplo rápido dentro del panel */
+      .fila-ejemplo { margin-top: 14px; display: flex; }
+      .chip-ejemplo { border-style: dashed !important; font-weight: 700; }
+      .chip-ejemplo::before { content: "✨ "; }
+
+      /* Paso 6: compartir ordenado */
+      .compartir-acciones { display: grid; gap: 10px; margin-top: 14px; }
+      .compartir-acciones .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+      @media (min-width: 560px) { .compartir-acciones { grid-template-columns: 1fr 1fr; } .compartir-acciones .btn-wa { grid-column: 1 / -1; } }
+      #panel-compartir .qr-box { margin-top: 18px; padding: 16px; border-radius: 20px; border: 1px dashed var(--borde-fino); background: color-mix(in srgb, var(--card) 60%, transparent); }
+      #panel-compartir .nota-enlace { margin: 14px 2px 0; font-size: .85rem; }
+      .tab-resumen li b { max-width: 60%; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+      /* Aviso flotante (enlace copiado, máximo de flores…) */
+      .aviso-copia { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 120; margin: 0 !important; padding: 12px 20px; border-radius: 999px; background: var(--ink); color: var(--bg) !important; font-weight: 700; font-size: .92rem; box-shadow: 0 16px 34px -12px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; max-width: calc(100vw - 32px); text-align: center; min-height: 0 !important; }
+      .aviso-copia.visible { opacity: 1; transform: translate(-50%, 0); }
+
+      /* Barra Atrás / Siguiente: botón de vista previa solo en móvil */
+      .wizard-nav { align-items: center; }
+      .btn-ojo { flex: 0 0 auto; width: 52px; min-width: 52px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
+      @media (min-width: 940px) { .btn-ojo { display: none !important; } }
+
+      /* Música: Spotify plegado */
+      .sp-plegable { margin-top: 18px; }
+      .sp-plegable > summary::before { content: "🎧 "; }
+      .sp-plegable .spotify-box { margin-top: 10px; }
+
+      /* Cámaras: una sola fila que se desliza, sin cortes raros */
+      .col-preview .camaras { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+      .col-preview .camaras::-webkit-scrollbar { display: none; }
+      .col-preview .camaras .chip { flex: 0 0 auto; }
+
+      /* Móvil y tablet: primero el paso que estás haciendo, la vista previa debajo */
+      @media (max-width: 939px) {
+        .col-preview { order: 1 !important; }
+        .col-form { order: 0 !important; }
+        body:not(.portada) .intro { display: none; }
+        .topbar { align-items: center; }
+        #estudio #btn-inicio { display: none !important; }
+        #estudio .top-acciones { flex-wrap: nowrap !important; gap: 8px; margin-left: 10px; }
+        #estudio .marca { overflow: visible; text-overflow: clip; }
+        .wizard-pasos .wpaso > span:last-child { display: none !important; }
+        .wizard-pasos .wpaso { flex: 1 1 0 !important; min-width: 0 !important; padding: 8px 0 !important; justify-content: center; }
+        .marca { cursor: pointer; }
+        #btn-tutorial { width: 48px; min-width: 48px; padding: 0 !important; font-size: 0 !important; display: inline-grid; place-items: center; }
+        #btn-tutorial::before { content: "?"; font-size: 1.15rem; font-weight: 800; }
+        .idioma-box > svg { display: none; }
+        #sel-idioma { max-width: 132px; }
+      }
+      body:not(.portada) .intro h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); }
+      .panel h2 .num.num-largo { min-width: 34px; padding: 0 6px; border-radius: 999px; }
     </style>
     <div class="envoltura" id="estudio">
       <div class="topbar">
@@ -1159,12 +1227,15 @@
       <div class="layout">
         <div class="col-form">
           <section class="panel tab-panel" id="panel-tipo" data-paso="1" aria-labelledby="t-tipo">
-            <h2 id="t-tipo"><span class="num">1</span><span data-i18n="sec1">La tarjeta</span></h2>
+            <h2 id="t-tipo"><span class="num num-largo">1.1</span><span data-i18n="sec1">La tarjeta</span></h2>
             <p class="ayuda" data-i18n="sec1ayuda">¿Es una felicitación, una invitación o una pregunta especial?</p>
             <div class="segmentado" role="group" aria-label="Tipo de tarjeta">
               <button type="button" id="modo-felicitacion" aria-pressed="true" data-i18n="modoFelicitacion">Felicitación</button>
               <button type="button" id="modo-invitacion" aria-pressed="false" data-i18n="modoInvitacion">Invitación</button>
               <button type="button" id="modo-pregunta" class="destacado" aria-pressed="false" data-i18n="modoPregunta">Pregunta Sí/No</button>
+            </div>
+            <div class="fila-ejemplo">
+              <button type="button" class="chip chip-ejemplo" id="btn-ejemplo" data-i18n3="ejemplo">Rellenar un ejemplo en 1 clic</button>
             </div>
           </section>
 
@@ -1188,7 +1259,7 @@
 
           <section class="panel tab-panel" id="panel-dedicatoria" data-paso="3" aria-labelledby="t-dedicatoria">
             <h2 id="t-dedicatoria"><span class="num">3</span><span data-i18n="dedicatoria">Dedicatoria</span></h2>
-            <p class="ayuda">Para quién, de parte de quién y tu mensaje. Una frase de ejemplo te lo deja listo en 1 clic.</p>
+            <p class="ayuda" data-i18n="dedAyuda">Para quién, de parte de quién y tu mensaje. Una frase de ejemplo te lo deja listo en 1 clic.</p>
 
             <label class="campo" for="in-para" data-i18n="paraQuien">¿Para quién es?</label>
             <input class="txt" id="in-para" type="text" maxlength="40" autocomplete="off" />
@@ -1225,7 +1296,7 @@
               <input class="txt" id="in-playlist" type="url" maxlength="200" placeholder="https://" autocomplete="off" />
             </div>
 
-            <details class="grupo"><summary>Fecha de apertura y firmas (opcional)</summary>
+            <details class="grupo"><summary data-i18n="aperturaFirmas">Fecha de apertura y firmas (opcional)</summary>
             <label class="campo" for="in-apertura" data-i18n="apertura">¿Cuándo se puede abrir? (opcional)</label>
             <input class="txt" id="in-apertura" type="datetime-local" />
             <p class="ayuda" style="margin-top:6px" data-i18n="aperturaAyuda">Si pones una fecha futura, el sobre mostrará una cuenta atrás y no se podrá abrir hasta ese momento. Ideal para programar el envío a medianoche.</p>
@@ -1238,8 +1309,8 @@
           </section>
 
           <section class="panel tab-panel" id="panel-ocasion" data-paso="1" aria-labelledby="t-ocasion">
-            <h2 id="t-ocasion"><span class="num">1</span><span data-i18n="ocasion">Ocasión</span></h2>
-            <p class="ayuda">Busca la celebración y tócala: la tarjeta adopta su saludo y su escena 3D.</p>
+            <h2 id="t-ocasion"><span class="num num-largo">1.2</span><span data-i18n="ocasion">Ocasión</span></h2>
+            <p class="ayuda" data-i18n="ocasionAyuda">Busca la celebración y tócala: la tarjeta adopta su saludo y su escena 3D.</p>
             <label class="campo" data-i18n="ocasion">Ocasión</label>
             <div class="buscador">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -1286,7 +1357,7 @@
             <label class="campo" data-i18n3="modelos">Modelos listos en 1 clic</label>
             <p class="ayuda" data-i18n3="modelosAyuda">Cada modelo trae sus flores, colores, luz, efecto y música. Después puedes cambiar lo que quieras.</p>
             <div class="modelos" id="modelos" role="group"></div>
-            <details class="grupo"><summary>Papel, lazo y marco</summary>
+            <details class="grupo"><summary data-i18n="papelLazoMarco">Papel, lazo y marco</summary>
             <label class="campo" data-i18n="envolver">Papel de envolver</label>
             <div class="rejilla-opciones" id="envoltorios" role="group"></div>
             <label class="campo" data-i18n="lazo">Lazo</label>
@@ -1298,8 +1369,8 @@
           </details>
 
           <section class="panel tab-panel" id="panel-escena-visual" data-paso="2" aria-labelledby="t-visual">
-            <h2 id="t-visual"><span class="num num-largo">2.3</span><span>Fondo y efectos</span></h2>
-            <p class="ayuda">El fondo y los efectos de la escena 3D. Se ven en vivo en la vista previa.</p>
+            <h2 id="t-visual"><span class="num num-largo">2.3</span><span data-i18n="fondoEfectos">Fondo y efectos</span></h2>
+            <p class="ayuda" data-i18n="visualAyuda">El fondo y los efectos de la escena 3D. Se ven en vivo en la vista previa.</p>
             <label class="campo" data-i18n3="fondo">Fondo de la escena</label>
             <div class="rejilla-opciones" id="fondos" role="group"></div>
             <label class="campo" data-i18n="efecto">Efecto al abrir la tarjeta</label>
@@ -1309,7 +1380,7 @@
           </section>
 
           <section class="panel tab-panel" id="panel-ambiente" data-paso="4" aria-labelledby="t-ambiente">
-            <h2 id="t-ambiente"><span class="num">4</span><span>Música y voz</span></h2>
+            <h2 id="t-ambiente"><span class="num">4</span><span data-i18n="musicaVoz">Música y voz</span></h2>
             
             <div class="interruptor">
               <span class="txt-int"><span data-i18n="musica">Música de fondo</span><small data-i18n="musicaAyuda">Suena al abrir el sobre y se puede apagar. Elige una melodía incluida o una canción de Spotify.</small></span>
@@ -1320,10 +1391,11 @@
             <div style="margin-top:10px;">
               <button type="button" class="chip" id="btn-escuchar" data-i18n="escuchar">Escuchar la melodía</button>
             </div>
+            <details class="grupo sp-plegable" id="sp-plegable"><summary data-i18n="spUsar">Usar una canción de Spotify (opcional)</summary>
             <div class="spotify-box">
               <p class="sp-titulo"><svg width="22" height="22" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1db954"/><path d="M7 9.6c3.2-.9 6.6-.5 9.4 1M7.3 12.6c2.7-.7 5.5-.3 7.9 1M7.6 15.4c2.2-.5 4.4-.2 6.3.9" stroke="#062b16" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><span data-i18n3="spotifyTitulo">Tu música de Spotify</span></p>
               <p class="ayuda" style="margin:0" data-i18n3="spotifyAyuda">Busca una canción sin iniciar sesión: escribe y verás los resultados con su portada. Solo las playlists necesitan tu cuenta de Spotify. La música elegida viaja dentro del enlace de la tarjeta.</p>
-              <p class="ayuda" style="margin:6px 0 0" data-i18n3="spotifyNotaApi">Buscar canciones no necesita nada: escribe y verás los resultados. Para tus playlists, pega tu Client ID en la opción avanzada y pulsa «Conectar mi Spotify».</p>
+              <p class="ayuda sp-nota-repetida" hidden style="margin:6px 0 0" data-i18n3="spotifyNotaApi">Buscar canciones no necesita nada: escribe y verás los resultados. Para tus playlists, pega tu Client ID en la opción avanzada y pulsa «Conectar mi Spotify».</p>
               <div class="sp-acciones" style="margin:10px 0 4px">
                 <button type="button" class="btn btn-spotify" id="btn-spotify-conectar" style="min-height:46px; padding:10px 16px;" data-i18n3="conectarSpotify">Conectar mi Spotify</button>
                 <button type="button" class="btn btn-fantasma" id="btn-spotify-mio" style="min-height:46px; padding:10px 16px;" data-i18n3="elegirMio">Elegir de mi Spotify</button>
@@ -1354,11 +1426,12 @@
               <label class="campo" data-i18n3="spotifyCatalogo">Populares por ocasión (1 clic)</label>
               <div class="chips" id="spotify-catalogo" role="group"></div>
               <details class="grupo"><summary data-i18n3="spotifyAvanzado">Opción avanzada: Client ID de Spotify</summary>
-              <p class="ayuda" style="margin:0 0 8px">Pega aquí TU Client ID de Spotify (de tu app en Spotify Developer). Se guarda solo en tu navegador, nunca se sube a ningún sitio ni va en el código. Sin él, buscar canciones funciona igual; solo tus playlists necesitan iniciar sesión. Si usas tu propio Client ID, registra en tu app la Redirect URI: https://dannymedinacoronel.github.io/WeCelebrate/</p>
+              <p class="ayuda" style="margin:0 0 8px" data-i18n="spClientAyuda">Pega aquí TU Client ID de Spotify (de tu app en Spotify Developer). Se guarda solo en tu navegador, nunca se sube a ningún sitio ni va en el código. Sin él, buscar canciones funciona igual; solo tus playlists necesitan iniciar sesión. Si usas tu propio Client ID, registra en tu app la Redirect URI: https://dannymedinacoronel.github.io/WeCelebrate/</p>
               <label class="campo" for="in-spotify-clientid" data-i18n3="spotifyIdTitulo">Tu Client ID de Spotify (opcional, solo en tu navegador)</label>
               <input class="txt" id="in-spotify-clientid" type="text" autocomplete="off" spellcheck="false" placeholder="Client ID…" />
               </details>
             </div>
+            </details>
             <label class="campo" data-i18n3="narracion">Narración con voz</label>
             <p class="ayuda" style="margin:0 0 8px" data-i18n3="narracionAyuda">Si eliges una voz, la tarjeta leerá la dedicatoria en voz alta al abrirse, en el idioma de la tarjeta, acompañando el recorrido por el ramo.</p>
             <div class="chips" id="voces" role="group"></div>
@@ -1415,7 +1488,7 @@
             <div id="lista-cartas"></div>
             <button type="button" class="chip" id="btn-anadir-carta" data-i18n2="anadirCarta">+ Añadir carta</button>
 
-            <details class="grupo"><summary data-i18n2="canciones">Canciones para elegir (modo invitación)</summary>
+            <details class="grupo" id="det-canciones"><summary data-i18n2="canciones">Canciones para elegir (modo invitación)</summary>
             <label class="campo" for="in-canciones" data-i18n2="canciones">Canciones para elegir (modo invitación)</label>
             <textarea class="txt" id="in-canciones" maxlength="300" rows="2"></textarea>
             <p class="ayuda" style="margin-top:6px" data-i18n2="cancionesAyuda">Una por línea, hasta 5. Quien reciba la invitación podrá votar su favorita y responderte por WhatsApp.</p>
@@ -1423,32 +1496,43 @@
           </section>
 
           <section class="panel tab-panel" id="panel-compartir" data-paso="6" aria-labelledby="t-compartir">
-            <h2 id="t-compartir"><span class="num">6</span><span data-i18n="comparte">Compartir</span></h2>
-            <p class="ayuda">Revisa que todo está como quieres y compártela. El enlace lleva la tarjeta dentro: sin registros y gratis.</p>
+            <h2 id="t-compartir"><span class="num">6</span><span data-i18n="compartirPaso">Compartir</span></h2>
+            <p class="ayuda" data-i18n="compAyuda">Revisa que todo está como quieres y compártela. El enlace lleva la tarjeta dentro: sin registros y gratis.</p>
             <ul class="tab-resumen">
-              <li><span>Ocasión</span><b id="resumen-ocasion">—</b></li>
-              <li><span>Para</span><b id="resumen-para">—</b></li>
-              <li><span>Música</span><b id="resumen-musica">—</b></li>
+              <li><span data-i18n="rOcasion">Ocasión</span><b id="resumen-ocasion">—</b></li>
+              <li><span data-i18n="rPara">Para</span><b id="resumen-para">—</b></li>
+              <li><span data-i18n="rDe">De</span><b id="resumen-de">—</b></li>
+              <li><span data-i18n="rRamo">Ramo</span><b id="resumen-ramo">—</b></li>
+              <li><span data-i18n="rMusica">Música</span><b id="resumen-musica">—</b></li>
+              <li><span data-i18n="rJuego">Mini-juego</span><b id="resumen-juego">—</b></li>
             </ul>
-            <div class="acciones" style="display:grid; gap:10px;">
-              <button type="button" class="btn btn-primario" id="btn-ver-compartir">Ver cómo se abre</button>
-              <button type="button" class="btn btn-wa" id="btn-wa-compartir">Enviar por WhatsApp</button>
-              <button type="button" class="btn btn-fantasma" id="btn-imprimir-compartir">Tarjeta para imprimir con QR</button>
+            <div class="compartir-acciones">
+              <button type="button" class="btn btn-wa" id="btn-whatsapp">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.3.8-1.7 1.6-2.4 1.6-.6.1-1.4.2-4.6-1-3.9-1.6-6.4-5.5-6.6-5.8-.2-.3-1.6-2.1-1.6-4s.9-2.8 1.3-3.1c.3-.4.7-.5 1-.5h.7c.2 0 .5 0 .8.6l1.1 2.7c.1.2.1.4 0 .6l-.5.7-.5.6c-.2.2-.3.4-.1.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.7.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.7 1.3c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
+                <span data-i18n="enviarWa">Enviar por WhatsApp</span>
+              </button>
+              <button type="button" class="btn btn-primario" id="btn-copiar-enlace"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span data-i18n="copiarEnlace">Copiar enlace</span></button>
+              <button type="button" class="btn btn-fantasma" id="btn-compartir-nativo" hidden><span data-i18n="compartirOtras">Compartir en otra app…</span></button>
+              <button type="button" class="btn btn-fantasma" id="btn-ver-compartir"><span data-i18n="verAbrir">Ver cómo se abre</span></button>
             </div>
-            <p class="ayuda" style="margin-top:12px">El código QR está en la vista previa, arriba. Escanéalo para abrir la tarjeta en otro móvil.</p>
+            <div class="qr-box" id="qr-box" hidden>
+              <canvas id="qr" width="148" height="148" aria-hidden="true"></canvas>
+              <p data-i18n="qrTexto">Escanea el código para abrir la tarjeta en otro móvil</p>
+              <button type="button" class="chip" id="btn-imprimir" data-i18n2="imprimir">Tarjeta para imprimir con QR</button>
+              <p style="font-size:.78rem" data-i18n2="imprimirNota">Pégala en una tarjeta real, un regalo o un ramo de verdad: al escanearla, el ramo digital florecerá en el móvil.</p>
+            </div>
+            <p class="ayuda nota-enlace" data-i18n="notaEnlace">El enlace lleva la tarjeta dentro: no guardamos nada en ningún servidor. Quien lo abra verá primero el sobre cerrado, en su idioma.</p>
           </section>
 
           <div class="wizard-nav">
             <button type="button" class="btn btn-fantasma" id="btn-atras" data-i18n3="atras">← Atrás</button>
+            <button type="button" class="btn btn-fantasma btn-ojo" id="btn-ver-previa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
             <button type="button" class="btn btn-primario" id="btn-siguiente" data-i18n3="siguiente">Siguiente →</button>
-          </div>
-          <div style="margin-bottom:18px;">
-            <button type="button" class="chip" id="btn-ejemplo" data-i18n3="ejemplo">Rellenar un ejemplo en 1 clic</button>
           </div>
         </div>
 
         <div class="col-preview">
-          <section class="panel" aria-labelledby="t-previa" style="padding:14px;">
+          <section class="panel" id="panel-previa" aria-labelledby="t-previa" style="padding:14px;">
             <h2 id="t-previa" style="margin:4px 6px 12px;" data-i18n="previa">Vista previa en vivo</h2>
             <div class="preview-marco">
               <div class="escena" id="preview">
@@ -1486,23 +1570,13 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m2 7 10 6L22 7"/></svg>
                 <span data-i18n="verAbrir">Ver cómo se abre</span>
               </button>
-              <button type="button" class="btn btn-wa" id="btn-whatsapp">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.3.8-1.7 1.6-2.4 1.6-.6.1-1.4.2-4.6-1-3.9-1.6-6.4-5.5-6.6-5.8-.2-.3-1.6-2.1-1.6-4s.9-2.8 1.3-3.1c.3-.4.7-.5 1-.5h.7c.2 0 .5 0 .8.6l1.1 2.7c.1.2.1.4 0 .6l-.5.7-.5.6c-.2.2-.3.4-.1.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.7.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.7 1.3c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
-                <span data-i18n="enviarWa">Enviar por WhatsApp</span>
-              </button>
             </div>
-            <div class="qr-box" id="qr-box" hidden>
-              <canvas id="qr" width="148" height="148" aria-hidden="true"></canvas>
-              <p data-i18n="qrTexto">Escanea el código para abrir la tarjeta en otro móvil</p>
-              <button type="button" class="chip" id="btn-imprimir" data-i18n2="imprimir">Tarjeta para imprimir con QR</button>
-              <p style="font-size:.78rem" data-i18n2="imprimirNota">Pégala en una tarjeta real, un regalo o un ramo de verdad: al escanearla, el ramo digital florecerá en el móvil.</p>
-            </div>
-            <p class="aviso-copia" id="aviso-copia" role="status"></p>
-            <p style="color:var(--muted); font-size:.85rem; margin:2px 6px 4px;" data-i18n="notaEnlace">El enlace lleva la tarjeta dentro: no guardamos nada en ningún servidor. Quien lo abra verá primero el sobre cerrado, en su idioma.</p>
           </section>
         </div>
       </div>
     </div>
+
+    <p class="aviso-copia" id="aviso-copia" role="status" aria-live="polite"></p>
 
     <!-- ============ EXPERIENCIA ============ -->
     <div id="experiencia" class="escena" hidden>
@@ -2383,9 +2457,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       vozNinguna: "No voice", vozRomantica: "Romantic", vozCalida: "Warm", vozElegante: "Elegant",
       claveEL: "ElevenLabs key (optional)", claveELAyuda: "With an ElevenLabs key the voice is professional and moving. Paste it here: it is only used from your browser, never saved and never travels in the link. Without a key, the card uses the opener's browser voice.",
       escucharDedicatoria: "Listen to the dedication", pararVoz: "Stop the voice",
-      tourVoz: "A bouquet made just for you. Wander through each flower slowly: its petals, its light, its dew…" }
+      tourVoz: "A bouquet made just for you. Wander through each flower slowly: its petals, its light, its dew…" },
+    ca: {"modelos": "Models llestos en 1 clic", "modelosAyuda": "Cada model porta les seves flors, colors, llum, efecte i música. Després pots canviar el que vulguis.", "melodia": "Melodia inclosa", "efectosExtra": "Efectes extra (es poden combinar)", "spotifyTitulo": "La teva música de Spotify", "spotifyAyuda": "Cerca una cançó sense iniciar sessió: escriu i veuràs els resultats amb la portada. Només les llistes necessiten el teu compte de Spotify. La música triada viatja dins de l'enllaç.", "spotifyNotaApi": "Cercar cançons no necessita res. Per a les teves llistes, enganxa el Client ID a l'opció avançada i prem «Connecta el meu Spotify».", "spotifyBuscar": "Cerca una cançó", "spotifyBuscarPh": "Nom de la cançó o de l'artista…", "spotifyBuscarBtn": "Cerca", "spotifyEscribe": "Escriu i els resultats apareixeran mentre escrius, sense prémer res.", "spotifyBuscando": "Cercant a Spotify…", "spotifyBuscandoCanciones": "Cercant cançons…", "spotifySinResultados": "No hi ha res amb aquest nom. Prova un altre títol o artista.", "spotifySinLogin": "Cerca sense iniciar sessió: escriu la cançó o l'artista i veuràs els resultats amb la portada.", "spotifyListasLogin": "Per veure les teves llistes, connecta el teu compte de Spotify.", "spotifyPreviewNota": "Avançament de 30 segons. A Spotify la sentiràs sencera.", "spotifyItunesLimite": "Apple demana esperar una mica (massa cerques). Espera uns segons i torna-ho a provar.", "spotifyVerListas": "Veure les meves llistes (iniciar sessió)", "spotifyBuscarSinLogin": "Cercar cançons sense iniciar sessió", "spotifyConectarParaBuscar": "Per veure les teves llistes, prem «Connecta el meu Spotify» i inicia sessió; la cerca es farà sola quan tornis.", "spotifyVolviendo": "Tornant de Spotify… la teva targeta és aquí, ja pots cercar la cançó.", "spotifySinBorrador": "He tornat de Spotify, però el navegador ha esborrat la targeta en canviar d'app: hauràs de tornar a escriure la dedicatòria. Pots triar l'ocasió i la música aquí, al pas 4.", "spotifySesionCaducada": "La sessió de Spotify ha caducat. Torna a prémer «Connecta el meu Spotify».", "spotifyErrorRed": "Spotify no ha respost. Revisa la connexió i torna-ho a provar.", "spotifyErrorCodigo": "Spotify no ha acceptat la connexió. Comprova que el Client ID i la Redirect URI són exactes.", "spotifyErrorDominio": "Spotify només accepta tornar a https://dannymedinacoronel.github.io/WeCelebrate/ — obre l'app des d'aquesta adreça i registra aquesta Redirect URI a la teva app de Spotify Developer.", "spotifyLinkCorto": "És un enllaç curt (spotify.link): obre'l a Spotify, toca «Compartir» i copia l'enllaç complet.", "spotifyElegida": "Música triada", "spotifyAbrir": "Obrir a Spotify", "spotifyQuitar": "Treure", "spotifyTusListas": "Les teves llistes", "spotifyTusCanciones": "Les teves cançons", "spotifyCancion": "Cançó", "spotifyLista": "Llista", "spotifyFiltroTodo": "Tot", "spotifyFiltroCanciones": "Cançons", "spotifyFiltroListas": "Les meves llistes", "spotifyFiltroAyuda": "Amb «Cançons» cerques una cançó concreta pel nom o l'artista, sense iniciar sessió. Amb «Les meves llistes» necessites el teu compte de Spotify: en tocar una llista, en veus les cançons per triar-ne una.", "spotifyCancionesSeccion": "Cançons", "spotifyListasSeccion": "Llistes", "spotifyEnTusListas": "A les teves llistes", "spotifyVerCanciones": "Veure cançons", "spotifyElegirLista": "Fer servir tota la llista", "spotifyVolverListas": "← Tornar", "spotifyCanciones": "cançons", "spotifyBuscandoEnListas": "Cercant a les teves llistes…", "spotifySinListas": "No tens cap llista amb aquest nom. Prova una altra paraula.", "spotifyListaVacia": "Aquesta llista no té cançons.", "spotifyError403": "Spotify no deixa entrar aquest compte: l'app està en mode Development i només accepta comptes afegits a Spotify Developer > User Management. Afegeix-lo allà o demana una ampliació de quota.", "spotifyError429": "Spotify demana esperar una mica (massa peticions). Espera uns segons i torna-ho a provar.", "spotifyErrorApi": "Spotify ha tornat un error: ", "spotifyErrorToken": "Spotify no ha donat un testimoni vàlid. Torna a connectar.", "spotifyAccesoDenegado": "Spotify ha denegat l'accés a aquest compte. Si l'app està en mode Development, cal afegir el compte a Spotify Developer > User Management.", "spotifyPegarTitulo": "O enganxa un enllaç de Spotify", "spotifyEnlace": "Enllaç de Spotify", "usarCancion": "Fer servir aquesta música", "spotifyCatalogo": "Populars per ocasió (1 clic)", "conectarSpotify": "Connecta el meu Spotify", "elegirMio": "Triar del meu Spotify", "spotifyIdTitulo": "El teu Client ID de Spotify (opcional, només al navegador)", "spotifyIdPh": "El teu Client ID de Spotify…", "spotifyComo": "Com connectar el teu Spotify", "spotifyPasos": "Enganxa el teu Client ID de Spotify a «El teu Client ID de Spotify» (pas 4, opció avançada) i prem «Connecta el meu Spotify». Només es desa al navegador.", "spotifyFaltaId": "Per connectar Spotify necessites el Client ID: enganxa'l a «El teu Client ID de Spotify» (pas 4, opció avançada). Cercar cançons funciona sense.", "spotifyPrimeroConectar": "Per a les teves llistes, primer enganxa el Client ID (opció avançada) i prem «Connecta el meu Spotify». Les cançons es poden cercar sense iniciar sessió.", "spotifyOk": "Música de Spotify llesta: viatjarà dins de l'enllaç.", "spotifyMal": "Aquest enllaç no sembla de Spotify. Copia'l des de «Compartir» a Spotify.", "spotifySinConexion": "Per veure les teves llistes, prem «Connecta el meu Spotify» i inicia sessió. Les cançons es poden cercar sense iniciar sessió.", "spotifyConectado": "Spotify connectat. Cerca una cançó a dalt o tria una de les teves llistes i cançons:", "spotifyElige": "Cerca una cançó a dalt, o tria música de les llistes o enganxa un enllaç.", "atras": "← Enrere", "siguiente": "Següent →", "compartirPaso": "Compartir", "ejemplo": "Omplir un exemple en 1 clic", "personalizarMas": "Personalitzar més", "filtrarPor": "Filtrar per categoria i mes", "spotifyAvanzado": "Opció avançada: Client ID de Spotify", "vozAvanzada": "Veu professional (opcional)", "girar": "Girar en 3D", "pararGiro": "Aturar el gir", "sonando": "Sonant", "melodiaDe": "Melodia", "fondo": "Fons de l'escena", "fondoAuto": "Automàtic", "camaras": "Càmeres", "camGeneral": "General", "camRosa": "Macro flor", "camLateral": "Lateral", "camCenital": "Des de dalt", "camOrbita": "Òrbita lenta", "camTour": "Recorregut de cinema", "narracion": "Narració amb veu", "narracionAyuda": "Si tries una veu, la targeta llegirà la dedicatòria en veu alta en obrir-se, en l'idioma de la targeta, mentre la càmera recorre el ram.", "vozNinguna": "Sense veu", "vozRomantica": "Romàntica", "vozCalida": "Càlida", "vozElegante": "Elegant", "claveEL": "Clau d'ElevenLabs (opcional)", "claveELAyuda": "Amb una clau d'ElevenLabs la veu serà professional i emocionant. Enganxa-la aquí: només s'usa des del teu navegador, no es desa i no viatja a l'enllaç. Sense clau, la targeta fa servir la veu del navegador de qui l'obre.", "escucharDedicatoria": "Escoltar la dedicatòria", "pararVoz": "Aturar la veu", "tourVoz": "Un ram fet només per a tu. Passeja per cada flor a poc a poc: els pètals, la llum, la rosada…"},
+    fr: {"modelos": "Modèles prêts en 1 clic", "modelosAyuda": "Chaque modèle apporte ses fleurs, couleurs, lumière, effet et musique. Vous pouvez tout changer ensuite.", "melodia": "Mélodie incluse", "efectosExtra": "Effets en plus (combinables)", "spotifyTitulo": "Votre musique Spotify", "spotifyAyuda": "Cherchez une chanson sans vous connecter : tapez et voyez les résultats avec leur pochette. Seules les playlists demandent votre compte Spotify. La musique choisie voyage dans le lien de la carte.", "spotifyNotaApi": "Chercher des chansons ne demande rien. Pour vos playlists, collez votre Client ID dans l'option avancée et appuyez sur « Connecter Spotify ».", "spotifyBuscar": "Chercher une chanson", "spotifyBuscarPh": "Titre ou artiste…", "spotifyBuscarBtn": "Chercher", "spotifyEscribe": "Tapez : les résultats apparaissent pendant la saisie, sans rien appuyer.", "spotifyBuscando": "Recherche sur Spotify…", "spotifyBuscandoCanciones": "Recherche de chansons…", "spotifySinResultados": "Rien trouvé avec ce nom. Essayez un autre titre ou artiste.", "spotifySinLogin": "Cherchez sans connexion : tapez la chanson ou l'artiste et voyez les résultats avec leur pochette.", "spotifyListasLogin": "Pour voir vos playlists, connectez votre compte Spotify.", "spotifyPreviewNota": "Extrait de 30 secondes. Sur Spotify vous l'écouterez en entier.", "spotifyItunesLimite": "Apple demande d'attendre un peu (trop de recherches). Patientez quelques secondes et réessayez.", "spotifyVerListas": "Voir mes playlists (connexion)", "spotifyBuscarSinLogin": "Chercher des chansons sans connexion", "spotifyConectarParaBuscar": "Pour voir vos playlists, appuyez sur « Connecter Spotify » et connectez-vous ; la recherche se lancera seule à votre retour.", "spotifyVolviendo": "Retour de Spotify… votre carte est là, vous pouvez chercher la chanson.", "spotifySinBorrador": "Je reviens de Spotify, mais le navigateur a effacé votre carte en changeant d'app : il faudra réécrire la dédicace. Vous pouvez rechoisir l'occasion et la musique ici, à l'étape 4.", "spotifySesionCaducada": "Votre session Spotify a expiré. Appuyez à nouveau sur « Connecter Spotify ».", "spotifyErrorRed": "Spotify n'a pas répondu. Vérifiez votre connexion et réessayez.", "spotifyErrorCodigo": "Spotify n'a pas accepté la connexion. Vérifiez que le Client ID et la Redirect URI sont exacts.", "spotifyErrorDominio": "Spotify n'accepte le retour que vers https://dannymedinacoronel.github.io/WeCelebrate/ — ouvrez l'app depuis cette adresse et enregistrez cette Redirect URI dans votre app Spotify Developer.", "spotifyLinkCorto": "C'est un lien court (spotify.link) : ouvrez-le dans Spotify, touchez « Partager » et copiez le lien complet.", "spotifyElegida": "Musique choisie", "spotifyAbrir": "Ouvrir dans Spotify", "spotifyQuitar": "Retirer", "spotifyTusListas": "Vos playlists", "spotifyTusCanciones": "Vos chansons", "spotifyCancion": "Chanson", "spotifyLista": "Playlist", "spotifyFiltroTodo": "Tout", "spotifyFiltroCanciones": "Chansons", "spotifyFiltroListas": "Mes playlists", "spotifyFiltroAyuda": "Avec « Chansons », vous cherchez une chanson précise par titre ou artiste, sans connexion. Avec « Mes playlists », il faut votre compte Spotify : touchez une playlist pour voir ses chansons et en choisir une.", "spotifyCancionesSeccion": "Chansons", "spotifyListasSeccion": "Playlists", "spotifyEnTusListas": "Dans vos playlists", "spotifyVerCanciones": "Voir les chansons", "spotifyElegirLista": "Utiliser toute la playlist", "spotifyVolverListas": "← Retour", "spotifyCanciones": "titres", "spotifyBuscandoEnListas": "Recherche dans vos playlists…", "spotifySinListas": "Aucune playlist avec ce nom. Essayez un autre mot.", "spotifyListaVacia": "Cette playlist n'a pas de chansons.", "spotifyError403": "Spotify refuse ce compte : l'app est en mode Development et n'accepte que les comptes ajoutés dans Spotify Developer > User Management. Ajoutez-le là ou demandez une extension de quota.", "spotifyError429": "Spotify demande d'attendre un peu (trop de requêtes). Patientez quelques secondes et réessayez.", "spotifyErrorApi": "Spotify a renvoyé une erreur : ", "spotifyErrorToken": "Spotify n'a pas fourni de jeton valide. Reconnectez-vous.", "spotifyAccesoDenegado": "Spotify a refusé l'accès à ce compte. Si l'app est en mode Development, il faut l'ajouter dans Spotify Developer > User Management.", "spotifyPegarTitulo": "Ou collez un lien Spotify", "spotifyEnlace": "Lien Spotify", "usarCancion": "Utiliser cette musique", "spotifyCatalogo": "Populaires par occasion (1 clic)", "conectarSpotify": "Connecter Spotify", "elegirMio": "Choisir dans mon Spotify", "spotifyIdTitulo": "Votre Client ID Spotify (facultatif, seulement dans le navigateur)", "spotifyIdPh": "Votre Client ID Spotify…", "spotifyComo": "Comment connecter votre Spotify", "spotifyPasos": "Collez votre Client ID Spotify dans « Votre Client ID Spotify » (étape 4, option avancée) et appuyez sur « Connecter Spotify ». Il reste dans votre navigateur.", "spotifyFaltaId": "Pour connecter Spotify, il faut votre Client ID : collez-le dans « Votre Client ID Spotify » (étape 4, option avancée). La recherche de chansons marche sans.", "spotifyPrimeroConectar": "Pour vos playlists, collez d'abord votre Client ID (option avancée) et appuyez sur « Connecter Spotify ». Les chansons se cherchent sans connexion.", "spotifyOk": "Musique Spotify prête : elle voyagera dans le lien de la carte.", "spotifyMal": "Ce lien ne ressemble pas à Spotify. Copiez-le depuis « Partager » dans Spotify.", "spotifySinConexion": "Pour voir vos playlists, appuyez sur « Connecter Spotify » et connectez-vous. Les chansons se cherchent sans connexion.", "spotifyConectado": "Spotify connecté. Cherchez une chanson ci-dessus ou choisissez dans vos playlists et chansons :", "spotifyElige": "Cherchez une chanson ci-dessus, choisissez dans les listes ou collez un lien.", "atras": "← Retour", "siguiente": "Suivant →", "compartirPaso": "Partager", "ejemplo": "Remplir un exemple en 1 clic", "personalizarMas": "Personnaliser davantage", "filtrarPor": "Filtrer par catégorie et mois", "spotifyAvanzado": "Option avancée : Client ID Spotify", "vozAvanzada": "Voix professionnelle (facultatif)", "girar": "Tourner en 3D", "pararGiro": "Arrêter la rotation", "sonando": "En lecture", "melodiaDe": "Mélodie", "fondo": "Fond de la scène", "fondoAuto": "Automatique", "camaras": "Caméras", "camGeneral": "Plan large", "camRosa": "Macro fleur", "camLateral": "Côté", "camCenital": "Vue du dessus", "camOrbita": "Orbite lente", "camTour": "Parcours cinéma", "narracion": "Narration vocale", "narracionAyuda": "Choisissez une voix et la carte lira la dédicace à voix haute à l'ouverture, dans la langue de la carte, pendant que la caméra parcourt le bouquet.", "vozNinguna": "Sans voix", "vozRomantica": "Romantique", "vozCalida": "Chaleureuse", "vozElegante": "Élégante", "claveEL": "Clé ElevenLabs (facultatif)", "claveELAyuda": "Avec une clé ElevenLabs, la voix sera professionnelle et émouvante. Collez-la ici : elle ne sert que depuis votre navigateur, n'est pas enregistrée et ne voyage pas dans le lien. Sans clé, la carte utilise la voix du navigateur de la personne qui l'ouvre.", "escucharDedicatoria": "Écouter la dédicace", "pararVoz": "Arrêter la voix", "tourVoz": "Un bouquet fait rien que pour vous. Promenez-vous lentement entre les fleurs : leurs pétales, leur lumière, leur rosée…"},
+    pt: {"modelos": "Modelos prontos em 1 clique", "modelosAyuda": "Cada modelo traz as suas flores, cores, luz, efeito e música. Depois podes mudar o que quiseres.", "melodia": "Melodia incluída", "efectosExtra": "Efeitos extra (combináveis)", "spotifyTitulo": "A tua música do Spotify", "spotifyAyuda": "Procura uma música sem iniciar sessão: escreve e vês os resultados com a capa. Só as playlists precisam da tua conta Spotify. A música escolhida viaja dentro do link do cartão.", "spotifyNotaApi": "Procurar músicas não precisa de nada. Para as tuas playlists, cola o Client ID na opção avançada e carrega em «Ligar o meu Spotify».", "spotifyBuscar": "Procurar uma música", "spotifyBuscarPh": "Nome da música ou do artista…", "spotifyBuscarBtn": "Procurar", "spotifyEscribe": "Escreve e os resultados aparecem enquanto escreves, sem carregar em nada.", "spotifyBuscando": "A procurar no Spotify…", "spotifyBuscandoCanciones": "A procurar músicas…", "spotifySinResultados": "Nada encontrado com esse nome. Experimenta outro título ou artista.", "spotifySinLogin": "Procura sem iniciar sessão: escreve a música ou o artista e vês os resultados com a capa.", "spotifyListasLogin": "Para ver as tuas playlists, liga a tua conta Spotify.", "spotifyPreviewNota": "Antevisão de 30 segundos. No Spotify ouves a música inteira.", "spotifyItunesLimite": "A Apple pede para esperar um pouco (demasiadas pesquisas). Espera uns segundos e tenta outra vez.", "spotifyVerListas": "Ver as minhas playlists (iniciar sessão)", "spotifyBuscarSinLogin": "Procurar músicas sem iniciar sessão", "spotifyConectarParaBuscar": "Para ver as tuas playlists, carrega em «Ligar o meu Spotify» e inicia sessão; a pesquisa faz-se sozinha quando voltares.", "spotifyVolviendo": "De volta do Spotify… o teu cartão está aqui, já podes procurar a música.", "spotifySinBorrador": "Voltei do Spotify, mas o navegador apagou o teu cartão ao mudar de app: vais ter de escrever a dedicatória outra vez. Podes voltar a escolher a ocasião e a música aqui, no passo 4.", "spotifySesionCaducada": "A tua sessão do Spotify expirou. Carrega outra vez em «Ligar o meu Spotify».", "spotifyErrorRed": "O Spotify não respondeu. Verifica a ligação e tenta outra vez.", "spotifyErrorCodigo": "O Spotify não aceitou a ligação. Confirma que o Client ID e a Redirect URI estão exatos.", "spotifyErrorDominio": "O Spotify só aceita voltar para https://dannymedinacoronel.github.io/WeCelebrate/ — abre a app a partir desse endereço e regista essa Redirect URI na tua app do Spotify Developer.", "spotifyLinkCorto": "É um link curto (spotify.link): abre-o no Spotify, toca em «Partilhar» e copia o link completo.", "spotifyElegida": "Música escolhida", "spotifyAbrir": "Abrir no Spotify", "spotifyQuitar": "Remover", "spotifyTusListas": "As tuas playlists", "spotifyTusCanciones": "As tuas músicas", "spotifyCancion": "Música", "spotifyLista": "Playlist", "spotifyFiltroTodo": "Tudo", "spotifyFiltroCanciones": "Músicas", "spotifyFiltroListas": "As minhas playlists", "spotifyFiltroAyuda": "Com «Músicas» procuras uma música concreta pelo nome ou artista, sem iniciar sessão. Com «As minhas playlists» precisas da tua conta Spotify: ao tocar numa playlist, vês as músicas para escolher uma.", "spotifyCancionesSeccion": "Músicas", "spotifyListasSeccion": "Playlists", "spotifyEnTusListas": "Nas tuas playlists", "spotifyVerCanciones": "Ver músicas", "spotifyElegirLista": "Usar a playlist inteira", "spotifyVolverListas": "← Voltar", "spotifyCanciones": "músicas", "spotifyBuscandoEnListas": "A procurar nas tuas playlists…", "spotifySinListas": "Não tens nenhuma playlist com esse nome. Experimenta outra palavra.", "spotifyListaVacia": "Esta playlist não tem músicas.", "spotifyError403": "O Spotify não deixa entrar essa conta: a app está em modo Development e só aceita contas adicionadas em Spotify Developer > User Management. Adiciona-a lá ou pede uma extensão de quota.", "spotifyError429": "O Spotify pede para esperar um pouco (demasiados pedidos). Espera uns segundos e tenta outra vez.", "spotifyErrorApi": "O Spotify devolveu um erro: ", "spotifyErrorToken": "O Spotify não deu um token válido. Liga outra vez.", "spotifyAccesoDenegado": "O Spotify negou o acesso a essa conta. Se a app estiver em modo Development, a conta tem de ser adicionada em Spotify Developer > User Management.", "spotifyPegarTitulo": "Ou cola um link do Spotify", "spotifyEnlace": "Link do Spotify", "usarCancion": "Usar esta música", "spotifyCatalogo": "Populares por ocasião (1 clique)", "conectarSpotify": "Ligar o meu Spotify", "elegirMio": "Escolher do meu Spotify", "spotifyIdTitulo": "O teu Client ID do Spotify (opcional, só no navegador)", "spotifyIdPh": "O teu Client ID do Spotify…", "spotifyComo": "Como ligar o teu Spotify", "spotifyPasos": "Cola o teu Client ID do Spotify em «O teu Client ID do Spotify» (passo 4, opção avançada) e carrega em «Ligar o meu Spotify». Fica guardado só no teu navegador.", "spotifyFaltaId": "Para ligar o Spotify precisas do Client ID: cola-o em «O teu Client ID do Spotify» (passo 4, opção avançada). Procurar músicas funciona sem ele.", "spotifyPrimeroConectar": "Para as tuas playlists, cola primeiro o Client ID (opção avançada) e carrega em «Ligar o meu Spotify». As músicas procuram-se sem iniciar sessão.", "spotifyOk": "Música do Spotify pronta: vai dentro do link do cartão.", "spotifyMal": "Esse link não parece do Spotify. Copia-o a partir de «Partilhar» no Spotify.", "spotifySinConexion": "Para ver as tuas playlists, carrega em «Ligar o meu Spotify» e inicia sessão. As músicas procuram-se sem iniciar sessão.", "spotifyConectado": "Spotify ligado. Procura uma música acima ou escolhe nas tuas playlists e músicas:", "spotifyElige": "Procura uma música acima, escolhe nas listas ou cola um link.", "atras": "← Voltar", "siguiente": "Seguinte →", "compartirPaso": "Partilhar", "ejemplo": "Preencher um exemplo em 1 clique", "personalizarMas": "Personalizar mais", "filtrarPor": "Filtrar por categoria e mês", "spotifyAvanzado": "Opção avançada: Client ID do Spotify", "vozAvanzada": "Voz profissional (opcional)", "girar": "Girar em 3D", "pararGiro": "Parar de girar", "sonando": "A tocar", "melodiaDe": "Melodia", "fondo": "Fundo da cena", "fondoAuto": "Automático", "camaras": "Câmaras", "camGeneral": "Geral", "camRosa": "Macro flor", "camLateral": "Lateral", "camCenital": "De cima", "camOrbita": "Órbita lenta", "camTour": "Passeio de cinema", "narracion": "Narração com voz", "narracionAyuda": "Se escolheres uma voz, o cartão lê a dedicatória em voz alta ao abrir, no idioma do cartão, enquanto a câmara percorre o ramo.", "vozNinguna": "Sem voz", "vozRomantica": "Romântica", "vozCalida": "Calorosa", "vozElegante": "Elegante", "claveEL": "Chave do ElevenLabs (opcional)", "claveELAyuda": "Com uma chave do ElevenLabs a voz fica profissional e emocionante. Cola-a aqui: só é usada no teu navegador, não é guardada e não viaja no link. Sem chave, o cartão usa a voz do navegador de quem o abre.", "escucharDedicatoria": "Ouvir a dedicatória", "pararVoz": "Parar a voz", "tourVoz": "Um ramo feito só para ti. Passeia devagar por cada flor: as pétalas, a luz, o orvalho…"},
+    it: {"modelos": "Modelli pronti in 1 clic", "modelosAyuda": "Ogni modello porta i suoi fiori, colori, luce, effetto e musica. Poi puoi cambiare ciò che vuoi.", "melodia": "Melodia inclusa", "efectosExtra": "Effetti extra (combinabili)", "spotifyTitulo": "La tua musica di Spotify", "spotifyAyuda": "Cerca un brano senza accedere: scrivi e vedrai i risultati con la copertina. Solo le playlist richiedono il tuo account Spotify. La musica scelta viaggia nel link del biglietto.", "spotifyNotaApi": "Cercare brani non richiede nulla. Per le tue playlist, incolla il Client ID nell'opzione avanzata e premi «Collega il mio Spotify».", "spotifyBuscar": "Cerca un brano", "spotifyBuscarPh": "Titolo o artista…", "spotifyBuscarBtn": "Cerca", "spotifyEscribe": "Scrivi e i risultati appariranno mentre digiti, senza premere nulla.", "spotifyBuscando": "Ricerca su Spotify…", "spotifyBuscandoCanciones": "Ricerca brani…", "spotifySinResultados": "Nessun risultato con quel nome. Prova un altro titolo o artista.", "spotifySinLogin": "Cerca senza accedere: scrivi il brano o l'artista e vedrai i risultati con la copertina.", "spotifyListasLogin": "Per vedere le tue playlist, collega il tuo account Spotify.", "spotifyPreviewNota": "Anteprima di 30 secondi. Su Spotify la ascolti intera.", "spotifyItunesLimite": "Apple chiede di aspettare un po' (troppe ricerche). Attendi qualche secondo e riprova.", "spotifyVerListas": "Vedi le mie playlist (accedi)", "spotifyBuscarSinLogin": "Cerca brani senza accedere", "spotifyConectarParaBuscar": "Per vedere le tue playlist, premi «Collega il mio Spotify» e accedi; la ricerca partirà da sola al ritorno.", "spotifyVolviendo": "Di ritorno da Spotify… il tuo biglietto è qui, ora puoi cercare il brano.", "spotifySinBorrador": "Sono tornato da Spotify, ma il browser ha cancellato il biglietto cambiando app: dovrai riscrivere la dedica. Puoi riscegliere l'occasione e la musica qui, al passo 4.", "spotifySesionCaducada": "La sessione di Spotify è scaduta. Premi di nuovo «Collega il mio Spotify».", "spotifyErrorRed": "Spotify non ha risposto. Controlla la connessione e riprova.", "spotifyErrorCodigo": "Spotify non ha accettato la connessione. Verifica che Client ID e Redirect URI siano esatti.", "spotifyErrorDominio": "Spotify accetta il ritorno solo a https://dannymedinacoronel.github.io/WeCelebrate/ — apri l'app da quell'indirizzo e registra quella Redirect URI nella tua app di Spotify Developer.", "spotifyLinkCorto": "È un link breve (spotify.link): aprilo in Spotify, tocca «Condividi» e copia il link completo.", "spotifyElegida": "Musica scelta", "spotifyAbrir": "Apri in Spotify", "spotifyQuitar": "Rimuovi", "spotifyTusListas": "Le tue playlist", "spotifyTusCanciones": "I tuoi brani", "spotifyCancion": "Brano", "spotifyLista": "Playlist", "spotifyFiltroTodo": "Tutto", "spotifyFiltroCanciones": "Brani", "spotifyFiltroListas": "Le mie playlist", "spotifyFiltroAyuda": "Con «Brani» cerchi un brano preciso per titolo o artista, senza accedere. Con «Le mie playlist» serve il tuo account Spotify: toccando una playlist vedi i brani per sceglierne uno.", "spotifyCancionesSeccion": "Brani", "spotifyListasSeccion": "Playlist", "spotifyEnTusListas": "Nelle tue playlist", "spotifyVerCanciones": "Vedi brani", "spotifyElegirLista": "Usa tutta la playlist", "spotifyVolverListas": "← Indietro", "spotifyCanciones": "brani", "spotifyBuscandoEnListas": "Ricerca nelle tue playlist…", "spotifySinListas": "Nessuna playlist con quel nome. Prova un'altra parola.", "spotifyListaVacia": "Questa playlist non ha brani.", "spotifyError403": "Spotify non fa entrare quell'account: l'app è in modalità Development e accetta solo account aggiunti in Spotify Developer > User Management. Aggiungilo lì o chiedi un'estensione di quota.", "spotifyError429": "Spotify chiede di aspettare un po' (troppe richieste). Attendi qualche secondo e riprova.", "spotifyErrorApi": "Spotify ha restituito un errore: ", "spotifyErrorToken": "Spotify non ha dato un token valido. Ricollegati.", "spotifyAccesoDenegado": "Spotify ha negato l'accesso a quell'account. Se l'app è in modalità Development, l'account va aggiunto in Spotify Developer > User Management.", "spotifyPegarTitulo": "Oppure incolla un link di Spotify", "spotifyEnlace": "Link di Spotify", "usarCancion": "Usa questa musica", "spotifyCatalogo": "Popolari per occasione (1 clic)", "conectarSpotify": "Collega il mio Spotify", "elegirMio": "Scegli dal mio Spotify", "spotifyIdTitulo": "Il tuo Client ID di Spotify (facoltativo, solo nel browser)", "spotifyIdPh": "Il tuo Client ID di Spotify…", "spotifyComo": "Come collegare il tuo Spotify", "spotifyPasos": "Incolla il tuo Client ID di Spotify in «Il tuo Client ID di Spotify» (passo 4, opzione avanzata) e premi «Collega il mio Spotify». Resta solo nel tuo browser.", "spotifyFaltaId": "Per collegare Spotify serve il Client ID: incollalo in «Il tuo Client ID di Spotify» (passo 4, opzione avanzata). La ricerca dei brani funziona anche senza.", "spotifyPrimeroConectar": "Per le tue playlist, incolla prima il Client ID (opzione avanzata) e premi «Collega il mio Spotify». I brani si cercano senza accedere.", "spotifyOk": "Musica di Spotify pronta: viaggerà nel link del biglietto.", "spotifyMal": "Quel link non sembra di Spotify. Copialo da «Condividi» in Spotify.", "spotifySinConexion": "Per vedere le tue playlist, premi «Collega il mio Spotify» e accedi. I brani si cercano senza accedere.", "spotifyConectado": "Spotify collegato. Cerca un brano qui sopra o scegli tra le tue playlist e i tuoi brani:", "spotifyElige": "Cerca un brano qui sopra, scegli dalle liste o incolla un link.", "atras": "← Indietro", "siguiente": "Avanti →", "compartirPaso": "Condividi", "ejemplo": "Compila un esempio in 1 clic", "personalizarMas": "Personalizza ancora", "filtrarPor": "Filtra per categoria e mese", "spotifyAvanzado": "Opzione avanzata: Client ID di Spotify", "vozAvanzada": "Voce professionale (facoltativo)", "girar": "Ruota in 3D", "pararGiro": "Ferma la rotazione", "sonando": "In riproduzione", "melodiaDe": "Melodia", "fondo": "Sfondo della scena", "fondoAuto": "Automatico", "camaras": "Telecamere", "camGeneral": "Panoramica", "camRosa": "Macro fiore", "camLateral": "Laterale", "camCenital": "Dall'alto", "camOrbita": "Orbita lenta", "camTour": "Giro cinematografico", "narracion": "Narrazione vocale", "narracionAyuda": "Scegli una voce e il biglietto leggerà la dedica ad alta voce all'apertura, nella lingua del biglietto, mentre la telecamera percorre il mazzo.", "vozNinguna": "Senza voce", "vozRomantica": "Romantica", "vozCalida": "Calda", "vozElegante": "Elegante", "claveEL": "Chiave ElevenLabs (facoltativa)", "claveELAyuda": "Con una chiave ElevenLabs la voce sarà professionale ed emozionante. Incollala qui: si usa solo dal tuo browser, non viene salvata e non viaggia nel link. Senza chiave, il biglietto usa la voce del browser di chi lo apre.", "escucharDedicatoria": "Ascolta la dedica", "pararVoz": "Ferma la voce", "tourVoz": "Un mazzo fatto solo per te. Passeggia piano tra i fiori: i petali, la luce, la rugiada…"}
     };
-    if (T3[idioma]) Object.assign(T[idioma], T3[idioma]);
+    Object.keys(T3).forEach(function (lg) { if (T[lg]) Object.assign(T[lg], T3[lg]); });
     Object.assign(T.es, T3.es); Object.assign(T.en, T3.en);
     var PASO_N = {
       ocasion: ["Ocasión", "Occasion", "Ocasió", "Occasion", "Ocasião", "Occasione"],
@@ -2394,7 +2472,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       sorpresas: ["Sorpresas", "Surprises", "Sorpreses", "Surprises", "Surpresas", "Sorprese"],
       dedicatoria: ["Dedicatoria", "Message", "Dedicatòria", "Message", "Dedicatória", "Dedica"],
       musica: ["Música", "Music", "Música", "Musique", "Música", "Musica"],
-      comparte: ["Comparte", "Share", "Comparteix", "Partager", "Partilha", "Condividi"]
+      comparte: ["Compartir", "Share", "Comparteix", "Partager", "Partilhar", "Condividi"]
     };
     var MELODIA_N = {
       caja: ["Caja de música", "Music box", "Capsa de música", "Boîte à musique", "Caixa de música", "Carillon"],
@@ -2420,37 +2498,37 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     "use strict";
     /* ===== Juegos nuevos + textos que faltaban por traducir (6 idiomas) ===== */
     var T4 = {
-    es: { gGanado: "¡Conseguido! Aquí está tu tarjeta…", juegoTesoro: "Búsqueda del tesoro: 3 flores escondidas en regalos", juegoRasca: "Rasca y descubre", juegoMemoria: "Memoria de flores (parejas)", juegoGlobos: "Explota los globos", juegoPuzzle: "Puzle de la tarjeta", juegoAdivina: "Pregunta secreta para abrir", juegoAtrapa: "Atrapa los corazones",
+    es: { papelLazoMarco: "Papel, lazo y marco", dedAyuda: "Para quién, de parte de quién y tu mensaje. Una frase de ejemplo te lo deja listo en 1 clic.", aperturaFirmas: "Fecha de apertura y firmas (opcional)", ocasionAyuda: "Busca la celebración y tócala: la tarjeta adopta su saludo y su escena 3D.", visualAyuda: "El fondo y los efectos de la escena 3D. Se ven en vivo en la vista previa.", fondoEfectos: "Fondo y efectos", musicaVoz: "Música y voz", spClientAyuda: "Opcional. Pega aquí tu Client ID de Spotify: se guarda solo en tu navegador. Sin él, buscar canciones funciona igual; solo tus playlists necesitan iniciar sesión.", spUsar: "Usar una canción de Spotify (opcional)", compAyuda: "Revisa que todo está como quieres y compártela. El enlace lleva la tarjeta dentro: sin registros y gratis.", rOcasion: "Ocasión", rPara: "Para", rDe: "De", rRamo: "Ramo", rMusica: "Música", rJuego: "Mini-juego", nFlores: "{n} flores", copiarEnlace: "Copiar enlace", enlaceCopiado: "¡Enlace copiado! Pégalo donde quieras.", compartirOtras: "Compartir en otra app…", verPrevia: "Ver la vista previa", gGanado: "¡Conseguido! Aquí está tu tarjeta…", juegoTesoro: "Búsqueda del tesoro: 3 flores escondidas en regalos", juegoRasca: "Rasca y descubre", juegoMemoria: "Memoria de flores (parejas)", juegoGlobos: "Explota los globos", juegoPuzzle: "Puzle de la tarjeta", juegoAdivina: "Pregunta secreta para abrir", juegoAtrapa: "Atrapa los corazones",
       dTesoro: "Toca los regalos: 3 esconden una flor y tus pistas.", dRasca: "Rasca la tarjeta con el dedo para descubrir quién te felicita.", dMemoria: "Dale la vuelta a las cartas y encuentra las 6 parejas de flores.", dGlobos: "Explota 8 globos antes de que se escapen volando.", dPuzzle: "Intercambia las piezas hasta recomponer la imagen.", dAdivina: "Solo se abre si responde bien a una pregunta que solo vosotros sabéis.", dAtrapa: "Atrapa 10 corazones que caen del cielo.", dNinguno: "La tarjeta se abre directamente al tocar el sello.",
       gTesoroT: "Abre los regalos", gRascaT: "Rasca para descubrir tu sorpresa", gRascaP: "Pasa el dedo por la tarjeta dorada", gMemoriaT: "Encuentra las parejas", gMemoriaP: "Toca dos cartas para darles la vuelta", gGlobosT: "¡Explota los globos!", gGlobosP: "Tócalos antes de que se escapen", gPuzzleT: "Ordena el puzle", gPuzzleP: "Toca dos piezas para intercambiarlas", gAdivinaT: "Responde para abrir tu tarjeta", gAtrapaT: "¡Atrapa los corazones!", gAtrapaP: "Tócalos antes de que lleguen al suelo",
       gParejas: "parejas", gMovs: "movimientos", gGlobos: "globos", gCorazones: "corazones", gComprobar: "Comprobar", gRespuestaPh: "Tu respuesta…", gFallo: "¡Casi! Prueba otra vez", gPista: "Pista: empieza por «{l}» y tiene {n} letras", gAbrirIgual: "Abrir igualmente", gBien: "¡Correcto!", gSaltar: "Saltar juego", gVacio: "Vacío… ¡sigue buscando!",
       adivinaP: "Pregunta secreta", adivinaPPh: "¿Dónde nos conocimos?", adivinaR: "Respuesta correcta", adivinaRPh: "En la playa", adivinaAyuda: "No importan mayúsculas ni tildes. Tras 3 fallos se da una pista.",
       heroM1: "Celebraciones", heroM2: "Escena real", heroM3: "Sin registro", heroM4: "Mini-juegos" },
-    en: { gGanado: "You did it! Here is your card…", juegoTesoro: "Treasure hunt: 3 flowers hidden in gifts", juegoRasca: "Scratch to reveal", juegoMemoria: "Flower memory (pairs)", juegoGlobos: "Pop the balloons", juegoPuzzle: "Card puzzle", juegoAdivina: "Secret question to open", juegoAtrapa: "Catch the hearts",
+    en: { papelLazoMarco: "Wrapping, ribbon and frame", dedAyuda: "Who it's for, who it's from and your message. An example phrase gets it ready in 1 click.", aperturaFirmas: "Opening date and signatures (optional)", ocasionAyuda: "Find the celebration and tap it: the card takes its greeting and 3D scene.", visualAyuda: "The background and effects of the 3D scene. You see them live in the preview.", fondoEfectos: "Background and effects", musicaVoz: "Music and voice", spClientAyuda: "Optional. Paste your Spotify Client ID here: it's only saved in your browser. Song search works without it; only your playlists need you to sign in.", spUsar: "Use a Spotify song (optional)", compAyuda: "Check everything looks right and share it. The link carries the card inside: free, no sign-up.", rOcasion: "Occasion", rPara: "To", rDe: "From", rRamo: "Bouquet", rMusica: "Music", rJuego: "Mini-game", nFlores: "{n} flowers", copiarEnlace: "Copy link", enlaceCopiado: "Link copied! Paste it anywhere.", compartirOtras: "Share in another app…", verPrevia: "See the preview", gGanado: "You did it! Here is your card…", juegoTesoro: "Treasure hunt: 3 flowers hidden in gifts", juegoRasca: "Scratch to reveal", juegoMemoria: "Flower memory (pairs)", juegoGlobos: "Pop the balloons", juegoPuzzle: "Card puzzle", juegoAdivina: "Secret question to open", juegoAtrapa: "Catch the hearts",
       dTesoro: "Tap the gifts: 3 hide a flower and your clues.", dRasca: "Scratch the card with a finger to reveal who's celebrating them.", dMemoria: "Flip the cards and find the 6 pairs of flowers.", dGlobos: "Pop 8 balloons before they float away.", dPuzzle: "Swap the pieces until the picture is complete.", dAdivina: "It only opens with the right answer to a question only you two know.", dAtrapa: "Catch 10 hearts falling from the sky.", dNinguno: "The card opens straight away when the seal is tapped.",
       gTesoroT: "Open the gifts", gRascaT: "Scratch to reveal your surprise", gRascaP: "Swipe your finger over the golden card", gMemoriaT: "Find the pairs", gMemoriaP: "Tap two cards to flip them", gGlobosT: "Pop the balloons!", gGlobosP: "Tap them before they escape", gPuzzleT: "Solve the puzzle", gPuzzleP: "Tap two pieces to swap them", gAdivinaT: "Answer to open your card", gAtrapaT: "Catch the hearts!", gAtrapaP: "Tap them before they hit the ground",
       gParejas: "pairs", gMovs: "moves", gGlobos: "balloons", gCorazones: "hearts", gComprobar: "Check", gRespuestaPh: "Your answer…", gFallo: "So close! Try again", gPista: "Hint: it starts with “{l}” and has {n} letters", gAbrirIgual: "Open anyway", gBien: "Correct!", gSaltar: "Skip game", gVacio: "Empty… keep looking!",
       adivinaP: "Secret question", adivinaPPh: "Where did we first meet?", adivinaR: "Correct answer", adivinaRPh: "At the beach", adivinaAyuda: "Capitals and accents don't matter. After 3 misses a hint appears.",
       heroM1: "Celebrations", heroM2: "Real scene", heroM3: "No sign-up", heroM4: "Mini-games" },
-    ca: { gGanado: "Aconseguit! Aquí tens la teva targeta…", juegoTesoro: "Cerca del tresor: 3 flors amagades en regals", juegoRasca: "Rasca i descobreix", juegoMemoria: "Memòria de flors (parelles)", juegoGlobos: "Rebenta els globus", juegoPuzzle: "Trencaclosques de la targeta", juegoAdivina: "Pregunta secreta per obrir", juegoAtrapa: "Atrapa els cors",
+    ca: { papelLazoMarco: "Paper, llaç i marc", dedAyuda: "Per a qui, de part de qui i el teu missatge. Una frase d'exemple t'ho deixa llest en 1 clic.", aperturaFirmas: "Data d'obertura i signatures (opcional)", ocasionAyuda: "Cerca la celebració i toca-la: la targeta n'adopta la salutació i l'escena 3D.", visualAyuda: "El fons i els efectes de l'escena 3D. Es veuen en directe a la vista prèvia.", fondoEfectos: "Fons i efectes", musicaVoz: "Música i veu", spClientAyuda: "Opcional. Enganxa aquí el teu Client ID de Spotify: només es desa al teu navegador. Sense ell, cercar cançons funciona igual; només les teves llistes necessiten iniciar sessió.", spUsar: "Fer servir una cançó de Spotify (opcional)", compAyuda: "Revisa que tot està com vols i comparteix-la. L'enllaç porta la targeta a dins: sense registres i gratis.", rOcasion: "Ocasió", rPara: "Per a", rDe: "De", rRamo: "Ram", rMusica: "Música", rJuego: "Minijoc", nFlores: "{n} flors", copiarEnlace: "Copia l'enllaç", enlaceCopiado: "Enllaç copiat! Enganxa'l on vulguis.", compartirOtras: "Comparteix en una altra app…", verPrevia: "Veure la vista prèvia", gGanado: "Aconseguit! Aquí tens la teva targeta…", juegoTesoro: "Cerca del tresor: 3 flors amagades en regals", juegoRasca: "Rasca i descobreix", juegoMemoria: "Memòria de flors (parelles)", juegoGlobos: "Rebenta els globus", juegoPuzzle: "Trencaclosques de la targeta", juegoAdivina: "Pregunta secreta per obrir", juegoAtrapa: "Atrapa els cors",
       dTesoro: "Toca els regals: 3 amaguen una flor i les teves pistes.", dRasca: "Rasca la targeta amb el dit per descobrir qui la felicita.", dMemoria: "Gira les cartes i troba les 6 parelles de flors.", dGlobos: "Rebenta 8 globus abans que s'escapin volant.", dPuzzle: "Intercanvia les peces fins a refer la imatge.", dAdivina: "Només s'obre si respon bé una pregunta que només sabeu vosaltres.", dAtrapa: "Atrapa 10 cors que cauen del cel.", dNinguno: "La targeta s'obre directament en tocar el segell.",
       gTesoroT: "Obre els regals", gRascaT: "Rasca per descobrir la sorpresa", gRascaP: "Passa el dit per la targeta daurada", gMemoriaT: "Troba les parelles", gMemoriaP: "Toca dues cartes per girar-les", gGlobosT: "Rebenta els globus!", gGlobosP: "Toca'ls abans que s'escapin", gPuzzleT: "Ordena el trencaclosques", gPuzzleP: "Toca dues peces per intercanviar-les", gAdivinaT: "Respon per obrir la targeta", gAtrapaT: "Atrapa els cors!", gAtrapaP: "Toca'ls abans que arribin a terra",
       gParejas: "parelles", gMovs: "moviments", gGlobos: "globus", gCorazones: "cors", gComprobar: "Comprova", gRespuestaPh: "La teva resposta…", gFallo: "Gairebé! Torna-ho a provar", gPista: "Pista: comença per «{l}» i té {n} lletres", gAbrirIgual: "Obre igualment", gBien: "Correcte!", gSaltar: "Salta el joc", gVacio: "Buit… continua buscant!",
       adivinaP: "Pregunta secreta", adivinaPPh: "On ens vam conèixer?", adivinaR: "Resposta correcta", adivinaRPh: "A la platja", adivinaAyuda: "No importen majúscules ni accents. Després de 3 errors es dona una pista.",
       heroM1: "Celebracions", heroM2: "Escena real", heroM3: "Sense registre", heroM4: "Minijocs" },
-    fr: { gGanado: "Réussi ! Voici votre carte…", juegoTesoro: "Chasse au trésor : 3 fleurs cachées dans des cadeaux", juegoRasca: "Grattez pour découvrir", juegoMemoria: "Memory de fleurs (paires)", juegoGlobos: "Éclatez les ballons", juegoPuzzle: "Puzzle de la carte", juegoAdivina: "Question secrète pour ouvrir", juegoAtrapa: "Attrapez les cœurs",
+    fr: { papelLazoMarco: "Papier, ruban et cadre", dedAyuda: "Pour qui, de la part de qui et votre message. Une phrase d'exemple la prépare en 1 clic.", aperturaFirmas: "Date d'ouverture et signatures (facultatif)", ocasionAyuda: "Cherchez la fête et touchez-la : la carte prend son message et sa scène 3D.", visualAyuda: "Le fond et les effets de la scène 3D. Visibles en direct dans l'aperçu.", fondoEfectos: "Fond et effets", musicaVoz: "Musique et voix", spClientAyuda: "Facultatif. Collez ici votre Client ID Spotify : il reste dans votre navigateur. Sans lui, la recherche de chansons marche ; seules vos playlists demandent une connexion.", spUsar: "Utiliser une chanson Spotify (facultatif)", compAyuda: "Vérifiez que tout est comme vous voulez et partagez-la. Le lien contient la carte : gratuit, sans inscription.", rOcasion: "Occasion", rPara: "Pour", rDe: "De", rRamo: "Bouquet", rMusica: "Musique", rJuego: "Mini-jeu", nFlores: "{n} fleurs", copiarEnlace: "Copier le lien", enlaceCopiado: "Lien copié ! Collez-le où vous voulez.", compartirOtras: "Partager dans une autre app…", verPrevia: "Voir l'aperçu", gGanado: "Réussi ! Voici votre carte…", juegoTesoro: "Chasse au trésor : 3 fleurs cachées dans des cadeaux", juegoRasca: "Grattez pour découvrir", juegoMemoria: "Memory de fleurs (paires)", juegoGlobos: "Éclatez les ballons", juegoPuzzle: "Puzzle de la carte", juegoAdivina: "Question secrète pour ouvrir", juegoAtrapa: "Attrapez les cœurs",
       dTesoro: "Touchez les cadeaux : 3 cachent une fleur et vos indices.", dRasca: "Grattez la carte du doigt pour découvrir qui la fête.", dMemoria: "Retournez les cartes et trouvez les 6 paires de fleurs.", dGlobos: "Éclatez 8 ballons avant qu'ils s'envolent.", dPuzzle: "Échangez les pièces jusqu'à reformer l'image.", dAdivina: "Elle ne s'ouvre qu'avec la bonne réponse à une question que vous seuls connaissez.", dAtrapa: "Attrapez 10 cœurs qui tombent du ciel.", dNinguno: "La carte s'ouvre directement en touchant le sceau.",
       gTesoroT: "Ouvrez les cadeaux", gRascaT: "Grattez pour découvrir la surprise", gRascaP: "Passez le doigt sur la carte dorée", gMemoriaT: "Trouvez les paires", gMemoriaP: "Touchez deux cartes pour les retourner", gGlobosT: "Éclatez les ballons !", gGlobosP: "Touchez-les avant qu'ils s'échappent", gPuzzleT: "Remettez le puzzle en ordre", gPuzzleP: "Touchez deux pièces pour les échanger", gAdivinaT: "Répondez pour ouvrir la carte", gAtrapaT: "Attrapez les cœurs !", gAtrapaP: "Touchez-les avant qu'ils touchent le sol",
       gParejas: "paires", gMovs: "coups", gGlobos: "ballons", gCorazones: "cœurs", gComprobar: "Vérifier", gRespuestaPh: "Votre réponse…", gFallo: "Presque ! Réessayez", gPista: "Indice : commence par « {l} » et a {n} lettres", gAbrirIgual: "Ouvrir quand même", gBien: "Correct !", gSaltar: "Passer le jeu", gVacio: "Vide… continuez à chercher !",
       adivinaP: "Question secrète", adivinaPPh: "Où nous sommes-nous rencontrés ?", adivinaR: "Bonne réponse", adivinaRPh: "À la plage", adivinaAyuda: "Majuscules et accents ne comptent pas. Après 3 erreurs, un indice apparaît.",
       heroM1: "Célébrations", heroM2: "Scène réelle", heroM3: "Sans inscription", heroM4: "Mini-jeux" },
-    pt: { gGanado: "Conseguiste! Aqui está o teu cartão…", juegoTesoro: "Caça ao tesouro: 3 flores escondidas em presentes", juegoRasca: "Raspa e descobre", juegoMemoria: "Memória de flores (pares)", juegoGlobos: "Rebenta os balões", juegoPuzzle: "Puzzle do cartão", juegoAdivina: "Pergunta secreta para abrir", juegoAtrapa: "Apanha os corações",
+    pt: { papelLazoMarco: "Papel, laço e moldura", dedAyuda: "Para quem, da parte de quem e a tua mensagem. Uma frase de exemplo deixa tudo pronto em 1 clique.", aperturaFirmas: "Data de abertura e assinaturas (opcional)", ocasionAyuda: "Procura a celebração e toca nela: o cartão adota a saudação e a cena 3D.", visualAyuda: "O fundo e os efeitos da cena 3D. Vês tudo ao vivo na pré-visualização.", fondoEfectos: "Fundo e efeitos", musicaVoz: "Música e voz", spClientAyuda: "Opcional. Cola aqui o teu Client ID do Spotify: fica só no teu navegador. Sem ele, procurar músicas funciona; só as tuas playlists pedem sessão.", spUsar: "Usar uma música do Spotify (opcional)", compAyuda: "Confirma que está tudo como queres e partilha. O link leva o cartão dentro: grátis e sem registo.", rOcasion: "Ocasião", rPara: "Para", rDe: "De", rRamo: "Ramo", rMusica: "Música", rJuego: "Minijogo", nFlores: "{n} flores", copiarEnlace: "Copiar link", enlaceCopiado: "Link copiado! Cola-o onde quiseres.", compartirOtras: "Partilhar noutra app…", verPrevia: "Ver a pré-visualização", gGanado: "Conseguiste! Aqui está o teu cartão…", juegoTesoro: "Caça ao tesouro: 3 flores escondidas em presentes", juegoRasca: "Raspa e descobre", juegoMemoria: "Memória de flores (pares)", juegoGlobos: "Rebenta os balões", juegoPuzzle: "Puzzle do cartão", juegoAdivina: "Pergunta secreta para abrir", juegoAtrapa: "Apanha os corações",
       dTesoro: "Toca nos presentes: 3 escondem uma flor e as tuas pistas.", dRasca: "Raspa o cartão com o dedo para descobrir quem te felicita.", dMemoria: "Vira as cartas e encontra os 6 pares de flores.", dGlobos: "Rebenta 8 balões antes que fujam a voar.", dPuzzle: "Troca as peças até recompor a imagem.", dAdivina: "Só abre com a resposta certa a uma pergunta que só vocês sabem.", dAtrapa: "Apanha 10 corações que caem do céu.", dNinguno: "O cartão abre diretamente ao tocar no selo.",
       gTesoroT: "Abre os presentes", gRascaT: "Raspa para descobrir a surpresa", gRascaP: "Passa o dedo pelo cartão dourado", gMemoriaT: "Encontra os pares", gMemoriaP: "Toca em duas cartas para as virar", gGlobosT: "Rebenta os balões!", gGlobosP: "Toca-lhes antes que fujam", gPuzzleT: "Ordena o puzzle", gPuzzleP: "Toca em duas peças para as trocar", gAdivinaT: "Responde para abrir o cartão", gAtrapaT: "Apanha os corações!", gAtrapaP: "Toca-lhes antes que cheguem ao chão",
       gParejas: "pares", gMovs: "jogadas", gGlobos: "balões", gCorazones: "corações", gComprobar: "Verificar", gRespuestaPh: "A tua resposta…", gFallo: "Quase! Tenta outra vez", gPista: "Pista: começa por «{l}» e tem {n} letras", gAbrirIgual: "Abrir mesmo assim", gBien: "Certo!", gSaltar: "Saltar jogo", gVacio: "Vazio… continua a procurar!",
       adivinaP: "Pergunta secreta", adivinaPPh: "Onde nos conhecemos?", adivinaR: "Resposta certa", adivinaRPh: "Na praia", adivinaAyuda: "Maiúsculas e acentos não contam. Após 3 erros aparece uma pista.",
       heroM1: "Celebrações", heroM2: "Cena real", heroM3: "Sem registo", heroM4: "Minijogos" },
-    it: { gGanado: "Ce l'hai fatta! Ecco il tuo biglietto…", juegoTesoro: "Caccia al tesoro: 3 fiori nascosti nei regali", juegoRasca: "Gratta e scopri", juegoMemoria: "Memory di fiori (coppie)", juegoGlobos: "Scoppia i palloncini", juegoPuzzle: "Puzzle del biglietto", juegoAdivina: "Domanda segreta per aprire", juegoAtrapa: "Acchiappa i cuori",
+    it: { papelLazoMarco: "Carta, fiocco e cornice", dedAyuda: "Per chi, da parte di chi e il tuo messaggio. Una frase d'esempio lo prepara in 1 clic.", aperturaFirmas: "Data di apertura e firme (facoltativo)", ocasionAyuda: "Cerca la festa e toccala: il biglietto prende il suo saluto e la sua scena 3D.", visualAyuda: "Lo sfondo e gli effetti della scena 3D. Si vedono dal vivo nell'anteprima.", fondoEfectos: "Sfondo ed effetti", musicaVoz: "Musica e voce", spClientAyuda: "Facoltativo. Incolla qui il tuo Client ID di Spotify: resta solo nel tuo browser. Senza, la ricerca dei brani funziona; solo le tue playlist richiedono l'accesso.", spUsar: "Usa un brano di Spotify (facoltativo)", compAyuda: "Controlla che sia tutto come vuoi e condividilo. Il link contiene il biglietto: gratis e senza registrazione.", rOcasion: "Occasione", rPara: "Per", rDe: "Da", rRamo: "Mazzo", rMusica: "Musica", rJuego: "Minigioco", nFlores: "{n} fiori", copiarEnlace: "Copia link", enlaceCopiado: "Link copiato! Incollalo dove vuoi.", compartirOtras: "Condividi in un'altra app…", verPrevia: "Vedi l'anteprima", gGanado: "Ce l'hai fatta! Ecco il tuo biglietto…", juegoTesoro: "Caccia al tesoro: 3 fiori nascosti nei regali", juegoRasca: "Gratta e scopri", juegoMemoria: "Memory di fiori (coppie)", juegoGlobos: "Scoppia i palloncini", juegoPuzzle: "Puzzle del biglietto", juegoAdivina: "Domanda segreta per aprire", juegoAtrapa: "Acchiappa i cuori",
       dTesoro: "Tocca i regali: 3 nascondono un fiore e i tuoi indizi.", dRasca: "Gratta il biglietto col dito per scoprire chi lo festeggia.", dMemoria: "Gira le carte e trova le 6 coppie di fiori.", dGlobos: "Scoppia 8 palloncini prima che volino via.", dPuzzle: "Scambia i pezzi fino a ricomporre l'immagine.", dAdivina: "Si apre solo con la risposta giusta a una domanda che sapete solo voi.", dAtrapa: "Acchiappa 10 cuori che cadono dal cielo.", dNinguno: "Il biglietto si apre subito toccando il sigillo.",
       gTesoroT: "Apri i regali", gRascaT: "Gratta per scoprire la sorpresa", gRascaP: "Passa il dito sul biglietto dorato", gMemoriaT: "Trova le coppie", gMemoriaP: "Tocca due carte per girarle", gGlobosT: "Scoppia i palloncini!", gGlobosP: "Toccali prima che scappino", gPuzzleT: "Riordina il puzzle", gPuzzleP: "Tocca due pezzi per scambiarli", gAdivinaT: "Rispondi per aprire il biglietto", gAtrapaT: "Acchiappa i cuori!", gAtrapaP: "Toccali prima che tocchino terra",
       gParejas: "coppie", gMovs: "mosse", gGlobos: "palloncini", gCorazones: "cuori", gComprobar: "Verifica", gRespuestaPh: "La tua risposta…", gFallo: "Quasi! Riprova", gPista: "Indizio: inizia con «{l}» e ha {n} lettere", gAbrirIgual: "Apri comunque", gBien: "Esatto!", gSaltar: "Salta il gioco", gVacio: "Vuoto… continua a cercare!",
@@ -2464,6 +2542,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var cp = document.getElementById("campos-pistas"); if (cp) cp.hidden = v !== "tesoro";
       var ca = document.getElementById("campos-adivina"); if (ca) ca.hidden = v !== "adivina";
       var de = document.getElementById("juego-desc"); if (de) de.textContent = t("d" + v.charAt(0).toUpperCase() + v.slice(1));
+      var dc = document.getElementById("det-canciones"); if (dc) dc.hidden = !(window.estado && window.estado.modo === "invitacion");
+      var vp = document.getElementById("btn-ver-previa"); if (vp) { vp.setAttribute("aria-label", t("verPrevia")); vp.title = t("verPrevia"); }
     }
     var JUEGOS = ["ninguno", "tesoro", "rasca", "memoria", "globos", "puzzle", "atrapa", "adivina"];
     </script>
@@ -5155,7 +5235,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         info.appendChild(puntos);
         var add = document.createElement("button"); add.type = "button"; add.className = "btn-anadir"; add.textContent = t("anadir");
         add.addEventListener("click", function () {
-          if (estado.flores.length >= 12) { $("aviso-copia").textContent = t("maxFlores"); return; }
+          if (estado.flores.length >= 12) { avisar(t("maxFlores")); return; }
           estado.flores.push({ tipo: tipo, color: colorElegido[tipo] }); refrescar();
         });
         fila.appendChild(mini); fila.appendChild(info); fila.appendChild(add);
@@ -5941,7 +6021,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     /* ---------- Asistente guiado ---------- */
     var pasoActual = 1;
     var PASOS_META = [
-      { k: "ocasion", destino: "panel-ocasion" }, { k: "escena", destino: "panel-ramo" },
+      { k: "ocasion", destino: "panel-tipo" }, { k: "escena", destino: "panel-ramo" },
       { k: "dedicatoria", destino: "panel-dedicatoria" }, { k: "musica", destino: "panel-ambiente" },
       { k: "sorpresas", destino: "panel-sorpresas" }, { k: "comparte", destino: "panel-compartir" }
     ];
@@ -5988,12 +6068,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (n === 5) return estado.juego !== "ninguno" || !!estado.cadena || (estado.cartas && estado.cartas.length > 0) || (estado.pasos && estado.pasos.length > 0) || (estado.canciones && estado.canciones.length > 0);
       return false;
     }
+    var pasosVistos = {};
     function pintarWizard() {
       var caja = $("wizard-pasos"); if (!caja) return;
+      pasosVistos[pasoActual] = true;
       Array.prototype.forEach.call(caja.children, function (b, i) {
+        var ok = !!pasosVistos[i + 1] && i + 1 !== pasoActual && pasoCompleto(i + 1);
         b.classList.toggle("activo", i + 1 === pasoActual);
-        b.classList.toggle("hecho", pasoCompleto(i + 1));
-        b.querySelector(".n").textContent = pasoCompleto(i + 1) && i + 1 !== pasoActual ? "✓" : String(i + 1);
+        b.classList.toggle("hecho", ok);
+        if (i + 1 === pasoActual) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+        b.querySelector(".n").textContent = ok ? "✓" : String(i + 1);
       });
       mostrarPestana(pasoActual);
       $("wizard-relleno").style.width = (pasoActual / 6 * 100) + "%";
@@ -6009,13 +6093,33 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var dest = PASOS_META[pasoActual - 1].destino;
       var el = dest ? $(dest) : document.querySelector(".col-preview");
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      if (pasoActual === 6) { var w = $("btn-wa-compartir"); if (w) w.focus({ preventScroll: true }); }
     }
     $("btn-atras").addEventListener("click", function () { irAPaso(pasoActual - 1); });
-    $("btn-siguiente").addEventListener("click", function () { if (pasoActual < 6) irAPaso(pasoActual + 1); else document.querySelector(".col-preview").scrollIntoView({ behavior: "smooth" }); });
+    $("btn-siguiente").addEventListener("click", function () { if (pasoActual < 6) irAPaso(pasoActual + 1); else compartirTarjeta(); });
+    function avisar(txt) {
+      var a = $("aviso-copia"); if (!a) return;
+      a.textContent = txt; a.classList.add("visible");
+      clearTimeout(avisar._t); avisar._t = setTimeout(function () { a.classList.remove("visible"); }, 2600);
+    }
+    function copiarEnlace() {
+      refrescar();
+      var hecho = function () { avisar(t("enlaceCopiado")); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(enlaceActual).then(hecho, function () { copiaManual(); });
+      else copiaManual();
+      function copiaManual() { var ta = document.createElement("textarea"); ta.value = enlaceActual; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); hecho(); } catch (e) {} ta.remove(); }
+    }
+    function compartirTarjeta() {
+      refrescar();
+      if (navigator.share) {
+        navigator.share({ title: "WeCelebrate", text: t("compartirTexto"), url: enlaceActual }).then(function () { __borradorCompletado = true; guardarBorradorAuto(); }, function () {});
+      } else copiarEnlace();
+    }
+    $("btn-copiar-enlace").addEventListener("click", copiarEnlace);
+    if (navigator.share) { $("btn-compartir-nativo").hidden = false; $("btn-compartir-nativo").addEventListener("click", compartirTarjeta); }
+    $("btn-ver-previa").addEventListener("click", function () { var pv = $("panel-previa"); if (pv) pv.scrollIntoView({ behavior: "smooth", block: "start" }); });
     /* Botones de la pestaña Compartir: reutilizan los botones de la vista previa */
     (function () {
-      var mapa = [["btn-ver-compartir", "btn-ver"], ["btn-wa-compartir", "btn-whatsapp"], ["btn-imprimir-compartir", "btn-imprimir"]];
+      var mapa = [["btn-ver-compartir", "btn-ver"]];
       mapa.forEach(function (par) {
         var b = $(par[0]), o = $(par[1]); if (!b || !o) return;
         b.addEventListener("click", function () { o.click(); });
@@ -6025,8 +6129,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!$("in-para").value) $("in-para").value = "María";
       if (!$("in-de").value) $("in-de").value = "Danny";
       if (!$("in-mensaje").value) $("in-mensaje").value = L(OCAS[estado.ocasion].p);
-      irAPaso(2); refrescar();
+      irAPaso(3); refrescar();
     });
+    (function () { var m = document.querySelector("#estudio .marca"); if (m) m.addEventListener("click", function () { var bi = $("btn-inicio"); if (bi) bi.click(); }); })();
     $("btn-girar-preview").addEventListener("click", function () {
       var tj = preview.querySelector(".tarjeta");
       var on = tj.classList.toggle("girando");
@@ -6161,6 +6266,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       try {
         var ro = $("resumen-ocasion"); if (ro) ro.textContent = L(OCAS[estado.ocasion].n);
         var rp = $("resumen-para"); if (rp) rp.textContent = estado.para || t("alguienEspecial");
+        var rd = $("resumen-de"); if (rd) rd.textContent = estado.de || "—";
+        var rr = $("resumen-ramo"); if (rr) rr.textContent = t("nFlores").replace("{n}", estado.flores.length);
+        var rj = $("resumen-juego"); if (rj) { var jv = estado.juego || "ninguno"; rj.textContent = jv === "ninguno" ? "—" : t("juego" + jv.charAt(0).toUpperCase() + jv.slice(1)); }
         var rm = $("resumen-musica"); if (rm) rm.textContent = !estado.musica ? "—" : (estado.fuente === "spotify" && estado.spotify ? "Spotify · " + (estado.spotify.titulo || "Spotify") : L(MELODIA_N[estado.melodia] || MELODIA_N.romantica));
       } catch (e) {}
       pintarWizard();
