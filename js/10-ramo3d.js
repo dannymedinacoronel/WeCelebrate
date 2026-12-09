@@ -1748,8 +1748,11 @@
       ];
       function iniciarCine(inst) {
         if (REDUCIDO || !inst.cabezas.length) { fijarCamara(inst, "general"); return; }
-        var orden = [], n = inst.cabezas.length, paso = Math.max(1, Math.floor(n / 5));
-        for (var i = 0; i < n && orden.length < 5; i += paso) orden.push(i);
+        /* En pantallas verticales (móvil) hay menos primeros planos y más
+           abiertos: los planos muy cerrados cortaban la escena por un lado. */
+        var vertical = inst.camera.aspect < 1, maxPP = vertical ? 2 : 5;
+        var orden = [], n = inst.cabezas.length, paso = Math.max(1, Math.floor(n / maxPP));
+        for (var i = 0; i < n && orden.length < maxPP; i += paso) orden.push(i);
         var pasos = [{ cam: "general", dur: 1400 }];
         orden.forEach(function (idx) { pasos.push({ cam: "flor", idx: idx, dur: 1300 }); });
         pasos.push({ cam: "lateral", dur: 1200 });
@@ -1771,8 +1774,10 @@
           inst.cam.modo = "flor";
           var hp = hg.userData.posRamo || V3(0, 3.15, 0);
           inst.cam.dTgt.copy(hp);
-          inst.cam.dPos.set(hp.x + 0.7, hp.y + 0.75, hp.z + 2.6);
-          inst.cam.fovTgt = 36;
+          var lejos = inst.camera.aspect < 1 ? 1.6 : 1;
+          inst.cam.dTgt.set(hp.x * (inst.camera.aspect < 1 ? 0.5 : 1), hp.y, hp.z);
+          inst.cam.dPos.set(hp.x * (inst.camera.aspect < 1 ? 0.5 : 1) + 0.7, hp.y + 0.75 * lejos, hp.z + 2.6 * lejos);
+          inst.cam.fovTgt = inst.camera.aspect < 1 ? 44 : 36;
           inst.cont.classList.add("enfocada");
         } else {
           var d = destinoCamara(inst, p.cam);
@@ -1813,9 +1818,21 @@
         /* Encaje por proporción: en marcos verticales (móvil, vista previa) el
            campo horizontal se quedaba en ~34° y el ramo salía cortado por los
            lados. Se garantiza un mínimo de ~40° horizontales en planos abiertos. */
-        if (inst.cam.modo !== "rosa" && inst.cam.modo !== "flor" && inst.camera.aspect > 0 && inst.camera.aspect < 1.05) {
-          var fovMin = 2 * Math.atan(Math.tan(20 * Math.PI / 180) / inst.camera.aspect) * 180 / Math.PI;
-          if (fovMin > fovT) fovT = Math.min(fovMin, 62);
+        if (inst.cam.modo !== "rosa" && inst.cam.modo !== "flor" && inst.camera.aspect > 0) {
+          /* Encuadre automático: se mide la escena (ramo + personajes 3D) y se
+             abre el campo de visión lo justo para que quepa entera a lo ancho,
+             en cualquier móvil. Se recalcula cada ~1,5 s (los modelos GLB
+             llegan después). */
+          inst._fitN = (inst._fitN || 0) + 1;
+          if (inst.grupo && (inst._fitN % 90 === 1 || inst._radio === undefined)) {
+            try { var esf = new THREE.Box3().setFromObject(inst.grupo).getBoundingSphere(new THREE.Sphere()); inst._radio = isFinite(esf.radius) ? Math.min(esf.radius, 6) : 0; inst._centroX = esf.center.x; } catch (e) { inst._radio = 0; }
+          }
+          var distF = inst.camera.position.distanceTo(cam.tgt);
+          if (inst._radio && distF > 0.5) {
+            var semiH = Math.asin(Math.min(0.92, (inst._radio * 0.82 + Math.abs(inst._centroX || 0) * 0.5) / distF));
+            var fovNec = 2 * Math.atan(Math.tan(semiH) / inst.camera.aspect) * 180 / Math.PI;
+            if (fovNec > fovT) fovT = Math.min(fovNec, 68);
+          }
         }
         if (Math.abs(inst.camera.fov - fovT) > 0.05) { inst.camera.fov += (fovT - inst.camera.fov) * Math.min(1, dt * 2.2); inst.camera.updateProjectionMatrix(); }
         inst.camera.rotateZ(Math.sin(t * 0.25) * 0.006);

@@ -207,6 +207,7 @@
       despues(500, tipearMensaje);
       pintarCartas();
       pintarResponder(esCelebracion);
+      try { var tjg = document.querySelector("#escena-vista .tarjeta"); if (tjg) tjg.style.setProperty("--giro", (datosExp.modo === "invitacion" ? 4 : 10) + "deg"); } catch (e) {}
       if (datosExp.modo === "invitacion" && datosExp.fecha) {
         if (intervaloGen) clearInterval(intervaloGen);
         var caja = exp.querySelector(".cuenta");
@@ -260,7 +261,8 @@
     var cancionElegida = "";
     function pintarResponder(esCelebracion) {
       var caja = $("responder-vista"); caja.innerHTML = "";
-      if (datosExp.modo !== "invitacion" && !esCelebracion) return;
+      /* En invitaciones ya está el RSVP (Sí / Quizás / No): no se duplica con «Responde algo». */
+      if (datosExp.modo === "invitacion" || !esCelebracion) return;
       cancionElegida = "";
       var h = document.createElement("h3"); h.textContent = t("responde"); caja.appendChild(h);
       var p = document.createElement("p"); p.className = "ayuda-exp"; p.textContent = t("respondeAyuda"); caja.appendChild(p);

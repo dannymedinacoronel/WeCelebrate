@@ -283,7 +283,12 @@
        - Redirect URI que hay que registrar en la app de Spotify de cada
          uno (exacta): https://dannymedinacoronel.github.io/WeCelebrate/ */
     var SPOTIFY_REDIRECT_URI = "https://dannymedinacoronel.github.io/WeCelebrate/";
-    var SPOTIFY_CLIENT_ID = "";
+    /* Client ID de la app de Spotify de WeCelebrate. En el flujo PKCE el
+       Client ID es público (no es una contraseña: no hay client secret en
+       ningún sitio). Con él, «Conectar mi Spotify» funciona sin configurar
+       nada; quien quiera usar su propia app puede poner otro en Opciones
+       avanzadas y tiene prioridad. */
+    var SPOTIFY_CLIENT_ID = "8be29d46d28a4a4cbc7dd82a1c74480d";
     var SPOTIFY_CATALOGO = [
       { oc: "navidad", titulo: "Christmas Hits · Spotify", sp: { tipo: "playlist", id: "37i9dQZF1DX0Yxoavh5qJV" }, mel: "villancico" },
       { oc: "sanvalentin", titulo: "", sp: null, mel: "romantica" },
@@ -551,7 +556,7 @@
     /* Los botones de cuenta y el filtro «Mis playlists» solo tienen sentido con un Client ID. */
     function actCuentaSpotify() {
       var cid = ""; try { cid = ($("in-spotify-clientid").value || localStorage.getItem("wec_sp_cid") || "").trim(); } catch (e) {}
-      var hay = !!cid;
+      var hay = !!(cid || SPOTIFY_CLIENT_ID);
       var ac = $("sp-acciones-cuenta"); if (ac) ac.hidden = !hay;
       var fp = document.querySelector('.sp-filtro[data-filtro="playlist"]'); if (fp) fp.hidden = !hay;
     }
@@ -562,7 +567,7 @@
       var v = inp ? inp.value.trim() : "";
       if (v) { try { localStorage.setItem("wec_sp_cid", v); } catch (e) {} return v; }
       try { var guardado = localStorage.getItem("wec_sp_cid") || ""; if (guardado) return guardado; } catch (e) {}
-      return "";
+      return SPOTIFY_CLIENT_ID;
     }
     function spAvisarFaltaId() {
       /* Sin Client ID no se puede conectar: hay que pegarlo en el campo

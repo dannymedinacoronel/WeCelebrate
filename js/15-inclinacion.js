@@ -16,8 +16,9 @@
           var r = zona.getBoundingClientRect();
           if (!r.width || !r.height) return;
           var nx = (clientX - r.left) / r.width - 0.5, ny = (clientY - r.top) / r.height - 0.5;
-          objetivoY = Math.max(-9, Math.min(9, nx * 14));
-          objetivoX = Math.max(-7, Math.min(7, -ny * 11));
+          var amp = Math.max(0.25, Math.min(1, 560 / (tarjeta.offsetHeight || 560)));
+          objetivoY = Math.max(-9, Math.min(9, nx * 14)) * amp;
+          objetivoX = Math.max(-7, Math.min(7, -ny * 11)) * amp;
           if (!raf) raf = requestAnimationFrame(bucle);
         }
         function salir() { objetivoX = 0; objetivoY = 0; if (!raf) raf = requestAnimationFrame(bucle); }
@@ -33,8 +34,10 @@
         if (!expEl || expEl.hidden || e.gamma === null || e.beta === null) return;
         var tj = document.querySelector("#escena-vista .tarjeta");
         if (!tj || tj.classList.contains("girando") || tj.classList.contains("entrada")) return;
-        var ry = Math.max(-16, Math.min(16, e.gamma * 0.55));
-        var rx = Math.max(-12, Math.min(12, (45 - e.beta) * 0.35));
+        /* Tarjetas altas (invitaciones) se inclinan menos: con 16° se salían por un lado. */
+        var amp = Math.max(0.25, Math.min(1, 560 / (tj.offsetHeight || 560)));
+        var ry = Math.max(-14, Math.min(14, e.gamma * 0.5)) * amp;
+        var rx = Math.max(-10, Math.min(10, (45 - e.beta) * 0.3)) * amp;
         tj.style.transform = "rotateY(" + ry.toFixed(1) + "deg) rotateX(" + rx.toFixed(1) + "deg)";
       });
     })();
