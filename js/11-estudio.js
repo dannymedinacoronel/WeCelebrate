@@ -39,9 +39,10 @@
       $("in-mensaje").placeholder = estado.modo === "pregunta" ? t("planPh") : t("dedicatoriaPh");
       var selJ = $("sel-juego");
       Array.prototype.forEach.call(selJ.options, function (o) { o.textContent = t("juego" + o.value.charAt(0).toUpperCase() + o.value.slice(1)); });
+      var og1 = $("og-juegos"), og2 = $("og-bromas"); if (og1) og1.label = t("grupoJuegos"); if (og2) og2.label = t("grupoBromas");
       if ($("in-adivina-p")) { $("in-adivina-p").placeholder = t("adivinaPPh"); $("in-adivina-r").placeholder = t("adivinaRPh"); }
       actCamposJuego();
-      try { ordenarPaso3(estado.modo); } catch (e) {}
+      try { ordenarPaso3(estado.modo); actPaso2(); } catch (e) {}
       $("btn-cerrar-exp").setAttribute("aria-label", t("cerrar"));
       construirFiltros(); construirCatalogo(); construirPaleta(); construirPresentacion(); construirEfectos(); construirPlantillas(); pintarPasos(); pintarCartasEditor();
       construirExtras(); construirMelodias(); construirModelos(); construirWizard(); pintarCatalogoSpotify();
@@ -111,6 +112,7 @@
       if (estado.fuente === "melodia") { estado.melodia = OCAS[id].mel; construirMelodias(); }
       construirCatalogo(); construirEfectos(); construirPlantillas();
       $("btn-ramo-sugerido").textContent = t("ramoSugerido").replace("{x}", L(OCAS[id].n));
+      try { actPaso2(); } catch (e) {}
       refrescar();
     }
     function construirPlantillas() {
@@ -479,7 +481,13 @@
         var ifr = document.createElement("iframe"); ifr.title = "Spotify"; ifr.src = spotifyEmbedURL(sp); ifr.height = (sp.tipo === "track" || sp.tipo === "episode") ? 152 : 352; ifr.setAttribute("allow", "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"); ifr.loading = "lazy"; caja.appendChild(ifr);
       } else if (sp.preview) {
         var nota = document.createElement("p"); nota.className = "ayuda"; nota.style.margin = "0 0 8px"; nota.textContent = t("spotifyPreviewNota"); caja.appendChild(nota);
-        var au = document.createElement("audio"); au.className = "sp-preview"; au.controls = true; au.preload = "none"; au.src = sp.preview; caja.appendChild(au);
+        var bt = document.createElement("button"); bt.type = "button"; bt.className = "btn btn-spotify sp-escuchar";
+        var pintaBt = function () { bt.textContent = (window.Cancion && Cancion.sonando()) ? "⏸ " + t("parar") : "▶ " + t("escuchar"); };
+        pintaBt();
+        bt.addEventListener("click", function () { if (!window.Cancion) return; if (Cancion.sonando()) Cancion.pausar(); else { try { if (Musica.tocando) Musica.parar(); } catch (e) {} Cancion.tocar(sp.preview); } pintaBt(); });
+        caja.appendChild(bt);
+      } else if (!sp.id) {
+        var nb = document.createElement("p"); nb.className = "ayuda"; nb.style.margin = "0 0 8px"; nb.textContent = t("spBuscandoAudio"); caja.appendChild(nb);
       }
       var fila = document.createElement("div"); fila.className = "sp-acciones";
       var a = document.createElement("a"); a.className = "chip"; a.href = sp.id ? "https://open.spotify.com/" + sp.tipo + "/" + sp.id : "https://open.spotify.com/search/" + encodeURIComponent(String(sp.titulo || "").replace(/ — /g, " ")); a.target = "_blank"; a.rel = "noopener"; a.textContent = t("spotifyAbrir"); fila.appendChild(a);
@@ -487,6 +495,7 @@
       caja.appendChild(fila);
     }
     function spQuitarSpotify() {
+      if (window.Cancion) Cancion.parar();
       estado.spotify = null; estado.fuente = "melodia";
       var inp = $("in-spotify"); if (inp) inp.value = "";
       pintarSpotifyElegida(); construirMelodias(); pintarCatalogoSpotify(); refrescar();
@@ -498,6 +507,9 @@
       $("sw-musica").setAttribute("aria-checked", "true");
       $("spotify-estado").textContent = t("spotifyOk");
       construirMelodias(); pintarCatalogoSpotify(); refrescar();
+      /* Suena al momento al elegirla (el toque del usuario lo permite). */
+      if (extra.preview && window.Cancion) { try { if (Musica.tocando) Musica.parar(); } catch (e) {} Cancion.tocar(extra.preview); pintarSpotifyElegida(); }
+      else if (!sp.id) spBuscarPreview(titulo);
       /* Canción de iTunes (sin sesión): suena la vista previa de 30 s y
          enlaza con la búsqueda de Spotify. Si hay sesión, se intenta
          resolver su ID de Spotify (por título+artista, y por ISRC si
@@ -508,6 +520,23 @@
     /* Resolver el ID de Spotify de una canción encontrada en iTunes.
        Solo con sesión: la API de Spotify sin token devuelve 401. Se
        actualiza solo si la tarjeta sigue teniendo esa misma canción. */
+    /* Canciones encontradas sin audio (MusicBrainz): se busca su vista
+       previa en iTunes por título y artista para que la tarjeta suene. */
+    function spBuscarPreview(tituloCompleto) {
+      var q = String(tituloCompleto || "").replace(/ — /g, " ");
+      if (!q) return;
+      spFetchConTimeout("https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&media=music&entity=song&limit=3&country=" + spItunesLocale(), 7000)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var it = j && j.results && j.results.filter(function (x) { return x && x.previewUrl; })[0];
+          if (!estado.spotify || estado.spotify.titulo !== tituloCompleto || estado.spotify.preview) return;
+          if (!it) { $("spotify-estado").textContent = t("spSinAudio"); return; }
+          estado.spotify.preview = it.previewUrl;
+          if (!estado.spotify.img && it.artworkUrl100) estado.spotify.img = String(it.artworkUrl100).replace("100x100bb.jpg", "600x600bb.jpg");
+          pintarSpotifyElegida(); refrescar();
+          if (window.Cancion) { try { if (Musica.tocando) Musica.parar(); } catch (e) {} Cancion.tocar(it.previewUrl); pintarSpotifyElegida(); }
+        }).catch(function () {});
+    }
     function spResolverSpotify(tituloCompleto, extra) {
       if (!spToken || !extra) return;
       var partes = String(tituloCompleto || "").split(" — ");
@@ -971,7 +1000,7 @@
     });
     function mostrarPestana(n) {
       document.querySelectorAll(".tab-panel").forEach(function (p) {
-        p.hidden = Number(p.dataset.paso || 0) !== n;
+        p.hidden = Number(p.dataset.paso || 0) !== n || p.dataset.oculto === "1";
       });
       var qp = $("panel-invitacion-rapida"); if (qp) qp.hidden = true;
     }
@@ -1033,6 +1062,7 @@
       pintarWizard();
       programarAutoGuardado();
       var dest = PASOS_META[pasoActual - 1].destino;
+      if (pasoActual === 2) dest = tieneEscenaPropia(estado.ocasion) ? "panel-estilo3d" : "panel-presentacion";
       var el = dest ? $(dest) : document.querySelector(".col-preview");
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -1140,6 +1170,28 @@
     var ocasionTocada = false, ocasionPrevia = null;
     var OCAS_INVITACION = ["cumpleanos", "boda", "bautizo", "comunion", "graduacion", "baby-shower", "jubilacion", "aniversario", "navidad", "anonuevo", "halloween", "sanvalentin"];
     var OCAS_PREGUNTA = ["sanvalentin", "aniversario", "cumpleanos", "boda"];
+    /* Paso 2 según la ocasión: con escena propia, primero se elige escena o
+       ramo; las opciones de flores solo aparecen si se va a ver un ramo. */
+    function actPaso2() {
+      var propia = tieneEscenaPropia(estado.ocasion), ramo = usaRamo(estado);
+      var pe = $("panel-estilo3d"); if (!pe) return;
+      pe.dataset.oculto = propia ? "" : "1";
+      $("oe-emoji").textContent = ESCENA_SIN_RAMO[estado.ocasion] || "✨";
+      $("oe-titulo").textContent = t("escenaDe").replace("{x}", L(OCAS[estado.ocasion].n));
+      $("estilo3d-ayuda").textContent = t("estilo3dAyuda").replace("{x}", L(OCAS[estado.ocasion].n));
+      $("op-escena").setAttribute("aria-pressed", ramo ? "false" : "true");
+      $("op-ramo").setAttribute("aria-pressed", ramo ? "true" : "false");
+      ["panel-presentacion", "panel-ramo"].forEach(function (id) { var el = $(id); if (el) el.dataset.oculto = ramo ? "" : "1"; });
+      var dp = $("det-papel"); if (dp) dp.hidden = !ramo;
+      var n = 1;
+      [["panel-estilo3d", propia], ["panel-presentacion", ramo], ["panel-ramo", ramo], ["panel-escena-visual", true]].forEach(function (par) {
+        var el = $(par[0]); if (!el) return; var num = el.querySelector("h2 .num"); if (par[1] && num) num.textContent = "2." + (n++);
+      });
+      if (typeof pasoActual === "number" && pasoActual >= 1) mostrarPestana(pasoActual);
+    }
+    function fijarEstilo3d(v) { estado.estilo3d = v; actPaso2(); refrescar(); }
+    $("op-escena").addEventListener("click", function () { fijarEstilo3d("escena"); });
+    $("op-ramo").addEventListener("click", function () { fijarEstilo3d("ramo"); });
     function ordenarPaso3(m) {
       var pan = $("panel-dedicatoria"); if (!pan) return;
       var ayuda = $("t3-ayuda"), inv = $("campos-invitacion"), preg = $("campos-pregunta"), lmen = $("lbl-mensaje");
@@ -1187,7 +1239,7 @@
     $("modo-felicitacion").addEventListener("click", function () { fijarModo("felicitacion"); });
     $("modo-invitacion").addEventListener("click", function () { fijarModo("invitacion"); });
     $("modo-pregunta").addEventListener("click", function () { fijarModo("pregunta"); });
-    try { ordenarPaso3(estado.modo); } catch (e) {}
+    try { ordenarPaso3(estado.modo); actPaso2(); } catch (e) {}
     /* ---------- Invitación en 1 minuto ---------- */
     var INV_RAPIDA_OCAS = ["cumpleanos", "boda", "bautizo", "comunion", "graduacion", "baby-shower", "jubilacion", "aniversario"];
     function fechaRapida(tipo) {
@@ -1258,7 +1310,7 @@
         if (!e.para) p.push([3, "paraQuien", "in-para"]);
         if (!e.mensaje) p.push([3, "dedicatoria", "in-mensaje"]);
       }
-      if (!e.flores || !e.flores.length) p.push([2, "rRamo", null]);
+      if (usaRamo(e) && (!e.flores || !e.flores.length)) p.push([2, "rRamo", null]);
       if (e.juego === "adivina" && !(e.adivina && ((e.adivina.r && e.adivina.r.trim()) || e.adivina.h))) p.push([5, "adivinaR", "in-adivina-r"]);
       return p;
     }
@@ -1284,7 +1336,7 @@
         var ro = $("resumen-ocasion"); if (ro) ro.textContent = L(OCAS[estado.ocasion].n);
         var rp = $("resumen-para"); if (rp) rp.textContent = estado.para || t("alguienEspecial");
         var rd = $("resumen-de"); if (rd) rd.textContent = estado.de || "—";
-        var rr = $("resumen-ramo"); if (rr) rr.textContent = t("nFlores").replace("{n}", estado.flores.length);
+        var rr = $("resumen-ramo"); if (rr) rr.textContent = usaRamo(estado) ? t("nFlores").replace("{n}", estado.flores.length) : (ESCENA_SIN_RAMO[estado.ocasion] || "") + " " + t("escenaDe").replace("{x}", L(OCAS[estado.ocasion].n));
         var rv = $("resumen-evento"); if (rv) rv.textContent = estado.evento || "—";
         var rf = $("resumen-fecha"); if (rf) rf.textContent = estado.fecha ? (fechaLegible(estado.fecha) || estado.fecha) : "—";
         var rl = $("resumen-lugar"); if (rl) rl.textContent = estado.lugar || "—";
@@ -1379,7 +1431,7 @@
         $("modo-invitacion").setAttribute("aria-pressed", estado.modo === "invitacion" ? "true" : "false");
         $("modo-pregunta").setAttribute("aria-pressed", estado.modo === "pregunta" ? "true" : "false");
         if (estado.modo === "invitacion") construirInvRapida();
-        try { ordenarPaso3(estado.modo); } catch (e) {}
+        try { ordenarPaso3(estado.modo); actPaso2(); } catch (e) {}
         return (d.paso >= 1 && d.paso <= 6) ? d.paso : 1;
       } catch (e) { return 1; }
     }

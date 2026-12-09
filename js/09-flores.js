@@ -1,4 +1,13 @@
     "use strict";
+    /* Ocasiones con escena 3D propia (personajes y decoración) en la que
+       NO aparece el ramo. En ellas configurar rosas no tenía sentido: ahora
+       se elige entre «Escena de la ocasión» o «Ramo de flores». */
+    var ESCENA_SIN_RAMO = { navidad: "🎄", "sant-esteve": "🎄", reyes: "👑", "semana-santa": "✝️", pascua: "🐣", "san-juan": "🔥", "todos-santos": "🕯️", bautizo: "🕊️", comunion: "🕊️",
+      pesaj: "🍷", "rosh-hashana": "🍎", "yom-kipur": "📖", sucot: "🌿", hanukkah: "🕎", ramadan: "🌙", "eid-fitr": "🌙", "eid-adha": "🌙", mawlid: "🕌", "ano-islamico": "🌙",
+      diwali: "🪔", holi: "🎨", navratri: "💃", vesak: "🪷", losar: "🏔️", "ano-budista": "💦", vaisakhi: "🌾", gurpurab: "🛕", "ano-chino": "🐉", "ano-lunar": "🏮",
+      "medio-otono": "🥮", graduacion: "🎓", jubilacion: "🏖️", anonuevo: "🥂", halloween: "🎃", "dia-muertos": "💀", "dia-trabajo": "🛠️" };
+    function tieneEscenaPropia(oc) { return !!ESCENA_SIN_RAMO[oc]; }
+    function usaRamo(d) { return !d || !tieneEscenaPropia(d.ocasion) || d.estilo3d === "ramo"; }
     /* ================= Flores ================= */
     var PALETA = {
       "rojo": { base: "#e0344c", oscuro: "#ae1f33", claro: "#f4828f" }, "rosa": { base: "#f48fb1", oscuro: "#dd648c", claro: "#fbc9da" },
@@ -288,6 +297,7 @@
         voz: ["romantica", "calida", "elegante"].indexOf(d.voz) >= 0 ? d.voz : "",
         efectoExtra: (Array.isArray(d.efectoExtra) ? d.efectoExtra : []).filter(function (x) { return !!EXTRA_N[x]; }).slice(0, 6),
         giro: d.giro !== false,
+        estilo3d: d.estilo3d === "ramo" ? "ramo" : "escena",
         evento: String(d.evento || "").slice(0, 60), fecha: String(d.fecha || "").slice(0, 25), lugar: String(d.lugar || "").slice(0, 80),
         vestimenta: String(d.vestimenta || "").slice(0, 80), agenda: String(d.agenda || "").slice(0, 500),
         foto: /^https?:\/\//i.test(d.foto || "") ? String(d.foto).slice(0, 500) : "", rsvp: d.rsvp !== false,

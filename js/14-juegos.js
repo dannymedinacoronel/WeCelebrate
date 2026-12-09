@@ -243,7 +243,187 @@
         setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 400);
       }
 
-      var MOTORES = { tesoro: tesoro, rasca: rasca, memoria: memoria, globos: function () { flotantes("globos"); }, atrapa: function () { flotantes("atrapa"); }, puzzle: puzzle, adivina: adivina };
+
+      /* ===================== Juegos y bromas nuevos ===================== */
+      /* --- Broma: el botón escurridizo (huye 5 veces y luego se deja) --- */
+      function huye() {
+        cabecera(t("gHuyeT"), t("gHuyeP"), "");
+        var area = $("juego-area"), intentos = 0, frases = t("gHuyeFrases").split("|");
+        var b = document.createElement("button"); b.type = "button"; b.className = "jg-huye"; b.textContent = "🎁 " + t("gHuyeBtn");
+        area.appendChild(b);
+        function saltar(e) {
+          if (intentos >= 5) return;
+          if (e) e.preventDefault();
+          intentos++; vibrar(15);
+          var W = area.clientWidth - b.offsetWidth, H = area.clientHeight - b.offsetHeight;
+          b.style.left = Math.max(0, Math.random() * W) + "px"; b.style.top = Math.max(0, Math.random() * H) + "px";
+          b.style.transform = "rotate(" + ((Math.random() - 0.5) * 24).toFixed(0) + "deg)";
+          $("juego-pista").textContent = frases[Math.min(intentos - 1, frases.length - 1)];
+          if (intentos >= 5) { b.classList.add("rendido"); b.style.transform = "scale(1.08)"; }
+        }
+        b.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") saltar(e); });
+        b.addEventListener("pointerdown", saltar);
+        b.addEventListener("click", function () { if (intentos >= 5) { b.disabled = true; ganarJuego(); } });
+      }
+
+      /* --- Agita el móvil (o toca rápido) --- */
+      function agita() {
+        cabecera(t("gAgitaT"), t("gAgitaP"), "0%");
+        var area = $("juego-area"), energia = 0, hecho = false, ultimo = 0;
+        area.innerHTML = '<div class="jg-agita"><div class="jg-movil">📱</div><div class="jg-barra"><i></i></div><button type="button" class="jg-btn jg-btn-sec jg-permiso"></button><button type="button" class="jg-toque"></button></div>';
+        var movil = area.querySelector(".jg-movil"), barra = area.querySelector(".jg-barra i");
+        var bp = area.querySelector(".jg-permiso"), bt = area.querySelector(".jg-toque");
+        bp.textContent = "📳 " + t("gAgitaPermiso"); bt.textContent = "👆 " + t("gAgitaToca");
+        function sumar(n) {
+          if (hecho) return;
+          energia = Math.min(100, energia + n);
+          barra.style.width = energia + "%"; progreso(Math.round(energia) + "%");
+          movil.classList.remove("temblor"); void movil.offsetWidth; movil.classList.add("temblor");
+          if (energia >= 100) { hecho = true; window.removeEventListener("devicemotion", onMov); ganarJuego(); }
+        }
+        function onMov(e) {
+          var a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
+          var g = Math.sqrt((a.x || 0) * (a.x || 0) + (a.y || 0) * (a.y || 0) + (a.z || 0) * (a.z || 0));
+          var ahora = Date.now();
+          if (Math.abs(g - 9.8) > 6 && ahora - ultimo > 90) { ultimo = ahora; sumar(7); }
+        }
+        function activar() {
+          if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function") {
+            DeviceMotionEvent.requestPermission().then(function (r) { if (r === "granted") { window.addEventListener("devicemotion", onMov); bp.hidden = true; } }).catch(function () {});
+          } else { window.addEventListener("devicemotion", onMov); bp.hidden = true; }
+        }
+        if (!(window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function")) activar();
+        if (!("ontouchstart" in window)) bp.hidden = true;
+        bp.addEventListener("click", activar);
+        bt.addEventListener("click", function () { sumar(6); });
+      }
+
+      /* --- Apaga las velas (tocándolas o soplando al micrófono) --- */
+      function velas() {
+        cabecera(t("gVelasT"), t("gVelasP"), "");
+        var area = $("juego-area"), n = 5, apagadas = 0, micro = null;
+        var h = '<div class="jg-tarta"><div class="jg-velas">';
+        for (var i = 0; i < n; i++) h += '<button type="button" class="jg-vela" aria-label="' + t("gVelasT") + '"><span class="llama"></span></button>';
+        h += '</div><div class="jg-pastel"><i></i><i></i></div></div><button type="button" class="jg-btn jg-btn-sec jg-micro"></button>';
+        area.innerHTML = h;
+        var bm = area.querySelector(".jg-micro"); bm.textContent = "🎤 " + t("gVelasMicro");
+        if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) bm.hidden = true;
+        progreso("0 / " + n);
+        function apagar(v) {
+          if (!v || v.classList.contains("apagada")) return;
+          v.classList.add("apagada"); apagadas++; vibrar(20);
+          var p = puntoEn(v); confeti(p[0], p[1] - 20);
+          progreso(apagadas + " / " + n);
+          if (apagadas >= n) { pararMicro(); ganarJuego(); }
+        }
+        area.querySelectorAll(".jg-vela").forEach(function (v) { v.addEventListener("click", function () { apagar(v); }); });
+        function pararMicro() { if (micro) { try { micro.stream.getTracks().forEach(function (tr) { tr.stop(); }); micro.ctx.close(); } catch (e) {} micro = null; } }
+        bm.addEventListener("click", function () {
+          navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+            var AC = window.AudioContext || window.webkitAudioContext, ctx = new AC(), src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
+            an.fftSize = 512; src.connect(an); micro = { stream: stream, ctx: ctx };
+            bm.textContent = "🌬️ " + t("gVelasSopla");
+            var datos = new Uint8Array(an.fftSize), fuerte = 0;
+            (function oir() {
+              if (!micro || !juegoVivo()) { pararMicro(); return; }
+              an.getByteTimeDomainData(datos);
+              var s = 0; for (var i = 0; i < datos.length; i++) { var x = (datos[i] - 128) / 128; s += x * x; }
+              var vol = Math.sqrt(s / datos.length);
+              fuerte = vol > 0.18 ? fuerte + 1 : 0;
+              if (fuerte > 6) { fuerte = 0; apagar(area.querySelector(".jg-vela:not(.apagada)")); }
+              requestAnimationFrame(oir);
+            })();
+          }).catch(function () { bm.hidden = true; });
+        });
+      }
+
+      /* --- Broma: «tarjeta caducada» que al final era mentira --- */
+      function broma() {
+        cabecera("", "", "");
+        $("juego-titulo").textContent = "⚠️ " + t("gBromaT");
+        $("juego-pista").textContent = t("gBromaP");
+        var area = $("juego-area");
+        area.innerHTML = '<div class="jg-broma"><div class="jg-error">404</div><button type="button" class="jg-btn"></button><div class="jg-carga" hidden><div class="jg-barra"><i></i></div><p class="jg-pct">0%</p></div></div>';
+        var bt = area.querySelector(".jg-btn"), carga = area.querySelector(".jg-carga"), barra = carga.querySelector("i"), pct = carga.querySelector(".jg-pct");
+        bt.textContent = "🔄 " + t("gBromaRec");
+        bt.addEventListener("click", function () {
+          bt.hidden = true; carga.hidden = false; $("juego-pista").textContent = t("gBromaCarga");
+          var v = 0;
+          (function sube() {
+            if (!juegoVivo()) return;
+            v += v < 90 ? 3 + Math.random() * 6 : 0.25;
+            if (v >= 99) v = 99;
+            barra.style.width = v + "%"; pct.textContent = Math.floor(v) + "%";
+            if (v < 99) despues(80, sube);
+            else despues(1300, function () {
+              $("juego-titulo").textContent = "😜 " + t("gBromaFin");
+              area.querySelector(".jg-error").textContent = "🎉";
+              ganarJuego(t("gBromaFin2"));
+            });
+          })();
+        });
+      }
+
+      /* --- Ruleta: el primer giro da un premio extra, el segundo la tarjeta --- */
+      function ruleta() {
+        cabecera(t("gRuletaT"), t("gRuletaP"), "");
+        var area = $("juego-area"), premios = t("gRuletaPremios").split("|"), giros = 0, ang = 0, girando = false;
+        var cols = ["#e2475f", "#f2a65a", "#8e6cc8", "#4aa3df", "#2f9e6b", "#eec25e"];
+        var segs = premios.slice(0, 5).concat(["🎁 " + t("gRuletaTarjeta")]), N = segs.length;
+        var svg = '<svg viewBox="-110 -110 220 220" class="jg-rueda">';
+        segs.forEach(function (s, i) {
+          var a0 = (i / N) * Math.PI * 2 - Math.PI / 2, a1 = ((i + 1) / N) * Math.PI * 2 - Math.PI / 2, am = (a0 + a1) / 2;
+          svg += '<path d="M0 0 L' + (100 * Math.cos(a0)).toFixed(1) + ' ' + (100 * Math.sin(a0)).toFixed(1) + ' A100 100 0 0 1 ' + (100 * Math.cos(a1)).toFixed(1) + ' ' + (100 * Math.sin(a1)).toFixed(1) + ' Z" fill="' + cols[i % cols.length] + '"/>';
+          svg += '<text transform="translate(' + (62 * Math.cos(am)).toFixed(1) + ' ' + (62 * Math.sin(am)).toFixed(1) + ') rotate(' + (am * 180 / Math.PI).toFixed(0) + ')" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="800" fill="#fff">' + String(s).replace(/[<&]/g, "").slice(0, 16) + '</text>';
+        });
+        svg += '<circle r="16" fill="#fff8ec"/></svg>';
+        area.innerHTML = '<div class="jg-ruleta"><div class="jg-flecha">▼</div>' + svg + '</div><button type="button" class="jg-btn jg-girar"></button><p class="jg-aviso" aria-live="polite"></p>';
+        var rueda = area.querySelector(".jg-rueda"), bg = area.querySelector(".jg-girar"), aviso = area.querySelector(".jg-aviso");
+        bg.textContent = "🎡 " + t("gRuletaGirar");
+        bg.addEventListener("click", function () {
+          if (girando) return; girando = true; giros++;
+          var destino = giros >= 2 ? N - 1 : Math.floor(Math.random() * (N - 1));
+          var centro = (destino + 0.5) / N * 360;
+          ang = ang - (ang % 360) + 360 * 5 + (360 - centro);
+          rueda.style.transition = "transform 3.2s cubic-bezier(.12,.75,.15,1)"; rueda.style.transform = "rotate(" + ang + "deg)";
+          aviso.textContent = "";
+          despues(3300, function () {
+            girando = false; vibrar([20, 40, 20]);
+            if (destino === N - 1) { aviso.textContent = segs[destino]; bg.disabled = true; ganarJuego(); }
+            else { aviso.textContent = t("gRuletaPremio").replace("{x}", segs[destino]); bg.textContent = "🎡 " + t("gRuletaOtra"); }
+          });
+        });
+      }
+
+      /* --- Simón dice: repite la secuencia de colores (3 rondas) --- */
+      function simon() {
+        cabecera(t("gSimonT"), t("gSimonP"), "1 / 3");
+        var area = $("juego-area"), cols = ["#e2475f", "#2f9e6b", "#4aa3df", "#eec25e"], sec = [], pos = 0, ronda = 0, turno = false;
+        var h = '<div class="jg-simon">'; cols.forEach(function (c, i) { h += '<button type="button" class="jg-pad" data-i="' + i + '" style="background:' + c + '"></button>'; }); h += '</div>';
+        area.innerHTML = h;
+        var pads = area.querySelectorAll(".jg-pad");
+        var Ctx = window.AudioContext || window.webkitAudioContext, actx = null;
+        function tono(i) { try { if (!actx) actx = new Ctx(); var o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = [330, 392, 494, 587][i]; g.gain.value = 0.08; o.connect(g); g.connect(actx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.35); o.stop(actx.currentTime + 0.36); } catch (e) {} }
+        function luz(i) { var p = pads[i]; p.classList.add("on"); tono(i); setTimeout(function () { p.classList.remove("on"); }, 330); }
+        function mostrar() {
+          turno = false; pos = 0; $("juego-pista").textContent = t("gSimonMira");
+          sec.forEach(function (i, k) { despues(600 + k * 560, function () { luz(i); }); });
+          despues(600 + sec.length * 560, function () { turno = true; $("juego-pista").textContent = t("gSimonTu"); });
+        }
+        function nueva() { ronda++; progreso(ronda + " / 3"); sec.push(Math.floor(Math.random() * 4)); if (sec.length < 2) sec.push(Math.floor(Math.random() * 4)); mostrar(); }
+        pads.forEach(function (p) {
+          p.addEventListener("click", function () {
+            if (!turno) return;
+            var i = +p.dataset.i; luz(i);
+            if (i !== sec[pos]) { vibrar([40, 30, 40]); $("juego-pista").textContent = t("gSimonFallo"); turno = false; despues(900, mostrar); return; }
+            pos++;
+            if (pos >= sec.length) { turno = false; if (ronda >= 3) ganarJuego(); else despues(700, nueva); }
+          });
+        });
+        despues(400, nueva);
+      }
+
+      var MOTORES = { tesoro: tesoro, rasca: rasca, memoria: memoria, globos: function () { flotantes("globos"); }, atrapa: function () { flotantes("atrapa"); }, puzzle: puzzle, adivina: adivina, huye: huye, agita: agita, velas: velas, broma: broma, ruleta: ruleta, simon: simon };
       window.mostrarJuego = function () {
         mostrarVista("juego-vista");
         var area = $("juego-area"); area.innerHTML = ""; area.className = "juego-area ja-" + datosExp.juego;
@@ -252,7 +432,7 @@
         if (!sb) { sb = document.createElement("button"); sb.type = "button"; sb.id = "juego-saltar"; sb.className = "jg-saltar"; $("juego-vista").appendChild(sb); sb.addEventListener("click", function () { if (saltarTimer) clearTimeout(saltarTimer); sb.hidden = true; mostrarEscena(false); }); }
         sb.textContent = t("gSaltar"); sb.hidden = true;
         if (saltarTimer) clearTimeout(saltarTimer);
-        if (datosExp.juego !== "adivina") saltarTimer = setTimeout(function () { if (juegoVivo()) sb.hidden = false; }, 35000);
+        if (["adivina", "broma", "huye"].indexOf(datosExp.juego) < 0) saltarTimer = setTimeout(function () { if (juegoVivo()) sb.hidden = false; }, 35000);
         motor();
         FX.arrancar(datosExp.efecto, datosExp.efectoExtra);
       };

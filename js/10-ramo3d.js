@@ -826,6 +826,7 @@
       function escenaDe(datos) {
         if (!datos || !datos.ocasion) return "ramo";
         if (OCASIONES_RAMO[datos.ocasion]) return "ramo";
+        if (datos.estilo3d === "ramo") return "ramo";
         return ESCENA_POR_OCASION[datos.ocasion] || "ramo";
       }
       /* ---------- Mini-ayudantes de construccion procedural ---------- */

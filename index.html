@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/app.css?v=20261209c" />
+    <link rel="stylesheet" href="css/app.css?v=20261209d" />
     <link rel="modulepreload" href="assets/vendor/three/three.module.min.js" />
   
 
@@ -178,6 +178,14 @@
             <p class="sin-resultados" id="sin-resultados" hidden data-i18n="sinResultados">Ninguna celebración coincide. Prueba con otra búsqueda.</p>
           </section>
 
+          <section class="panel tab-panel" id="panel-estilo3d" data-paso="2" aria-labelledby="t-estilo3d">
+            <h2 id="t-estilo3d"><span class="num num-largo">2.1</span><span data-i18n="tuEscena">Tu escena 3D</span></h2>
+            <p class="ayuda" id="estilo3d-ayuda"></p>
+            <div class="elige-escena" role="group">
+              <button type="button" class="opcion-escena" id="op-escena" aria-pressed="true"><span class="oe-emoji" id="oe-emoji">🎄</span><b id="oe-titulo"></b><small data-i18n="escenaPropiaDesc">Personajes y decoración 3D de la ocasión</small></button>
+              <button type="button" class="opcion-escena" id="op-ramo" aria-pressed="false"><span class="oe-emoji">💐</span><b data-i18n="ramoFlores">Ramo de flores</b><small data-i18n="ramoFloresDesc">Tú eliges las flores, el papel y el lazo</small></button>
+            </div>
+          </section>
           <section class="panel tab-panel" id="panel-presentacion" data-paso="2" aria-labelledby="t-presentacion">
             <h2 id="t-presentacion"><span class="num num-largo">2.1</span><span data-i18n="estiloRapido">Elige un estilo</span></h2>
             <label class="campo" data-i18n3="modelos">Modelos listos en 1 clic</label>
@@ -219,7 +227,7 @@
             <div class="chips" id="efectos" role="group"></div>
             <label class="campo" data-i18n="efectosEncima">Añadir encima (opcional)</label>
             <div class="chips" id="efectos-extra" role="group"></div>
-            <details class="grupo"><summary data-i18n="papelLazoMarco">Papel, lazo y marco</summary>
+            <details class="grupo" id="det-papel"><summary data-i18n="papelLazoMarco">Papel, lazo y marco</summary>
             <label class="campo" data-i18n="envolver">Papel de envolver</label>
             <div class="rejilla-opciones" id="envoltorios" role="group"></div>
             <label class="campo" data-i18n="lazo">Lazo</label>
@@ -306,13 +314,23 @@
             <label class="campo" for="sel-juego" data-i18n2="juego">Mini-juego para revelar la tarjeta</label>
             <select class="txt" id="sel-juego">
               <option value="ninguno"></option>
+              <optgroup id="og-juegos" label="Juegos">
               <option value="tesoro"></option>
               <option value="rasca"></option>
               <option value="memoria"></option>
               <option value="globos"></option>
               <option value="puzzle"></option>
               <option value="atrapa"></option>
+              <option value="ruleta"></option>
+              <option value="simon"></option>
+              <option value="velas"></option>
+              <option value="agita"></option>
               <option value="adivina"></option>
+              </optgroup>
+              <optgroup id="og-bromas" label="Bromas">
+              <option value="huye"></option>
+              <option value="broma"></option>
+              </optgroup>
             </select>
             <p class="ayuda juego-desc" id="juego-desc"></p>
             <div id="campos-adivina" hidden>
@@ -597,34 +615,35 @@
       <p class="pc-pie" id="pc-pie"></p>
     </div>
 
-    <script src="js/01-qrcode.js?v=20261209c"></script>
-    <script src="js/02-idiomas.js?v=20261209c"></script>
+    <script src="js/01-qrcode.js?v=20261209d"></script>
+    <script src="js/02-idiomas.js?v=20261209d"></script>
 
-    <script src="js/03-textos-categorias.js?v=20261209c"></script>
+    <script src="js/03-textos-categorias.js?v=20261209d"></script>
 
-    <script src="js/04-ocasiones.js?v=20261209c"></script>
+    <script src="js/04-ocasiones.js?v=20261209d"></script>
 
-    <script src="js/05-ocasiones-mas.js?v=20261209c"></script>
+    <script src="js/05-ocasiones-mas.js?v=20261209d"></script>
 
-    <script src="js/06-textos-sorpresas.js?v=20261209c"></script>
+    <script src="js/06-textos-sorpresas.js?v=20261209d"></script>
 
-    <script src="js/07-textos-asistente.js?v=20261209c"></script>
+    <script src="js/07-textos-asistente.js?v=20261209d"></script>
 
-    <script src="js/08-textos-juegos.js?v=20261209c"></script>
-    <script src="js/09-flores.js?v=20261209c"></script>
+    <script src="js/08-textos-juegos.js?v=20261209d"></script>
+    <script src="js/09-flores.js?v=20261209d"></script>
 
-    <script src="js/10-ramo3d.js?v=20261209c"></script>
+    <script src="js/10-ramo3d.js?v=20261209d"></script>
 
-    <script src="js/11-estudio.js?v=20261209c"></script>
+    <script src="js/11-estudio.js?v=20261209d"></script>
 
-    <script src="js/12-musica.js?v=20261209c"></script>
+    <script src="js/12-musica.js?v=20261209d"></script>
 
-    <script src="js/13-experiencia.js?v=20261209c"></script>
+    <script src="js/13-experiencia.js?v=20261209d"></script>
 
-    <script src="js/14-juegos.js?v=20261209c"></script>
-    <script src="js/15-inclinacion.js?v=20261209c"></script>
+    <script src="js/14-juegos.js?v=20261209d"></script>
+    <script src="js/15-inclinacion.js?v=20261209d"></script>
 
-    <script src="js/16-pantalla-completa.js?v=20261209c"></script>
-    <script src="js/17-portada.js?v=20261209c"></script>
+    <script src="js/16-pantalla-completa.js?v=20261209d"></script>
+    <script src="js/17-portada.js?v=20261209d"></script>
+    <script src="js/18-reproductor.js?v=20261209d"></script>
   </body>
 </html>
